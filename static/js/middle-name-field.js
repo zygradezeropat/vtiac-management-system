@@ -16,16 +16,19 @@ export function initMiddleNameField(options = {}) {
   }
 
   let savedValue = "";
+  const originalPlaceholder = input.getAttribute("placeholder") || "";
 
   function applyState(noMiddle) {
     if (noMiddle) {
       if (input.value.trim()) savedValue = input.value;
       input.value = "";
+      input.placeholder = "";
       input.disabled = true;
       input.classList.add("text-muted");
       input.setAttribute("aria-disabled", "true");
     } else {
       input.disabled = false;
+      input.placeholder = originalPlaceholder;
       input.classList.remove("text-muted");
       input.removeAttribute("aria-disabled");
       if (savedValue && !input.value.trim()) {

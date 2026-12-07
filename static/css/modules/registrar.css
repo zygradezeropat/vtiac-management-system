@@ -2569,6 +2569,20 @@
   white-space: nowrap;
 }
 
+.registrar-egace-table th:first-child,
+.registrar-egace-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #fff;
+  box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+}
+
+.registrar-egace-table thead th:first-child {
+  z-index: 4;
+  background: #f8fafc;
+}
+
 .registrar-egace-student {
   display: flex;
   align-items: center;

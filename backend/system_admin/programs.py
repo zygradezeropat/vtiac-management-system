@@ -51,6 +51,8 @@ def _serialize_program(row: NcProgram, include_competencies: bool = False) -> di
         "id": row.pk,
         "name": row.name,
         "trainingFee": float(row.training_fee),
+        "minBatchStudents": int(row.min_batch_students or 3),
+        "maxBatchStudents": int(row.max_batch_students or 25),
         "sortOrder": row.sort_order,
         "isActive": row.is_active,
         "ncLevel": nc_level,
@@ -73,6 +75,8 @@ def _serialize_settings(settings: SystemSettings) -> dict:
         "fiscalYearLabel": settings.fiscal_year_label,
         "registrationFee": float(settings.registration_fee),
         "enrollmentOpen": settings.enrollment_open,
+        "minBatchStudents": int(settings.min_batch_students or 3),
+        "maxBatchStudents": int(settings.max_batch_students or 25),
         "evaluationEnabled": settings.evaluation_enabled,
         "evaluationStartDate": settings.evaluation_start_date.isoformat() if settings.evaluation_start_date else "",
         "evaluationEndDate": settings.evaluation_end_date.isoformat() if settings.evaluation_end_date else "",
@@ -111,6 +115,8 @@ def update_system_settings(
     fiscal_year_label=None,
     registration_fee=None,
     enrollment_open=None,
+    min_batch_students=None,
+    max_batch_students=None,
     evaluation_enabled=None,
     evaluation_start_date=None,
     evaluation_end_date=None,
@@ -134,6 +140,29 @@ def update_system_settings(
     if enrollment_open is not None:
         settings.enrollment_open = bool(enrollment_open)
         update_fields.append("enrollment_open")
+
+    if min_batch_students is not None and min_batch_students != "":
+        try:
+            min_val = int(min_batch_students)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Minimum students per batch must be a whole number.") from exc
+        if min_val < 1:
+            raise ValueError("Minimum students per batch must be at least 1.")
+        settings.min_batch_students = min_val
+        update_fields.append("min_batch_students")
+
+    if max_batch_students is not None and max_batch_students != "":
+        try:
+            max_val = int(max_batch_students)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Maximum students per batch must be a whole number.") from exc
+        if max_val < 1:
+            raise ValueError("Maximum students per batch must be at least 1.")
+        settings.max_batch_students = max_val
+        update_fields.append("max_batch_students")
+
+    if settings.min_batch_students > settings.max_batch_students:
+        raise ValueError("Minimum students per batch cannot exceed maximum slots per batch.")
 
     if evaluation_start_date is not None:
         if evaluation_start_date == "" or evaluation_start_date is False:
@@ -267,8 +296,20 @@ def auto_seed_standard_competencies(program: NcProgram):
         ProgramCompetency.objects.bulk_create(to_create)
 
 
+def _parse_batch_slots(min_val, max_val, *, default_min=3, default_max=25):
+    parsed_min = default_min if min_val in (None, "") else int(min_val)
+    parsed_max = default_max if max_val in (None, "") else int(max_val)
+    if parsed_min < 1:
+        raise ValueError("Minimum students per batch must be at least 1.")
+    if parsed_max < 1:
+        raise ValueError("Maximum students per batch must be at least 1.")
+    if parsed_min > parsed_max:
+        raise ValueError("Minimum students per batch cannot exceed maximum slots.")
+    return parsed_min, parsed_max
+
+
 @transaction.atomic
-def create_program(*, name, training_fee, sort_order=None, is_active=True, competencies=None):
+def create_program(*, name, training_fee, min_batch_students=None, max_batch_students=None, sort_order=None, is_active=True, competencies=None):
     label = (name or "").strip()
     if not label:
         raise ValueError("Program name is required.")
@@ -276,6 +317,10 @@ def create_program(*, name, training_fee, sort_order=None, is_active=True, compe
         raise ValueError("A program with this name already exists.")
 
     fee = _decimal(training_fee if training_fee is not None else 0, "Training fee")
+    try:
+        min_slots, max_slots = _parse_batch_slots(min_batch_students, max_batch_students)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(str(exc)) from exc
     order = int(sort_order) if sort_order not in (None, "") else (
         (NcProgram.objects.order_by("-sort_order").values_list("sort_order", flat=True).first() or 0) + 1
     )
@@ -283,6 +328,8 @@ def create_program(*, name, training_fee, sort_order=None, is_active=True, compe
     row = NcProgram.objects.create(
         name=label,
         training_fee=fee,
+        min_batch_students=min_slots,
+        max_batch_students=max_slots,
         sort_order=max(order, 0),
         is_active=bool(is_active),
     )
@@ -295,7 +342,7 @@ def create_program(*, name, training_fee, sort_order=None, is_active=True, compe
 
 
 @transaction.atomic
-def update_program(program_id, *, name=None, training_fee=None, sort_order=None, is_active=None, competencies=None):
+def update_program(program_id, *, name=None, training_fee=None, min_batch_students=None, max_batch_students=None, sort_order=None, is_active=None, competencies=None):
     try:
         row = NcProgram.objects.get(pk=program_id)
     except NcProgram.DoesNotExist as exc:
@@ -315,6 +362,20 @@ def update_program(program_id, *, name=None, training_fee=None, sort_order=None,
     if training_fee is not None:
         row.training_fee = _decimal(training_fee, "Training fee")
         update_fields.append("training_fee")
+
+    if min_batch_students is not None or max_batch_students is not None:
+        try:
+            min_slots, max_slots = _parse_batch_slots(
+                min_batch_students,
+                max_batch_students,
+                default_min=int(row.min_batch_students or 3),
+                default_max=int(row.max_batch_students or 25),
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError(str(exc)) from exc
+        row.min_batch_students = min_slots
+        row.max_batch_students = max_slots
+        update_fields.extend(["min_batch_students", "max_batch_students"])
 
     if sort_order is not None:
         row.sort_order = max(int(sort_order), 0)

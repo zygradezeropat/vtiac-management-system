@@ -482,11 +482,17 @@ def module_page_context(module, request=None):
     if module == "batching-scheduling":
         from .batching_api import batching_courses_payload, batching_templates_payload
         from .pending_enrollment import pending_enrollments_payload
+        from backend.system_admin.models import SystemSettings
 
+        sys_settings = SystemSettings.load()
         ctx["batching_trainers"] = batching_trainers_payload()
         ctx["batching_courses"] = batching_courses_payload()
         ctx["batching_templates"] = batching_templates_payload()
         ctx["pending_enrollments"] = pending_enrollments_payload(request)
+        ctx["batching_slots_config"] = {
+            "minStudents": int(sys_settings.min_batch_students or 3),
+            "maxStudents": int(sys_settings.max_batch_students or 25),
+        }
     if module == "enrollment":
         from .pending_enrollment import pending_enrollment_count, pending_enrollments_payload
 
@@ -515,6 +521,11 @@ def module_page_context(module, request=None):
         ctx["registrar_dashboard_stats"] = stats
         ctx["dashboard_filter_start"] = stats.get("filterStart") or start
         ctx["dashboard_filter_end"] = stats.get("filterEnd") or end
+        ctx["total_enrolled"] = stats.get("totalEnrolled", 0)
+        ctx["pending_applications"] = stats.get("pendingApplications", 0)
+        ctx["active_batches"] = stats.get("activeBatches", 0)
+        ctx["pending_documents"] = stats.get("pendingDocuments", 0)
+        ctx["graduates_count"] = stats.get("graduatesCount", 0)
     return ctx
 
 

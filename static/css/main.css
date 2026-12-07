@@ -246,14 +246,58 @@ body {
 
 .hero-gradient {
   background: radial-gradient(circle at top right, #f0fff4 0%, transparent 40%);
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.hero-bldg-bg {
+  background-image:
+    linear-gradient(135deg, rgba(240, 255, 244, 0.78) 0%, rgba(255, 255, 255, 0.65) 50%, rgba(236, 253, 245, 0.82) 100%),
+    url("../img/valiant-bldg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.vtiac-glass-panel,
+.vtiac-glass-logo-card,
+.vtiac-glass-pill {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 20px 45px -12px rgba(15, 61, 46, 0.16), 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.vtiac-glass-btn {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px -4px rgba(15, 61, 46, 0.14);
+}
+
+.vtiac-btn-glass {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px -6px rgba(0, 168, 89, 0.22), 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.vtiac-btn-glass-shadow {
+  box-shadow: 0 16px 32px -6px rgba(0, 168, 89, 0.35), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.vtiac-hero-logo-img {
+  max-width: 210px;
+  max-height: 210px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.12));
 }
 
 @media (min-width: 768px) {
   .hero-gradient {
-    padding-top: 6rem;
-    padding-bottom: 6rem;
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
   }
 }
 
@@ -1084,11 +1128,16 @@ body {
 }
 
 /* Radio and checkbox option labels must never color red upon validation */
+.form-check-label,
+.form-check-input ~ .form-check-label,
 .form-check-input.is-invalid ~ .form-check-label,
 .form-check-input:invalid ~ .form-check-label,
+.was-validated .form-check-input ~ .form-check-label,
 .was-validated .form-check-input.is-invalid ~ .form-check-label,
 .was-validated .form-check-input:invalid ~ .form-check-label,
-.was-validated :invalid ~ .form-check-label {
+.was-validated :invalid ~ .form-check-label,
+.student-enroll-check .form-check-label,
+.tesda-app-form .form-check-label {
   color: #334155 !important;
 }
 

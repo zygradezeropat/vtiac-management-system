@@ -140,8 +140,9 @@
             <span data-error-for="field-privacyConsent" class="text-danger small fw-bold d-none mt-2">You must agree to the Data Privacy Consent to proceed.</span>
           </div>
         </section>
+        <div id="register-submit-error-step1" class="alert alert-danger d-none mt-3 mb-3 text-start" role="alert"></div>
         <div class="text-end">
-          <button type="button" id="step1-continue" disabled class="btn btn-vtiac btn-primary btn-lg rounded-3 px-4">Continue to Program Selection</button>
+          <button type="button" id="step1-continue" class="btn btn-vtiac btn-primary btn-lg rounded-3 px-4">Continue to Program Selection</button>
         </div>
       </div>
     </div>
@@ -174,7 +175,7 @@
         </section>
         <div class="d-flex flex-wrap justify-content-between gap-3 pt-4 border-top">
           <button type="button" id="step2-back" class="btn btn-outline-secondary btn-lg rounded-3">← Back to Personal Info</button>
-          <button type="button" id="step2-continue" disabled class="btn btn-vtiac btn-primary btn-lg rounded-3 px-4">Continue to Schedule</button>
+          <button type="button" id="step2-continue" class="btn btn-vtiac btn-primary btn-lg rounded-3 px-4">Continue to Schedule</button>
         </div>
       </div>
     </div>
@@ -196,7 +197,7 @@
         </section>
         <div class="d-flex flex-wrap justify-content-between gap-3 pt-4 border-top">
           <button type="button" id="step3-back" class="btn btn-outline-secondary btn-lg rounded-3">← Back to Program</button>
-          <button type="button" id="step3-submit" disabled class="btn btn-vtiac btn-primary btn-lg rounded-3 px-4">Submit Registration</button>
+          <button type="button" id="step3-submit" class="btn btn-vtiac btn-primary btn-lg rounded-3 px-4">Submit Registration</button>
         </div>
       </div>
     </div>
@@ -229,5 +230,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="{% static 'js/register-wizard.js' %}"></script>
+<script type="module" src="{% static 'js/register-wizard.js' %}?v={% now 'U' %}"></script>
 {% endblock %}

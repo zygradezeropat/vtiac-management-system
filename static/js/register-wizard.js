@@ -371,8 +371,53 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateContinueBtn() {
     if (!continueBtn) return;
-    const ok = isStep1Complete(formData, emailAvailable);
-    continueBtn.disabled = !ok;
+    continueBtn.disabled = false;
+  }
+
+  function validateAndScrollStep1() {
+    const step1Fields = [
+      ["field-firstName", "firstName"],
+      ["field-lastName", "lastName"],
+      ["field-email", "emailAddress"],
+      ["field-phone", "phoneNumber"],
+      ["field-password", "password"],
+      ["field-passwordConfirm", "passwordConfirm"],
+      ["field-region", "region"],
+      ["field-province", "province"],
+      ["field-city", "cityMunicipality"],
+      ["field-barangay", "barangay"],
+      ["field-birthDate", "birthDate"],
+      ["field-gender", "gender"],
+      ["field-civilStatus", "civilStatus"],
+      ["field-emergencyName", "emergencyName"],
+      ["field-emergencyPhone", "emergencyPhone"],
+      ["field-privacyConsent", "privacyConsent"],
+    ];
+    let firstInvalidEl = null;
+    let missingCount = 0;
+    step1Fields.forEach(([id, field]) => {
+      touched[field] = true;
+      const err = getFieldError(field);
+      showFieldError(id, err);
+      if (err) {
+        missingCount += 1;
+        if (!firstInvalidEl) {
+          firstInvalidEl = document.getElementById(id);
+        }
+      }
+    });
+    const step1ErrEl = document.getElementById("register-submit-error-step1");
+    if (firstInvalidEl) {
+      if (step1ErrEl) {
+        step1ErrEl.textContent = `Please complete all required fields (${missingCount} field${missingCount === 1 ? "" : "s"} need attention) before proceeding.`;
+        step1ErrEl.classList.remove("d-none");
+      }
+      firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      firstInvalidEl.focus?.({ preventScroll: true });
+      return false;
+    }
+    step1ErrEl?.classList.add("d-none");
+    return true;
   }
 
   async function checkEmailAvailability(email) {
@@ -676,11 +721,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   populateAddressSelects();
 
   document.getElementById("step1-continue")?.addEventListener("click", async () => {
+    if (!validateAndScrollStep1()) return;
+
     const email = (formData.emailAddress || "").trim();
     touched.emailAddress = true;
     if (!emailPattern.test(email)) {
       showFieldError("field-email", "Invalid email (missing @ or domain)");
-      updateContinueBtn();
+      const emailEl = document.getElementById("field-email");
+      emailEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+      emailEl?.focus({ preventScroll: true });
       return;
     }
 
@@ -690,8 +739,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         "field-email",
         emailCheck?.message || EMAIL_TAKEN_MSG
       );
-      updateContinueBtn();
-      document.getElementById("field-email")?.focus();
+      const emailEl = document.getElementById("field-email");
+      emailEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+      emailEl?.focus({ preventScroll: true });
       return;
     }
 
@@ -801,7 +851,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateStep2ContinueBtn() {
     if (!step2ContinueBtn) return;
-    step2ContinueBtn.disabled = !isStep2Complete(formData);
+    step2ContinueBtn.disabled = false;
     step2ContinueBtn.textContent = isAssessmentOnlyFlow()
       ? "Submit Registration"
       : "Continue to Schedule";
@@ -809,8 +859,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateStep3SubmitBtn() {
     if (!step3SubmitBtn) return;
-    const ok = isStep3Complete(formData) && !step3SubmitBtn.dataset.loading;
-    step3SubmitBtn.disabled = !ok;
+    step3SubmitBtn.disabled = Boolean(step3SubmitBtn.dataset.loading);
   }
 
   function submitRegistrationPost() {
@@ -835,8 +884,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   step2ContinueBtn?.addEventListener("click", () => {
-    if (!isStep2Complete(formData)) return;
-    document.getElementById("register-submit-error")?.classList.add("d-none");
+    const submitError = document.getElementById("register-submit-error");
+    if (!isStep2Complete(formData)) {
+      if (submitError) {
+        submitError.textContent = "Please select a program / assessment to continue.";
+        submitError.classList.remove("d-none");
+      }
+      document.getElementById("program-list")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      return;
+    }
+    submitError?.classList.add("d-none");
     if (isAssessmentOnlyFlow()) {
       (async () => {
         const emailCheck = await checkEmailAvailability(formData.emailAddress);
@@ -870,7 +930,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   step3SubmitBtn?.addEventListener("click", async () => {
-    if (!isStep2Complete(formData) || !isStep3Complete(formData)) return;
+    if (!isStep2Complete(formData)) {
+      showStep(2);
+      renderProgramList();
+      document.getElementById("program-list")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      return;
+    }
+    if (!isStep3Complete(formData)) {
+      const submitError = document.getElementById("register-submit-error-step3");
+      if (submitError) {
+        submitError.textContent = "Please select a preferred schedule before submitting.";
+        submitError.classList.remove("d-none");
+      }
+      document.getElementById("schedule-list")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      return;
+    }
 
     const emailCheck = await checkEmailAvailability(formData.emailAddress);
     if (!emailCheck?.available) {

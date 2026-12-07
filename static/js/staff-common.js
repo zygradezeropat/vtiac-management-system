@@ -116,28 +116,39 @@ export function initAllPortalOffcanvases() {
   PORTAL_OFFCANVAS_IDS.forEach((id) => initPortalOffcanvas(id));
 }
 
+export function formatUnifiedClockParts(dateObj = new Date()) {
+  const dateStr = dateObj.toLocaleDateString("en-US", {
+    timeZone: "Asia/Manila",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+  const timeStr =
+    dateObj.toLocaleTimeString("en-US", {
+      timeZone: "Asia/Manila",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true,
+    }) + " - Philippine Standard Time";
+  return { date: dateStr, time: timeStr, full: `${dateStr} | ${timeStr}` };
+}
+
 export function initLiveClock(dateId, timeId) {
   const dateEl = document.getElementById(dateId);
-  const timeEl = document.getElementById(timeId);
+  const timeEl = timeId ? document.getElementById(timeId) : null;
   if (!dateEl && !timeEl) return;
 
   function tick() {
-    const now = new Date();
-    if (dateEl) {
-      dateEl.textContent = now.toLocaleDateString("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      });
-    }
-    if (timeEl) {
-      timeEl.textContent =
-        now.toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }) + " - Philippine Standard Time";
+    const parts = formatUnifiedClockParts();
+    if (dateEl && timeEl) {
+      dateEl.textContent = parts.date;
+      timeEl.textContent = parts.time;
+    } else if (dateEl) {
+      dateEl.textContent = parts.full;
+    } else if (timeEl) {
+      timeEl.textContent = parts.full;
     }
   }
   tick();

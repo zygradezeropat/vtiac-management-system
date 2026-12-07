@@ -62,11 +62,17 @@ def student_my_profile_context(request):
         "barangay": initial.get("barangay_code", ""),
     }
 
+    from backend.student.schedule_assignment import get_student_batch_label
+    reg = getattr(request.user, "registration_application", None)
+    student_batch = get_student_batch_label(profile, reg)
+
     return _student_portal_base(
         request,
         active_menu="My Profile",
         page_title="My Profile",
         page_subtitle="View and update your enrollment records anytime",
+        batch_label=student_batch,
+        student_batch_label=student_batch,
         my_profile_tab="profile",
         records_mode=True,
         enrollment_step_label=(
@@ -121,11 +127,17 @@ def student_my_profile_requirements_context(request):
     from backend.student.document_submission import get_document_submission_indicators
     doc_indicators = get_document_submission_indicators(profile, reg)
 
+    from backend.student.schedule_assignment import get_student_batch_label
+    reg = getattr(request.user, "registration_application", None)
+    student_batch = get_student_batch_label(profile, reg)
+
     return _student_portal_base(
         request,
         active_menu="My Profile",
         page_title="My Profile",
         page_subtitle="View and update your enrollment records anytime",
+        batch_label=student_batch,
+        student_batch_label=student_batch,
         my_profile_tab="requirements",
         records_mode=True,
         enrollment_step_label="Enrollment Requirements",

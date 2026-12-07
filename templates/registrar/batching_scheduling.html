@@ -13,6 +13,10 @@
   {{ batching_trainers|json_script:"batching-trainers-data" }}
 {% endif %}
 
+{% if batching_slots_config %}
+  {{ batching_slots_config|json_script:"batching-slots-config" }}
+{% endif %}
+
 {% if batching_courses %}
   {{ batching_courses|json_script:"batching-courses-data" }}
 {% endif %}
@@ -288,11 +292,11 @@
       <div id="batching-recommendations-wrapper" class="mb-4"></div>
 
       <div class="row g-4 align-items-start">
-        <!-- LEFT: Majority Schedule Column -->
-        <div class="col-lg-6" id="batching-majority-column"></div>
+        <!-- TOP: Majority Schedule Column -->
+        <div class="col-12" id="batching-majority-column"></div>
 
-        <!-- RIGHT: Different Schedule(s) Column -->
-        <div class="col-lg-6" id="batching-different-column"></div>
+        <!-- BOTTOM: Different Schedule(s) Column -->
+        <div class="col-12" id="batching-different-column"></div>
       </div>
 
       <!-- Sticky Action Bar -->

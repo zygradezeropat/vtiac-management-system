@@ -673,11 +673,13 @@ function renderRecordSheetTable(state, filters) {
     const record = mergeRecord(gradeStore[student.key], config.learning_outcomes);
     const overall = useExcelLayout
       ? computeOverallRecordResult(record, units)
-      : { result: resultFromAverage(computeAverage(
+      : {
+        result: resultFromAverage(computeAverage(
           parseScore(getInstitutionalScores(record).written),
           parseScore(getInstitutionalScores(record).demo),
           parseScore(getInstitutionalScores(record).interview)
-        )) };
+        ))
+      };
     const resultKey = overall.result.key;
     const matchesQuery = !query || haystack.includes(query);
     const matchesStatus = !status || resultKey === status;
@@ -812,10 +814,10 @@ function renderSimpleRecordSheetTable(filtered, gradeStore, config) {
 
       return `
         <tr data-student-key="${escapeHtml(student.key)}" data-result-key="${result.key}">
-          <td class="text-center">${rowIndex + 1}</td>
-          <td class="trainer-record-name">${escapeHtml(formatRecordNameUpper(names.last))}</td>
-          <td class="trainer-record-name">${escapeHtml(formatRecordNameUpper(names.first))}</td>
-          <td class="trainer-record-name">${escapeHtml(formatRecordNameUpper(names.middle || ""))}</td>
+          <td class="text-center trainer-record-sticky trainer-record-sticky--no">${rowIndex + 1}</td>
+          <td class="trainer-record-name trainer-record-sticky trainer-record-sticky--last">${escapeHtml(formatRecordNameUpper(names.last))}</td>
+          <td class="trainer-record-name trainer-record-sticky trainer-record-sticky--first">${escapeHtml(formatRecordNameUpper(names.first))}</td>
+          <td class="trainer-record-name trainer-record-sticky trainer-record-sticky--middle">${escapeHtml(formatRecordNameUpper(names.middle || ""))}</td>
           <td class="text-center">
             <input type="number" min="0" max="100" step="1" inputmode="numeric" class="form-control form-control-sm trainer-score-input trainer-score-input--written" data-uc-id="${INSTITUTIONAL_UC_KEY}" data-field="written" value="${written !== "" && written != null ? escapeHtml(written) : ""}" aria-label="Written score for ${escapeHtml(student.name)}" />
           </td>
@@ -848,10 +850,10 @@ function renderSimpleRecordSheetTable(filtered, gradeStore, config) {
       <table class="table trainer-table trainer-record-sheet-table mb-0" id="record-sheet-table">
         <thead>
           <tr>
-            <th rowspan="2" class="text-center">No.</th>
-            <th rowspan="2">Last Name</th>
-            <th rowspan="2">First Name</th>
-            <th rowspan="2">Middle Name</th>
+            <th rowspan="2" class="text-center trainer-record-sticky trainer-record-sticky--no">No.</th>
+            <th rowspan="2" class="trainer-record-sticky trainer-record-sticky--last">Last Name</th>
+            <th rowspan="2" class="trainer-record-sticky trainer-record-sticky--first">First Name</th>
+            <th rowspan="2" class="trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
             <th colspan="3" class="text-center trainer-record-assessment-head">Institutional Assessment</th>
             <th rowspan="2" class="text-center">Average</th>
             <th rowspan="2" class="text-center">Result</th>
@@ -995,10 +997,10 @@ function renderEncodableSheet(state, filters) {
 
       return `
         <tr>
-          <td class="text-center trainer-encodable-name-col">${rowIndex + 1}</td>
-          <td class="trainer-encodable-name-col">${escapeHtml(names.last || "—")}</td>
-          <td class="trainer-encodable-name-col">${escapeHtml(names.first || "—")}</td>
-          <td class="trainer-encodable-name-col">${escapeHtml(names.middle || "—")}</td>
+          <td class="text-center trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--no">${rowIndex + 1}</td>
+          <td class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--last">${escapeHtml(names.last || "—")}</td>
+          <td class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--first">${escapeHtml(names.first || "—")}</td>
+          <td class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--middle">${escapeHtml(names.middle || "—")}</td>
           ${competencyCells}
         </tr>
       `;
@@ -1010,10 +1012,10 @@ function renderEncodableSheet(state, filters) {
       <table class="table trainer-table trainer-encodable-sheet-table mb-0">
         <thead>
           <tr>
-            <th rowspan="3" class="text-center trainer-encodable-name-col">No.</th>
-            <th rowspan="3" class="trainer-encodable-name-col">Last Name</th>
-            <th rowspan="3" class="trainer-encodable-name-col">First Name</th>
-            <th rowspan="3" class="trainer-encodable-name-col">Middle Name</th>
+            <th rowspan="3" class="text-center trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--no">No.</th>
+            <th rowspan="3" class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--last">Last Name</th>
+            <th rowspan="3" class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--first">First Name</th>
+            <th rowspan="3" class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
             ${categoryHeaderCells}
           </tr>
           <tr>${unitHeaderCells}</tr>
@@ -1194,12 +1196,12 @@ function renderNonEncodableSheet(state, filters) {
 
       return `
         <tr data-student-key="${escapeHtml(student.key)}" data-row-complete="${rowComplete ? "1" : "0"}">
-          <td class="text-center trainer-non-encodable-name-col">${rowIndex + 1}</td>
-          <td class="trainer-non-encodable-name-col">${escapeHtml(names.last || "—")}</td>
-          <td class="trainer-non-encodable-name-col">${escapeHtml(names.first || "—")}</td>
-          <td class="trainer-non-encodable-name-col">${escapeHtml(names.middle || "—")}</td>
+          <td class="text-center trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--no">${rowIndex + 1}</td>
+          <td class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--last">${escapeHtml(names.last || "—")}</td>
+          <td class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--first">${escapeHtml(names.first || "—")}</td>
+          <td class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--middle">${escapeHtml(names.middle || "—")}</td>
           ${competencyCells}
-          <td class="trainer-non-encodable-na-cell">
+          <td class="trainer-non-encodable-na-cell border-start border-2 border-primary-subtle">
             ${renderNationalAssessmentSelect(record, student.name, !rowComplete, isAllCompetent)}
           </td>
         </tr>
@@ -1212,12 +1214,12 @@ function renderNonEncodableSheet(state, filters) {
       <table class="table trainer-table trainer-non-encodable-sheet-table mb-0">
         <thead>
           <tr>
-            <th rowspan="2" class="text-center trainer-non-encodable-name-col">No.</th>
-            <th rowspan="2" class="trainer-non-encodable-name-col">Last Name</th>
-            <th rowspan="2" class="trainer-non-encodable-name-col">First Name</th>
-            <th rowspan="2" class="trainer-non-encodable-name-col">Middle Name</th>
+            <th rowspan="2" class="text-center trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--no">No.</th>
+            <th rowspan="2" class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--last">Last Name</th>
+            <th rowspan="2" class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--first">First Name</th>
+            <th rowspan="2" class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
             ${categoryHeaderCells}
-            <th rowspan="2" class="trainer-non-encodable-na-head text-center">For National Assessment</th>
+            <th rowspan="2" class="trainer-non-encodable-na-head text-center border-start border-2 border-primary-subtle">National Assessment Result</th>
           </tr>
           <tr>${unitHeaderCells}</tr>
         </thead>

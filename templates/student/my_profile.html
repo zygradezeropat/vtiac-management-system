@@ -6,8 +6,7 @@
 
 <header class="student-page-header">
   <div>
-    <h1 class="student-page-title">{{ page_title }}</h1>
-    <p class="student-page-subtitle">{{ page_subtitle }}</p>
+    <h1 class="student-page-title mb-0">{{ page_title }}</h1>
   </div>
   <p id="student-clock" class="student-clock mb-0" aria-live="polite"></p>
 </header>
@@ -22,9 +21,16 @@
 </div>
 {% endif %}
 
-<div class="alert alert-light border d-flex align-items-start gap-2 mb-4" role="status">
-  <i class="bi bi-info-circle text-success flex-shrink-0 mt-1" aria-hidden="true"></i>
-  <span>You are enrolled. Update your learner profile here anytime. Changes to critical fields or documents may be reviewed by the registrar.</span>
+<div class="alert alert-light border d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4" role="status">
+  <div class="d-flex align-items-center gap-2">
+    <i class="bi bi-info-circle text-success flex-shrink-0" aria-hidden="true"></i>
+    <span>You are officially enrolled. Update your learner profile records here anytime.</span>
+  </div>
+  {% if student_batch_label or batch_label %}
+  <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 rounded-pill fw-bold">
+    <i class="bi bi-collection me-1"></i>Batch: {{ student_batch_label|default:batch_label }}
+  </span>
+  {% endif %}
 </div>
 
 {% if not is_assessment_only %}

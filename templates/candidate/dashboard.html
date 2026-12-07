@@ -6,13 +6,12 @@
 
 <header class="student-page-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
   <div>
-    <div class="d-flex align-items-center gap-2 mb-1">
+    <div class="d-flex align-items-center gap-2">
       <h1 class="student-page-title mb-0">{{ page_title }}</h1>
       <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-semibold fs-7">
         <i class="bi bi-award-fill me-1"></i>Assessment Only
       </span>
     </div>
-    <p class="student-page-subtitle mb-0">{{ page_subtitle }}</p>
   </div>
   <div class="d-flex flex-column align-items-end gap-1 text-end">
     {% if is_graduated %}
@@ -71,9 +70,10 @@
         <div>
           <span class="text-uppercase tracking-wider text-muted fs-8 fw-bold">Candidate Identity</span>
           <h2 class="h4 fw-bold text-dark mb-0 mt-1">{{ candidate_name }}</h2>
-          <div class="d-flex align-items-center gap-2 mt-1">
+          <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
             <span class="badge bg-light text-secondary border px-2 py-1 font-monospace">Ref ID: {{ reference_id }}</span>
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">{{ program_name }}</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold"><i class="bi bi-people-fill me-1"></i>Batch: {{ batch_label|default:"Batch 1" }}</span>
           </div>
         </div>
         <div class="text-end">
@@ -273,28 +273,7 @@
   import { initStaffHeader } from "{% static 'js/staff-common.js' %}";
 
   initStaffHeader("{{ portal_role_label|default:'Candidate' }}", "{{ portal_display_name|default:'Candidate' }}");
-
-  const clockEl = document.getElementById("student-clock");
-  if (clockEl) {
-    function tick() {
-      const now = new Date();
-      const date = now.toLocaleDateString("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      });
-      const time =
-        now.toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }) + " - Philippine Standard Time";
-      clockEl.textContent = `${date} | ${time}`;
-    }
-    tick();
-    setInterval(tick, 1000);
-  }
+  initLiveClock("student-clock");
 
   const anotherForm = document.getElementById("enrollAnotherProgramForm");
   if (anotherForm) {

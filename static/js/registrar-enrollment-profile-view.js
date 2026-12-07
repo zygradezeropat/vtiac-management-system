@@ -90,6 +90,7 @@ function renderDocumentRows(docs, released) {
         ? `<button
             type="button"
             class="file-preview-btn"
+            data-doc-key="${escapeHtml(doc.key)}"
             data-preview-url="${escapeHtml(doc.fileUrl)}"
             data-preview-name="${escapeHtml(doc.filename || doc.title)}"
             aria-label="Preview ${escapeHtml(doc.title)}"

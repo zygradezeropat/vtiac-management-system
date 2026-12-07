@@ -8,8 +8,7 @@
 
 <header class="registrar-page-header">
   <div>
-    <h1 class="registrar-page-title">{{ page_title }}</h1>
-    <p class="registrar-page-subtitle">{{ page_subtitle }}</p>
+    <h1 class="registrar-page-title mb-0">Registrar Dashboard</h1>
   </div>
   <div class="registrar-clock text-end">
     <p id="clock-date" class="registrar-clock-date mb-0"></p>
@@ -17,12 +16,75 @@
   </div>
 </header>
 
+<!-- KPI Metrics Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Total Enrolled</span>
+        <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+          <i class="bi bi-people-fill fs-5"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2">
+        <h2 class="h3 fw-bold text-dark mb-0">{{ total_enrolled }}</h2>
+        <span class="badge bg-success-subtle text-success text-2xs rounded-pill">Active</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Pending Applications</span>
+        <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+          <i class="bi bi-hourglass-split fs-5"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2">
+        <h2 class="h3 fw-bold text-dark mb-0">{{ pending_applications }}</h2>
+        <span class="badge bg-warning-subtle text-warning-emphasis text-2xs rounded-pill">Review</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Active Batches</span>
+        <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+          <i class="bi bi-calendar2-range-fill fs-5"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2">
+        <h2 class="h3 fw-bold text-dark mb-0">{{ active_batches }}</h2>
+        <span class="badge bg-primary-subtle text-primary text-2xs rounded-pill">In Session</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Document Requests</span>
+        <div class="bg-info-subtle text-info-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+          <i class="bi bi-file-earmark-text-fill fs-5"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2">
+        <h2 class="h3 fw-bold text-dark mb-0">{{ pending_documents }}</h2>
+        <span class="badge bg-info-subtle text-info-emphasis text-2xs rounded-pill">Pending</span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- date range filter toolbar -->
 <section class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white" aria-label="Date range filter">
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
     <div class="d-flex align-items-center gap-2">
       <i class="bi bi-calendar-range text-success fs-5"></i>
-      <span class="fw-semibold text-dark">Filter Dashboard by Date Range:</span>
+      <span class="fw-semibold text-dark">Filter Trends:</span>
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
       <div class="d-flex align-items-center gap-2">
@@ -43,35 +105,38 @@
   </div>
 </section>
 
-<!-- chart monthly -->
-<section class="registrar-panel mb-4">
-  <div class="registrar-panel__head flex-wrap gap-3">
-    <div>
-      <h2 class="registrar-panel__title">Monthly enrollment trends</h2>
-      <p class="registrar-panel__subtitle">Students enrolled per month</p>
-    </div>
+<!-- Visual Analytics Grid -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <section class="registrar-panel h-100 mb-0">
+      <div class="registrar-panel__head flex-wrap gap-2 mb-3">
+        <h2 class="registrar-panel__title mb-0">Monthly Enrollments</h2>
+      </div>
+      <div class="registrar-chart mb-0" id="monthly-enrollment-chart">
+        <div class="registrar-chart__plot">
+          <div class="registrar-chart__yaxis" aria-hidden="true"></div>
+          <div class="registrar-chart__bars registrar-chart__bars--year" aria-label="Monthly enrollment Jan–Dec"></div>
+        </div>
+        <p class="registrar-chart__legend mb-0"><span class="registrar-chart__dot"></span> Students enrolled</p>
+      </div>
+    </section>
   </div>
-  <div class="registrar-chart mb-0" id="monthly-enrollment-chart">
-    <div class="registrar-chart__plot">
-      <div class="registrar-chart__yaxis" aria-hidden="true"></div>
-      <div class="registrar-chart__bars registrar-chart__bars--year" aria-label="Monthly enrollment Jan–Dec"></div>
-    </div>
-    <p class="registrar-chart__legend mb-0"><span class="registrar-chart__dot"></span> Students enrolled</p>
+
+  <div class="col-lg-5">
+    <article class="registrar-panel h-100 mb-0">
+      <div class="registrar-panel__head flex-wrap gap-2 mb-3">
+        <h2 class="registrar-panel__title mb-0">Enrollment by Program</h2>
+      </div>
+      <div class="registrar-pie-wrap" id="enrollment-pie-chart">
+        <svg class="registrar-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Enrollment by program"></svg>
+      </div>
+      <ul class="registrar-chart-legend registrar-chart-legend--pie list-unstyled mb-0" id="enrollment-pie-legend"></ul>
+      <p id="enrollment-pie-empty" class="text-muted small text-center mb-0 d-none">No enrolled students in selected date range.</p>
+    </article>
   </div>
-</section>
+</div>
 
 {% include "components/shared/dashboard_calendar.html" with calendar_role="registrar" %}
-
-<article class="registrar-panel mb-4">
-  <div class="registrar-panel__head flex-wrap gap-3 mb-4">
-    <h2 class="registrar-panel__title mb-0">Enrollment by Program</h2>
-  </div>
-  <div class="registrar-pie-wrap" id="enrollment-pie-chart">
-    <svg class="registrar-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Enrollment by program"></svg>
-  </div>
-  <ul class="registrar-chart-legend registrar-chart-legend--pie list-unstyled mb-0" id="enrollment-pie-legend"></ul>
-  <p id="enrollment-pie-empty" class="text-muted small text-center mb-0 d-none">No enrolled students yet — program breakdown will appear after registrar approval.</p>
-</article>
 
 {% include "components/registrar/layout_end.html" %}
 {% endblock %}

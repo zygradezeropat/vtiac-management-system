@@ -3,7 +3,11 @@
  */
 
 import { escapeHtml, initStudentViewModal } from "./registrar-student-detail.js";
-import { renderLearnerProfileModalBody, printCandidateAssessmentForm } from "./registrar-enrollment-profile-view.js";
+import {
+  renderLearnerProfileModalBody,
+  renderDocumentSubmissionIndicatorsSection,
+  printCandidateAssessmentForm,
+} from "./registrar-enrollment-profile-view.js";
 import { initFilePreviewTriggers } from "./file-upload-preview.js";
 
 const FALLBACK_PROGRAMS = [
@@ -109,9 +113,63 @@ function initRegistrarStudents() {
   const paginationContainer = document.getElementById("pagination-container");
   const viewModal = initStudentViewModal(document.getElementById("view-student-modal"));
   const viewBodyEl = document.getElementById("view-student-body");
+  const hardCopiesModalEl = document.getElementById("hard-copies-modal");
+  const hardCopiesNameEl = document.getElementById("hard-copies-modal-name");
+  const hardCopiesMetaEl = document.getElementById("hard-copies-modal-meta");
+  const hardCopiesBodyEl = document.getElementById("hard-copies-modal-body");
+  const hardCopiesModal = hardCopiesModalEl && window.bootstrap?.Modal
+    ? new window.bootstrap.Modal(hardCopiesModalEl)
+    : null;
   let currentStudentContext = null;
   let currentDetailContext = null;
   let actionInFlight = false;
+  const studentDetailCache = {};
+
+  function studentRowKey(s) {
+    if (!s) return "";
+    return `${s.id != null ? s.id : ""}:${s.registrationId || ""}`;
+  }
+
+  async function fetchStudentDetail(student) {
+    const params = new URLSearchParams();
+    if (student.id != null) params.set("profile_id", String(student.id));
+    else if (student.registrationId) params.set("registration_id", student.registrationId);
+
+    const res = await fetch(`/registrar/api/enrollment/detail/?${params}`, {
+      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+    });
+    const detail = await res.json();
+    if (!res.ok) throw new Error(detail.error || "Could not load profile.");
+    studentDetailCache[studentRowKey(student)] = detail;
+    return detail;
+  }
+
+  function syncStudentHardCopyState(student, detail) {
+    if (!student || !detail) return;
+    studentDetailCache[studentRowKey(student)] = detail;
+    if (detail.docIndicators) {
+      student.hardCopyStatus = detail.docIndicators.hardCopy?.status;
+      student.hardCopyLabel = detail.docIndicators.hardCopy?.label;
+      student.hardCopyBadgeClass = detail.docIndicators.hardCopy?.badgeClass;
+      student.hardCopiesSubmitted = detail.docIndicators.hardCopy?.isSubmitted;
+      student.hardCopySubmittedAt = detail.docIndicators.hardCopy?.submittedAt;
+      student.docIndicators = detail.docIndicators;
+    }
+  }
+
+  function updateHardCopyBadgeUI(cb) {
+    const label = cb.closest(".registrar-hard-copies-item");
+    const badge = label?.querySelector(".hard-copy-item-badge");
+    if (!badge) return;
+    if (cb.checked) {
+      badge.className = "badge bg-success-subtle text-success border border-success-subtle text-2xs ms-2 hard-copy-item-badge";
+      badge.textContent = "Received";
+    } else {
+      badge.className = "badge bg-secondary-subtle text-secondary text-2xs ms-2 hard-copy-item-badge";
+      badge.textContent = "Pending";
+    }
+  }
 
   async function openViewStudentModal(moduleKey, studentId, registrationId) {
     const student = findStudent(moduleKey, studentId, registrationId);
@@ -191,12 +249,12 @@ function initRegistrarStudents() {
     }
   }
 
-  async function postHardCopiesAction(extra = {}) {
-    if (!currentStudentContext) throw new Error("No student record selected.");
+  async function postHardCopiesAction(extra = {}, studentCtx = currentStudentContext) {
+    if (!studentCtx) throw new Error("No student record selected.");
 
     const body = new URLSearchParams();
-    if (currentStudentContext.id != null) body.set("profile_id", String(currentStudentContext.id));
-    if (currentStudentContext.registrationId) body.set("registration_id", currentStudentContext.registrationId);
+    if (studentCtx.id != null) body.set("profile_id", String(studentCtx.id));
+    if (studentCtx.registrationId) body.set("registration_id", studentCtx.registrationId);
     Object.entries(extra).forEach(([k, v]) => body.set(k, v));
 
     const res = await fetch("/registrar/api/enrollment/hard-copies/update/", {
@@ -214,27 +272,11 @@ function initRegistrarStudents() {
     return data;
   }
 
-  viewBodyEl?.addEventListener("change", (e) => {
-    const cb = e.target.closest(".hard-copy-doc-check");
-    if (!cb) return;
-    const label = cb.closest(".registrar-hard-copies-item");
-    const badge = label?.querySelector(".hard-copy-item-badge");
-    if (badge) {
-      if (cb.checked) {
-        badge.className = "badge bg-success-subtle text-success border border-success-subtle text-2xs ms-2 hard-copy-item-badge";
-        badge.textContent = "Received";
-      } else {
-        badge.className = "badge bg-secondary-subtle text-secondary text-2xs ms-2 hard-copy-item-badge";
-        badge.textContent = "Pending";
-      }
-    }
-  });
-
-  viewBodyEl?.addEventListener("click", async (e) => {
+  async function handleHardCopyAction(scopeEl, studentCtx, e, onAfterUpdate) {
     const toggleHardCopiesBtn = e.target.closest(".hard-copies-toggle-btn");
     const saveChecklistBtn = e.target.closest(".hard-copies-save-checklist-btn");
-    if (!toggleHardCopiesBtn && !saveChecklistBtn) return;
-    if (actionInFlight || !currentStudentContext) return;
+    if (!toggleHardCopiesBtn && !saveChecklistBtn) return false;
+    if (actionInFlight || !studentCtx) return true;
 
     if (toggleHardCopiesBtn) {
       const isMark = toggleHardCopiesBtn.dataset.action === "mark";
@@ -242,23 +284,10 @@ function initRegistrarStudents() {
       const origHtml = toggleHardCopiesBtn.innerHTML;
       toggleHardCopiesBtn.disabled = true;
       toggleHardCopiesBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status"></span> Updating...`;
-      const scrollTop = viewBodyEl.scrollTop;
       try {
-        const detail = await postHardCopiesAction({
-          hard_copies_submitted: isMark ? "1" : "0",
-        });
-        currentDetailContext = detail;
-        if (detail?.docIndicators) {
-          currentStudentContext.hardCopyStatus = detail.docIndicators.hardCopy?.status;
-          currentStudentContext.hardCopyLabel = detail.docIndicators.hardCopy?.label;
-          currentStudentContext.hardCopyBadgeClass = detail.docIndicators.hardCopy?.badgeClass;
-          currentStudentContext.hardCopiesSubmitted = detail.docIndicators.hardCopy?.isSubmitted;
-          currentStudentContext.hardCopySubmittedAt = detail.docIndicators.hardCopy?.submittedAt;
-          currentStudentContext.docIndicators = detail.docIndicators;
-        }
-        viewBodyEl.innerHTML = renderLearnerProfileModalBody(detail);
-        initFilePreviewTriggers(viewBodyEl);
-        viewBodyEl.scrollTop = scrollTop;
+        const detail = await postHardCopiesAction({ hard_copies_submitted: isMark ? "1" : "0" }, studentCtx);
+        syncStudentHardCopyState(studentCtx, detail);
+        onAfterUpdate(detail, false);
         renderTable();
       } catch (err) {
         window.alert(err.message || "Could not update hard copies status.");
@@ -267,7 +296,7 @@ function initRegistrarStudents() {
       } finally {
         actionInFlight = false;
       }
-      return;
+      return true;
     }
 
     if (saveChecklistBtn) {
@@ -275,32 +304,56 @@ function initRegistrarStudents() {
       const origHtml = saveChecklistBtn.innerHTML;
       saveChecklistBtn.disabled = true;
       saveChecklistBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status"></span> Saving...`;
-      const scrollTop = viewBodyEl.scrollTop;
       try {
         const checks = {};
-        viewBodyEl.querySelectorAll(".hard-copy-doc-check").forEach((cb) => {
+        scopeEl.querySelectorAll(".hard-copy-doc-check").forEach((cb) => {
           checks[cb.dataset.key] = cb.checked;
         });
-        const notes = (viewBodyEl.querySelector(".hard-copies-notes-input")?.value || "").trim();
-        const hasRequiredChecked = ["birth_certificate", "valid_id", "photo_2x2"].every((k) => checks[k]);
+        const notes = (scopeEl.querySelector(".hard-copies-notes-input")?.value || "").trim();
+        const requiredCbs = Array.from(scopeEl.querySelectorAll(".hard-copy-doc-check")).filter((cb) =>
+          Boolean(cb.closest(".registrar-hard-copies-item")?.querySelector(".text-danger"))
+        );
+        const hasRequiredChecked = requiredCbs.length
+          ? requiredCbs.every((cb) => cb.checked)
+          : ["birth_certificate", "valid_id", "photo_2x2"].every((k) => checks[k]);
 
-        const detail = await postHardCopiesAction({
-          hard_copies_submitted: hasRequiredChecked ? "1" : "0",
-          notes: notes,
-          documents: JSON.stringify(checks),
-        });
-        currentDetailContext = detail;
-        if (detail?.docIndicators) {
-          currentStudentContext.hardCopyStatus = detail.docIndicators.hardCopy?.status;
-          currentStudentContext.hardCopyLabel = detail.docIndicators.hardCopy?.label;
-          currentStudentContext.hardCopyBadgeClass = detail.docIndicators.hardCopy?.badgeClass;
-          currentStudentContext.hardCopiesSubmitted = detail.docIndicators.hardCopy?.isSubmitted;
-          currentStudentContext.hardCopySubmittedAt = detail.docIndicators.hardCopy?.submittedAt;
-          currentStudentContext.docIndicators = detail.docIndicators;
-        }
-        viewBodyEl.innerHTML = renderLearnerProfileModalBody(detail);
-        initFilePreviewTriggers(viewBodyEl);
-        viewBodyEl.scrollTop = scrollTop;
+        const detail = await postHardCopiesAction(
+          {
+            hard_copies_submitted: hasRequiredChecked ? "1" : "0",
+            notes,
+            documents: JSON.stringify(checks),
+          },
+          studentCtx
+        );
+        syncStudentHardCopyState(studentCtx, detail);
+        onAfterUpdate(detail, true, origHtml);
+        renderTable();
+      } catch (err) {
+        window.alert(err.message || "Could not save checklist.");
+        saveChecklistBtn.disabled = false;
+        saveChecklistBtn.innerHTML = origHtml;
+      } finally {
+        actionInFlight = false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  viewBodyEl?.addEventListener("change", (e) => {
+    const cb = e.target.closest(".hard-copy-doc-check");
+    if (cb) updateHardCopyBadgeUI(cb);
+  });
+
+  viewBodyEl?.addEventListener("click", async (e) => {
+    if (!currentStudentContext) return;
+    const scrollTop = viewBodyEl.scrollTop;
+    await handleHardCopyAction(viewBodyEl, currentStudentContext, e, (detail, showSaved, origHtml) => {
+      currentDetailContext = detail;
+      viewBodyEl.innerHTML = renderLearnerProfileModalBody(detail);
+      initFilePreviewTriggers(viewBodyEl);
+      viewBodyEl.scrollTop = scrollTop;
+      if (showSaved) {
         const newSaveBtn = viewBodyEl.querySelector(".hard-copies-save-checklist-btn");
         if (newSaveBtn) {
           newSaveBtn.className = "btn btn-sm btn-outline-success hard-copies-save-checklist-btn";
@@ -312,16 +365,72 @@ function initRegistrarStudents() {
             }
           }, 2000);
         }
-        renderTable();
-      } catch (err) {
-        window.alert(err.message || "Could not save checklist.");
-        saveChecklistBtn.disabled = false;
-        saveChecklistBtn.innerHTML = origHtml;
-      } finally {
-        actionInFlight = false;
       }
+    });
+  });
+
+  async function openHardCopiesModal(moduleKey, studentId, registrationId) {
+    const student = findStudent(moduleKey, studentId, registrationId);
+    if (!student || !hardCopiesModal) return;
+    currentStudentContext = student;
+    if (hardCopiesNameEl) hardCopiesNameEl.textContent = student.name || "Hard-Copy Document Submissions";
+    if (hardCopiesMetaEl) {
+      hardCopiesMetaEl.textContent = `${student.referenceId || "—"} · ${student.program || ""}`;
+    }
+    const rKey = studentRowKey(student);
+    const cached = studentDetailCache[rKey];
+    if (hardCopiesBodyEl) {
+      hardCopiesBodyEl.innerHTML = cached
+        ? renderDocumentSubmissionIndicatorsSection(cached)
+        : `<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Loading hard-copy checklist…</div>`;
+    }
+    hardCopiesModal.show();
+
+    if (cached && hardCopiesBodyEl) {
+      initFilePreviewTriggers(hardCopiesBodyEl);
       return;
     }
+
+    try {
+      const detail = await fetchStudentDetail(student);
+      if (hardCopiesBodyEl) {
+        hardCopiesBodyEl.innerHTML = renderDocumentSubmissionIndicatorsSection(detail);
+        initFilePreviewTriggers(hardCopiesBodyEl);
+      }
+    } catch (err) {
+      if (hardCopiesBodyEl) {
+        hardCopiesBodyEl.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(err.message || "Failed to load hard-copy checklist.")}</div>`;
+      }
+    }
+  }
+
+  hardCopiesBodyEl?.addEventListener("change", (e) => {
+    const cb = e.target.closest(".hard-copy-doc-check");
+    if (cb) updateHardCopyBadgeUI(cb);
+  });
+
+  hardCopiesBodyEl?.addEventListener("click", async (e) => {
+    if (!currentStudentContext) return;
+    const scrollTop = hardCopiesBodyEl.scrollTop;
+    await handleHardCopyAction(hardCopiesBodyEl, currentStudentContext, e, (detail, showSaved, origHtml) => {
+      currentDetailContext = detail;
+      hardCopiesBodyEl.innerHTML = renderDocumentSubmissionIndicatorsSection(detail);
+      initFilePreviewTriggers(hardCopiesBodyEl);
+      hardCopiesBodyEl.scrollTop = scrollTop;
+      if (showSaved) {
+        const newSaveBtn = hardCopiesBodyEl.querySelector(".hard-copies-save-checklist-btn");
+        if (newSaveBtn) {
+          newSaveBtn.className = "btn btn-sm btn-outline-success hard-copies-save-checklist-btn";
+          newSaveBtn.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Saved!`;
+          setTimeout(() => {
+            if (newSaveBtn) {
+              newSaveBtn.className = "btn btn-sm btn-outline-secondary hard-copies-save-checklist-btn";
+              newSaveBtn.innerHTML = origHtml;
+            }
+          }, 2000);
+        }
+      }
+    });
   });
 
   function getFilteredModule(key) {
@@ -450,7 +559,19 @@ function initRegistrarStudents() {
           : `<span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 mt-1" style="font-size:0.68rem">Regular</span>`;
 
         const digitalBadge = `<span class="badge registrar-doc-badge ${s.digitalBadgeClass || 'registrar-doc-badge--uploaded'}"><i class="bi ${s.isDigitalUploaded ? 'bi-cloud-check-fill' : 'bi-cloud-arrow-up'} me-1"></i>${escapeHtml(s.digitalLabel || 'Uploaded')}</span>`;
-        const hardBadge = `<span class="badge registrar-doc-badge ${s.hardCopyBadgeClass || (s.hardCopiesSubmitted ? 'registrar-doc-badge--hard-submitted' : 'registrar-doc-badge--hard-pending')}"><i class="bi ${s.hardCopiesSubmitted ? 'bi-file-earmark-check-fill' : 'bi-file-earmark-x'} me-1"></i>${escapeHtml(s.hardCopyLabel || (s.hardCopiesSubmitted ? 'Hard Copies: Submitted' : 'Hard Copies: Pending'))}</span>`;
+        const hardBadge = `
+          <button
+            type="button"
+            class="btn btn-sm p-0 border-0 bg-transparent hard-copies-modal-btn"
+            data-module-key="${activeTab}"
+            data-student-id="${s.id != null ? s.id : ""}"
+            data-registration-id="${escapeHtml(s.registrationId || "")}"
+            title="Click to view or update Hard-Copy Document Submissions"
+          >
+            <span class="badge registrar-doc-badge ${s.hardCopyBadgeClass || (s.hardCopiesSubmitted ? 'registrar-doc-badge--hard-submitted' : 'registrar-doc-badge--hard-pending')}">
+              <i class="bi ${s.hardCopiesSubmitted ? 'bi-file-earmark-check-fill' : 'bi-file-earmark-x'} me-1"></i>${escapeHtml(s.hardCopyLabel || (s.hardCopiesSubmitted ? 'Hard Copies: Submitted' : 'Hard Copies: Pending'))}
+            </span>
+          </button>`;
 
         const isAssessmentClient = Boolean(s.isAssessmentOnly) || s.programType === "assessment_only" || activeTab === "assessment";
         const isCompetentAssessment = isAssessmentClient && (Boolean(s.isGraduated) || (s.status || "").toLowerCase() === "competent");
@@ -583,6 +704,13 @@ function initRegistrarStudents() {
       e.preventDefault();
       e.stopPropagation();
       handlePrintStudent(printBtn.dataset.moduleKey, printBtn.dataset.studentId, printBtn.dataset.registrationId, printBtn);
+      return;
+    }
+    const hardCopiesBtn = e.target.closest(".hard-copies-modal-btn");
+    if (hardCopiesBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openHardCopiesModal(hardCopiesBtn.dataset.moduleKey, hardCopiesBtn.dataset.studentId, hardCopiesBtn.dataset.registrationId);
       return;
     }
     const btn = e.target.closest(".view-student-btn");

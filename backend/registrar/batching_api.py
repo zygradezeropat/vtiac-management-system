@@ -143,8 +143,12 @@ def _course_id(
 
 
 def batching_courses_payload():
-    from backend.system_admin.models import NcProgram
+    from backend.system_admin.models import NcProgram, SystemSettings
     from .pending_enrollment import pending_programs_by_type
+
+    sys_settings = SystemSettings.load()
+    default_min_students = int(sys_settings.min_batch_students or MIN_STUDENTS_TO_ACTIVATE)
+    default_max_students = int(sys_settings.max_batch_students or 25)
 
     pending_training, pending_assessment = (
         pending_programs_by_type()
@@ -185,6 +189,9 @@ def batching_courses_payload():
         )
 
         duration_days = COURSE_DURATIONS.get(name, 0)
+        nc_prog = nc_prog_map.get(name)
+        prog_min_students = int(nc_prog.min_batch_students) if nc_prog and nc_prog.min_batch_students else default_min_students
+        prog_max_students = int(nc_prog.max_batch_students) if nc_prog and nc_prog.max_batch_students else default_max_students
 
         if name not in {"Assessment", "Competency Assessment"}:
             courses.append(
@@ -197,6 +204,8 @@ def batching_courses_payload():
                     "category": BATCHING_CATEGORY_INSTITUTIONAL,
                     "batchKind": BatchKind.TRAINING.value,
                     "durationDays": duration_days,
+                    "minStudents": prog_min_students,
+                    "maxStudents": prog_max_students,
                     "batches": [
                         {
                             "id": "b1",
@@ -1214,16 +1223,25 @@ def batching_template_activate(
     # MINIMUM STUDENTS
     # ---------------------------------------------------------
 
+    from backend.system_admin.models import NcProgram, SystemSettings
+
+    nc_prog = NcProgram.objects.filter(name__iexact=(obj.course_name or "").strip()).first()
+    if nc_prog and nc_prog.min_batch_students:
+        min_students = int(nc_prog.min_batch_students)
+    else:
+        sys_settings = SystemSettings.load()
+        min_students = int(sys_settings.min_batch_students or MIN_STUDENTS_TO_ACTIVATE)
+
     if (
         obj.batch_kind != BatchKind.NATIONAL_ASSESSMENT
-        and len(students) < MIN_STUDENTS_TO_ACTIVATE
+        and len(students) < min_students
     ):
 
         return JsonResponse(
             {
                 "error": (
                     f"At least "
-                    f"{MIN_STUDENTS_TO_ACTIVATE} "
+                    f"{min_students} "
                     f"approved students are required "
                     f"before activating this batch "
                     f"(currently {len(students)})."

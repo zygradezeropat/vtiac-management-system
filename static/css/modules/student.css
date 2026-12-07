@@ -302,7 +302,8 @@ body:has(.student-layout) {
   font-weight: 600;
   color: var(--student-muted);
   text-align: right;
-  max-width: 22rem;
+  max-width: none;
+  white-space: nowrap;
   line-height: 1.4;
 }
 
@@ -1999,6 +2000,7 @@ body:has(.student-layout) {
   .student-clock {
     text-align: left;
     max-width: 100%;
+    white-space: normal;
     font-size: 0.72rem;
   }
   .student-topbar {

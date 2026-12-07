@@ -138,6 +138,31 @@ def registrar_dashboard_stats(
             available_years.append(y)
     available_years = sorted(set(available_years), reverse=True)
 
+    total_enrolled = approved_regs.count()
+    pending_apps = StudentRegistration.objects.filter(status=StudentRegistration.Status.PENDING).count()
+    try:
+        from backend.registrar.models import RegistrarScheduleTemplate
+
+        active_batches = RegistrarScheduleTemplate.objects.filter(
+            status=RegistrarScheduleTemplate.Status.ACTIVE
+        ).count()
+    except Exception:
+        active_batches = 0
+
+    try:
+        from backend.student.models import StudentDocumentRequest
+
+        pending_docs = StudentDocumentRequest.objects.filter(
+            status=StudentDocumentRequest.Status.PENDING
+        ).count()
+    except Exception:
+        pending_docs = 0
+
+    try:
+        graduates_count = StudentRegistration.objects.filter(is_graduated=True).count()
+    except Exception:
+        graduates_count = 0
+
     return {
         "year": year,
         "availableYears": available_years,
@@ -146,4 +171,9 @@ def registrar_dashboard_stats(
         "piePrograms": pie_programs,
         "filterStart": start_date.isoformat() if start_date else "",
         "filterEnd": end_date.isoformat() if end_date else "",
+        "totalEnrolled": total_enrolled,
+        "pendingApplications": pending_apps,
+        "activeBatches": active_batches,
+        "pendingDocuments": pending_docs,
+        "graduatesCount": graduates_count,
     }

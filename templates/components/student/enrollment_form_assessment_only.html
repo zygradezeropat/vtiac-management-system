@@ -37,7 +37,7 @@
         <div class="tesda-app-form__inline-checks flex-column align-items-start" id="assessment-type-group">
           {% for value, label in assessment_type_options %}
           <div class="form-check student-enroll-check">
-            <input class="form-check-input" type="radio" name="assessment_type" value="{{ value }}" id="atype-{{ value }}"{% if value in aa.assessment_types %} checked{% endif %}{% if forloop.first %} required data-required{% endif %} />
+            <input class="form-check-input" type="radio" name="assessment_type" value="{{ value }}" id="atype-{{ value }}"{% if value in aa.assessment_types %} checked{% endif %}{% if forloop.first %} data-required{% endif %} />
             <label class="form-check-label" for="atype-{{ value }}">{{ label }}</label>
           </div>
           {% endfor %}
@@ -70,7 +70,7 @@
       {% for value, label in assessment_client_types %}
       <div class="col-md-4 col-lg">
         <div class="form-check student-enroll-check">
-          <input class="form-check-input" type="radio" name="assessment_client_type" value="{{ value }}" id="client-{{ value }}"{% if value in aa.client_types %} checked{% endif %}{% if forloop.first %} required data-required{% endif %} />
+          <input class="form-check-input" type="radio" name="assessment_client_type" value="{{ value }}" id="client-{{ value }}"{% if value in aa.client_types %} checked{% endif %}{% if forloop.first %} data-required{% endif %} />
           <label class="form-check-label" for="client-{{ value }}">{{ label }}</label>
         </div>
       </div>
@@ -217,11 +217,11 @@
         </select>
       </div>
       <div class="col-12">
-        <span class="student-enroll-label d-block">2.9 Employment Status <span class="student-enroll-required">*</span></span>
+        <span class="student-enroll-label d-block">2.9 Employment Status</span>
         <div class="tesda-app-form__inline-checks flex-wrap" id="employment-status-group">
           {% for value, label in tesda_employment_choices %}
           <div class="form-check student-enroll-check">
-            <input class="form-check-input" type="radio" name="employment_status" value="{{ value }}" id="emp-{{ value }}"{% if fi.employment_status == value %} checked{% endif %} required data-required />
+            <input class="form-check-input" type="radio" name="employment_status" value="{{ value }}" id="emp-{{ value }}"{% if fi.employment_status == value %} checked{% endif %} />
             <label class="form-check-label" for="emp-{{ value }}">{{ label }}</label>
           </div>
           {% endfor %}

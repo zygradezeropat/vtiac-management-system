@@ -116,7 +116,37 @@ def pending_enrollment_queryset():
     )
 
 
+def sync_paid_pending_registrations() -> int:
+    """Auto-approve any pending registrations that already have a recorded CashierPayment."""
+    from django.db.models import Q
+    from backend.cashier.models import CashierPayment
+
+    paid_reg_ids: list = []
+    pending_regs = StudentRegistration.objects.filter(
+        status=StudentRegistration.Status.PENDING
+    ).select_related("user")
+
+    for reg in pending_regs:
+        profile = _profile_for_registration(reg)
+        q = Q(registration=reg)
+        if profile:
+            q |= Q(profile=profile)
+        has_pmt = CashierPayment.objects.filter(q).filter(
+            Q(status__in=[CashierPayment.Status.FULL, CashierPayment.Status.PARTIAL])
+            | Q(paid_amount__gt=Decimal("0"))
+        ).exists()
+        if has_pmt:
+            paid_reg_ids.append(reg.pk)
+
+    if paid_reg_ids:
+        StudentRegistration.objects.filter(pk__in=paid_reg_ids).update(
+            status=StudentRegistration.Status.APPROVED
+        )
+    return len(paid_reg_ids)
+
+
 def pending_enrollment_count() -> int:
+    sync_paid_pending_registrations()
     return pending_registration_queryset().count()
 
 
@@ -356,6 +386,7 @@ def pending_programs_by_type() -> tuple[set[str], set[str]]:
 
 def pending_enrollments_payload(request=None):
     """Tabbed payload for registrar enrollment page (training vs assessment-only)."""
+    sync_paid_pending_registrations()
     training = []
     assessment = []
     for item in _pending_items_for_queryset():

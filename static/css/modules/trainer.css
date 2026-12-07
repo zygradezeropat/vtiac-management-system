@@ -1426,7 +1426,7 @@ a.trainer-stat-card {
 .trainer-record-sheet-table {
   border: 1px solid var(--trainer-border);
   border-radius: 0.5rem;
-  overflow: hidden;
+  overflow: visible;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -1565,36 +1565,49 @@ a.trainer-stat-card {
 }
 
 .trainer-record-sticky {
-  position: sticky;
+  position: sticky !important;
   z-index: 3;
-  background: #fff;
+  background: #fff !important;
   box-shadow: 1px 0 0 #e5e7eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.trainer-record-sheet-table--excel thead .trainer-record-sticky {
-  z-index: 4;
-  background: #f9fafb;
+.trainer-record-sheet-table thead .trainer-record-sticky,
+.trainer-encodable-sheet-table thead .trainer-record-sticky,
+.trainer-non-encodable-sheet-table thead .trainer-record-sticky {
+  z-index: 5;
+  background: #f9fafb !important;
 }
 
 .trainer-record-sticky--no {
   left: 0;
-  min-width: 2.75rem;
+  width: 3rem;
+  min-width: 3rem;
+  max-width: 3rem;
 }
 
 .trainer-record-sticky--last {
-  left: 2.75rem;
-  min-width: 6.5rem;
+  left: 3rem;
+  width: 7.5rem;
+  min-width: 7.5rem;
+  max-width: 7.5rem;
 }
 
 .trainer-record-sticky--first {
-  left: 9.25rem;
-  min-width: 6.5rem;
+  left: 10.5rem;
+  width: 7.5rem;
+  min-width: 7.5rem;
+  max-width: 7.5rem;
 }
 
 .trainer-record-sticky--middle {
-  left: 15.75rem;
-  min-width: 5.5rem;
-  box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
+  left: 18rem;
+  width: 6.5rem;
+  min-width: 6.5rem;
+  max-width: 6.5rem;
+  box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
 }
 
 .trainer-record-sheet-table--excel .trainer-score-input {

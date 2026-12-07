@@ -89,6 +89,24 @@ def update_document_request_status(request):
                         link_url="/dashboard/student/documents/",
                         related_profile_id=doc_req.profile_id,
                     )
+                    from backend.student.enrollment_notifications import (
+                        PORTAL_BASE_URL,
+                        _resolve_recipient_email,
+                        send_registrar_action_email_in_background,
+                    )
+
+                    student_name = doc_req.user.get_full_name() or doc_req.user.email or "Student"
+                    send_registrar_action_email_in_background(
+                        _resolve_recipient_email(doc_req.profile, user=doc_req.user),
+                        subject=f"Document Ready for Pick-Up: {doc_req.document_name} — VTIAC",
+                        student_name=student_name,
+                        badge_label="Document Ready",
+                        body_text=f"Your requested document '{doc_req.document_name}' is ready for pick-up. Claim Date: {date_str}.",
+                        reason_text=doc_req.remarks or "",
+                        is_rejected=False,
+                        action_url=f"{PORTAL_BASE_URL}/dashboard/student/documents/",
+                        action_label="View Document Requests",
+                    )
                 elif new_status == "processing":
                     create_notification(
                         doc_req.user,
@@ -109,6 +127,24 @@ def update_document_request_status(request):
                         message=msg,
                         link_url="/dashboard/student/documents/",
                         related_profile_id=doc_req.profile_id,
+                    )
+                    from backend.student.enrollment_notifications import (
+                        PORTAL_BASE_URL,
+                        _resolve_recipient_email,
+                        send_registrar_action_email_in_background,
+                    )
+
+                    student_name = doc_req.user.get_full_name() or doc_req.user.email or "Student"
+                    send_registrar_action_email_in_background(
+                        _resolve_recipient_email(doc_req.profile, user=doc_req.user),
+                        subject=f"Document Request Rejected: {doc_req.document_name} — VTIAC",
+                        student_name=student_name,
+                        badge_label="Document Request Rejected",
+                        body_text=f"Your request for '{doc_req.document_name}' was not approved by the Registrar Office.",
+                        reason_text=doc_req.remarks or "Please check your request details or contact the Registrar Office.",
+                        is_rejected=True,
+                        action_url=f"{PORTAL_BASE_URL}/dashboard/student/documents/",
+                        action_label="Open Document Requests",
                     )
                 elif new_status == "pending":
                     create_notification(

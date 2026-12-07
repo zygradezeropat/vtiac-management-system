@@ -150,6 +150,48 @@ def replace_schedule_options(profile, options_data, *, assigned_by=""):
     return created
 
 
+def get_student_batch_label(profile, registration=None) -> str:
+    """Return the batch label assigned to this student/candidate, e.g. 'Batch 1'."""
+    if not profile and not registration:
+        return ""
+    if profile and profile.preferred_schedule and profile.preferred_schedule.batch_label:
+        return profile.preferred_schedule.batch_label
+
+    # Check if student is in any active/completed RegistrarScheduleTemplate
+    try:
+        from backend.registrar.models import RegistrarScheduleTemplate
+
+        first = ""
+        last = ""
+        prog = ""
+        if registration:
+            first = (registration.first_name or "").strip().lower()
+            last = (registration.last_name or "").strip().lower()
+            prog = (registration.selected_program or "").strip()
+        elif profile:
+            first = (profile.first_name or "").strip().lower()
+            last = (profile.last_name or "").strip().lower()
+            prog = (profile.selected_program or "").strip()
+
+        templates = RegistrarScheduleTemplate.objects.all().order_by("-updated_at")
+        if prog:
+            templates = templates.filter(course_name__iexact=prog)
+
+        for tpl in templates:
+            for s in (tpl.students_snapshot or []):
+                s_first = (s.get("firstName") or s.get("first_name") or "").strip().lower()
+                s_last = (s.get("lastName") or s.get("last_name") or "").strip().lower()
+                if s_first == first and s_last == last:
+                    return tpl.batch_label or "Batch 1"
+    except Exception:
+        pass
+
+    reg = registration or (_registration_for_profile(profile) if profile else None)
+    if reg and reg.status == StudentRegistration.Status.APPROVED:
+        return "Batch 1"
+    return ""
+
+
 def dashboard_schedule_context(profile, registration=None):
     reg = registration or _registration_for_profile(profile)
     can_view = student_may_view_class_schedule(profile, reg)
@@ -170,6 +212,10 @@ def dashboard_schedule_context(profile, registration=None):
         preferred = None
 
     selected = schedule_option_to_dict(preferred, selected=True) if preferred else {}
+    batch_label = (selected.get("batch_label") if selected else "") or get_student_batch_label(profile, reg)
+    if selected and not selected.get("batch_label"):
+        selected["batch_label"] = batch_label
+
     return {
         "can_view_class_schedule": can_view,
         "schedule_options": options,
@@ -178,4 +224,5 @@ def dashboard_schedule_context(profile, registration=None):
         "selected_schedule_display": schedule_display_label(preferred) if preferred else "",
         "selected_schedule_label": preferred.label if preferred else "",
         "selected_schedule": selected,
+        "student_batch_label": batch_label,
     }

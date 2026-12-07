@@ -22,8 +22,33 @@ import {
   trainerMatchesBatch,
 } from "./registrar-schedule-templates.js";
 
-const MIN_STUDENTS_TO_FINALIZE = 3;
-const BATCH_CAPACITY = 25;
+function loadBatchSlotsConfig() {
+  const el = document.getElementById("batching-slots-config");
+  if (!el?.textContent) return { minStudents: 3, maxStudents: 25 };
+  try {
+    const parsed = JSON.parse(el.textContent);
+    return {
+      minStudents: Math.max(1, parseInt(parsed.minStudents, 10) || 3),
+      maxStudents: Math.max(1, parseInt(parsed.maxStudents, 10) || 25),
+    };
+  } catch {
+    return { minStudents: 3, maxStudents: 25 };
+  }
+}
+
+const _batchSlotsConfig = loadBatchSlotsConfig();
+const MIN_STUDENTS_TO_FINALIZE = _batchSlotsConfig.minStudents;
+const BATCH_CAPACITY = _batchSlotsConfig.maxStudents;
+
+function courseMinStudents(course) {
+  const n = parseInt(course?.minStudents, 10);
+  return Number.isFinite(n) && n >= 1 ? n : MIN_STUDENTS_TO_FINALIZE;
+}
+
+function courseMaxStudents(course) {
+  const n = parseInt(course?.maxStudents, 10);
+  return Number.isFinite(n) && n >= 1 ? n : BATCH_CAPACITY;
+}
 
 const BATCH_CATEGORY_TABS = [
   {
@@ -2368,9 +2393,11 @@ document.addEventListener(
       const cardBorderClass = isMaj
         ? "batching-schedule-card--majority"
         : "batching-schedule-card--different";
+      const minSlots = courseMinStudents(course);
+      const maxSlots = courseMaxStudents(course);
       const count = group.students.length;
-      const isReady = count >= MIN_STUDENTS_TO_FINALIZE;
-      const capacityText = `${count} / 25 students · min ${MIN_STUDENTS_TO_FINALIZE}`;
+      const isReady = count >= minSlots;
+      const capacityText = `${count} / ${maxSlots} students · min ${minSlots}`;
 
       const countBadge = `<span class="badge ${
         isMaj
@@ -2382,7 +2409,7 @@ document.addEventListener(
       if (isMaj) {
         statusBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">Auto-grouped</span>`;
       } else if (!isReady) {
-        statusBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">Waitlist (min 3)</span>`;
+        statusBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">Waitlist (min ${minSlots})</span>`;
       } else if (isNational && !group.assessorName) {
         statusBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">No assessor</span>`;
       } else if (!isNational && !group.trainerId) {
@@ -3049,9 +3076,22 @@ document.addEventListener(
         }
 
         if (action === "modify-recs") {
-          document
-            .getElementById("batching-different-column")
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          const diffCol = document.getElementById("batching-different-column");
+          const majCol = document.getElementById("batching-majority-column");
+          const fallbackForm = document.getElementById("schedule-template-form");
+          const hasDiffCards = Boolean(diffCol?.querySelector(".batching-schedule-card"));
+          const targetEl = hasDiffCards
+            ? diffCol
+            : (majCol?.querySelector(".batching-schedule-card") ? majCol : fallbackForm);
+
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: "auto", block: "start" });
+            const focusable = targetEl.querySelector("select, input:not([type='hidden']), button");
+            focusable?.focus?.({ preventScroll: true });
+            const card = targetEl.querySelector(".batching-schedule-card") || targetEl;
+            card.classList.add("border-primary", "shadow");
+            setTimeout(() => card.classList.remove("border-primary", "shadow"), 1800);
+          }
           return;
         }
 

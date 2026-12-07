@@ -1162,9 +1162,13 @@ def student_dashboard_context(request=None):
     from backend.system_admin.program_config import enrollment_program_options
     from backend.system_admin.assessments import enrollment_assessment_options
 
+    student_batch_label = schedule_ctx.get("student_batch_label", "")
+
     return {
         **base,
         **schedule_ctx,
+        "student_batch_label": student_batch_label,
+        "batch_label": student_batch_label,
         "is_enrolled": registration_is_enrolled(user) if user else False,
         "is_graduated": is_graduated,
         "graduation_date": graduation_date,
@@ -1330,11 +1334,15 @@ def candidate_dashboard_context(request):
         candidate_status_label = "Application Incomplete"
         application_status = "In Progress"
 
+    candidate_batch = (batch.batch_label if (batch and batch.batch_label) else "") or "Batch 1"
+
     return {
         "is_enrolled": bool(reg and reg.status == "approved"),
         "candidate_name": f"{reg.first_name} {reg.last_name}" if reg else (user.get_full_name() if user else "Candidate"),
         "reference_id": reg.reference_id if reg else "N/A",
         "program_name": reg.selected_program if reg else "Competency Assessment",
+        "batch_label": candidate_batch,
+        "student_batch_label": candidate_batch,
         "application_status": application_status,
         "candidate_status_label": candidate_status_label,
         "examiner_name": examiner_name,

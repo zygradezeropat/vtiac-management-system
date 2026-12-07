@@ -150,6 +150,14 @@
               <label class="admin-form-label" for="registrationFee">Registration Fee (₱)</label>
               <input type="number" class="form-control admin-form-input" id="registrationFee" min="0" step="0.01" required />
             </div>
+            <div class="admin-form-field">
+              <label class="admin-form-label" for="minBatchStudents">Min Students per Batch</label>
+              <input type="number" class="form-control admin-form-input" id="minBatchStudents" min="1" step="1" value="3" required />
+            </div>
+            <div class="admin-form-field">
+              <label class="admin-form-label" for="maxBatchStudents">Max Students per Batch (Slots)</label>
+              <input type="number" class="form-control admin-form-input" id="maxBatchStudents" min="1" step="1" value="25" required />
+            </div>
             <div class="admin-form-field admin-form-field--full">
               <div class="admin-preference-item mb-0">
                 <div class="admin-preference-info">
@@ -235,6 +243,7 @@
                     <th>Level</th>
                     <th class="text-end">Training Fee</th>
                     <th class="text-center">Competencies</th>
+                    <th class="text-center">Batch Slots</th>
                     <th class="text-center">Order</th>
                     <th class="text-center">Status</th>
                     <th class="text-end">Actions</th>
@@ -242,7 +251,7 @@
                 </thead>
                 <tbody id="programsTableBody">
                   <tr>
-                    <td colspan="7" class="text-center text-muted py-4">Loading programs...</td>
+                    <td colspan="8" class="text-center text-muted py-4">Loading programs...</td>
                   </tr>
                 </tbody>
               </table>
@@ -369,6 +378,14 @@
                 <div class="admin-form-field">
                   <label class="admin-form-label" for="programSortOrder">Display Order</label>
                   <input type="number" class="form-control admin-form-input" id="programSortOrder" min="0" step="1" value="1" />
+                </div>
+                <div class="admin-form-field">
+                  <label class="admin-form-label" for="programMinBatch">Min Students / Batch</label>
+                  <input type="number" class="form-control admin-form-input" id="programMinBatch" min="1" step="1" value="3" required />
+                </div>
+                <div class="admin-form-field">
+                  <label class="admin-form-label" for="programMaxBatch">Max Students / Batch (Slots)</label>
+                  <input type="number" class="form-control admin-form-input" id="programMaxBatch" min="1" step="1" value="25" required />
                 </div>
               </div>
               <div class="admin-form-field mb-0">

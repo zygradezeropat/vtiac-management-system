@@ -42,12 +42,63 @@ export function initEnrollmentDocReview({ viewBodyEl, getItem, onReleased, onUpd
   let pendingRejectTitle = "";
   let currentDetail = null;
   let actionInFlight = false;
+  const viewedDocsByProfile = new Map();
+
+  function getViewedSet() {
+    const item = getItem();
+    const pid = String(item?.id ?? item?.registrationId ?? "current");
+    if (!viewedDocsByProfile.has(pid)) {
+      viewedDocsByProfile.set(pid, new Set());
+    }
+    return viewedDocsByProfile.get(pid);
+  }
+
+  function showDocViewRequiredPopup(message, previewBtn) {
+    let popup = document.getElementById("doc-view-required-popup");
+    if (!popup) {
+      popup = document.createElement("div");
+      popup.id = "doc-view-required-popup";
+      popup.className = "alert alert-warning shadow-lg border border-warning rounded-3 d-flex align-items-center gap-2 py-2 px-3 position-fixed top-0 start-50 translate-middle-x mt-3";
+      popup.style.zIndex = "1085";
+      popup.setAttribute("role", "alert");
+      document.body.appendChild(popup);
+    }
+    popup.innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i><span class="fw-semibold small text-dark">${message}</span>`;
+    popup.classList.remove("d-none");
+    clearTimeout(popup._hideTimer);
+    popup._hideTimer = setTimeout(() => popup.classList.add("d-none"), 3000);
+
+    if (previewBtn) {
+      previewBtn.classList.add("border-warning", "bg-warning-subtle");
+      previewBtn.focus?.();
+      setTimeout(() => {
+        previewBtn.classList.remove("border-warning", "bg-warning-subtle");
+      }, 2000);
+    }
+  }
+
+  function syncDocViewState() {
+    if (!viewBodyEl) return;
+    const viewedSet = getViewedSet();
+    viewBodyEl.querySelectorAll(".registrar-doc-review__item[data-doc-key]").forEach((row) => {
+      const docKey = row.dataset.docKey;
+      const previewBtn = row.querySelector(".file-preview-btn");
+      const actionsWrap = row.querySelector(".registrar-doc-review__actions");
+      if (!previewBtn || !actionsWrap) return;
+
+      const isViewed = viewedSet.has(docKey);
+      actionsWrap.classList.toggle("opacity-50", !isViewed);
+      previewBtn.classList.toggle("text-success", isViewed);
+      previewBtn.classList.toggle("border-success", isViewed);
+    });
+  }
 
   function applyDetail(detail) {
     currentDetail = detail;
     if (!viewBodyEl || !detail) return;
     viewBodyEl.innerHTML = renderLearnerProfileModalBody(detail);
     initFilePreviewTriggers(viewBodyEl);
+    syncDocViewState();
     updateEnrollmentDocReviewFooter(detail);
   }
 
@@ -192,10 +243,31 @@ export function initEnrollmentDocReview({ viewBodyEl, getItem, onReleased, onUpd
       return;
     }
 
+    const previewBtn = e.target.closest(".file-preview-btn");
+    if (previewBtn) {
+      const row = previewBtn.closest(".registrar-doc-review__item[data-doc-key]");
+      const docKey = previewBtn.dataset.docKey || row?.dataset.docKey;
+      if (docKey) {
+        getViewedSet().add(docKey);
+        syncDocViewState();
+      }
+      return;
+    }
+
     const approveBtn = e.target.closest(".doc-review-approve-btn");
     const rejectBtn = e.target.closest(".doc-review-reject-btn");
     if (!approveBtn && !rejectBtn) return;
     if (actionInFlight) return;
+
+    const targetKey = (approveBtn || rejectBtn)?.dataset.docKey || "";
+    const row = (approveBtn || rejectBtn)?.closest(".registrar-doc-review__item");
+    const rowPreviewBtn = row?.querySelector(".file-preview-btn");
+    if (rowPreviewBtn && targetKey && !getViewedSet().has(targetKey)) {
+      e.preventDefault();
+      e.stopPropagation();
+      showDocViewRequiredPopup("You need to view the document first.", rowPreviewBtn);
+      return;
+    }
 
     if (rejectBtn) {
       pendingRejectKey = rejectBtn.dataset.docKey || "";

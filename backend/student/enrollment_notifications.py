@@ -10,6 +10,96 @@ STUDENT_REQUIREMENTS_URL = "/dashboard/student/enrollment/requirements/"
 STUDENT_PAYMENTS_URL = "/dashboard/student/payments/"
 REGISTRAR_ENROLLMENT_URL = "/registrar/enrollment/"
 CASHIER_STUDENTS_URL = "/cashier/students/"
+PORTAL_BASE_URL = "https://vtiac.online"
+
+
+def _resolve_recipient_email(profile=None, reg=None, user=None) -> str:
+    email = ""
+    if reg and getattr(reg, "email", None):
+        email = reg.email
+    if not email and profile and getattr(profile, "email", None):
+        email = profile.email
+    if not email and profile and getattr(profile, "user", None) and getattr(profile.user, "email", None):
+        email = profile.user.email
+    if not email and reg and getattr(reg, "user", None) and getattr(reg.user, "email", None):
+        email = reg.user.email
+    if not email and user and getattr(user, "email", None):
+        email = user.email
+    return (email or "").strip()
+
+
+def send_registrar_action_email_in_background(
+    recipient_email: str,
+    *,
+    subject: str,
+    student_name: str,
+    badge_label: str,
+    body_text: str,
+    reason_text: str = "",
+    is_rejected: bool = False,
+    action_url: str = f"{PORTAL_BASE_URL}/",
+    action_label: str = "Open VTIAC Portal",
+):
+    """Send a registrar approval/rejection email asynchronously without blocking HTTP response."""
+    recipient_email = (recipient_email or "").strip()
+    if not recipient_email:
+        return
+
+    import threading
+    import logging
+
+    def _worker():
+        from django.db import close_old_connections
+        from django.conf import settings
+        from django.core.mail import send_mail
+        from django.template.loader import render_to_string
+
+        close_old_connections()
+        plain_parts = [f"Dear {student_name},", "", body_text]
+        if reason_text:
+            plain_parts.extend(["", f"{'Reason / Required Action' if is_rejected else 'Details'}: {reason_text}"])
+        plain_parts.extend(
+            [
+                "",
+                f"Portal Link: {action_url}",
+                f"Website: {PORTAL_BASE_URL}/",
+                "",
+                "— Office of the Registrar",
+                "Valiant Technical Institute and Assessment Center, Inc.",
+            ]
+        )
+        plain_message = "\n".join(plain_parts)
+        context = {
+            "email_subject": subject,
+            "student_name": student_name,
+            "badge_label": badge_label,
+            "body_text": body_text,
+            "reason_text": reason_text,
+            "is_rejected": is_rejected,
+            "action_url": action_url,
+            "action_label": action_label,
+        }
+        try:
+            html_message = render_to_string("emails/registrar_action_notice.html", context)
+            send_mail(
+                subject=subject,
+                message=plain_message,
+                html_message=html_message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[recipient_email],
+                fail_silently=False,
+            )
+        except Exception as exc:
+            logging.getLogger(__name__).error(
+                "[EMAIL FAILED] Could not send registrar action email to %s: %s",
+                recipient_email,
+                exc,
+                exc_info=True,
+            )
+        finally:
+            close_old_connections()
+
+    threading.Thread(target=_worker, daemon=True).start()
 
 
 def _student_name(profile: StudentEnrollmentProfile) -> str:
@@ -77,6 +167,18 @@ def notify_student_document_approved(profile: StudentEnrollmentProfile, document
         related_profile_id=profile.pk,
     )
 
+    # 3. Email Student about document approval
+    send_registrar_action_email_in_background(
+        _resolve_recipient_email(profile, getattr(profile, "registration", None)),
+        subject=f"Document Approved: {doc_title} — VTIAC",
+        student_name=name,
+        badge_label="Document Approved",
+        body_text=f"Your submitted {doc_title} has been reviewed and approved by the Registrar Office.",
+        is_rejected=False,
+        action_url=f"{PORTAL_BASE_URL}{STUDENT_PENDING_URL}",
+        action_label="View Enrollment Status",
+    )
+
 
 def notify_student_document_rejected(
     profile: StudentEnrollmentProfile, document_key: str, reason: str
@@ -110,6 +212,22 @@ def notify_student_document_rejected(
         message=reg_msg,
         link_url=REGISTRAR_ENROLLMENT_URL,
         related_profile_id=profile.pk,
+    )
+
+    # 3. Email Student about rejected document requiring resubmission
+    send_registrar_action_email_in_background(
+        _resolve_recipient_email(profile, getattr(profile, "registration", None)),
+        subject=f"Action Required: Resubmit {doc_title} — VTIAC",
+        student_name=name,
+        badge_label="Document Needs Resubmission",
+        body_text=(
+            f"Your submitted {doc_title} was not approved by the Registrar Office and needs to be "
+            f"updated or resubmitted."
+        ),
+        reason_text=reason or "Please upload a clearer or valid copy of this requirement.",
+        is_rejected=True,
+        action_url=f"{PORTAL_BASE_URL}{STUDENT_REQUIREMENTS_URL}",
+        action_label="Resubmit Document Now",
     )
 
 
@@ -152,8 +270,18 @@ def notify_student_documents_released(profile: StudentEnrollmentProfile):
         related_profile_id=profile.pk,
     )
 
-    # 4. Automatically send payment notice email to the student
-    send_payment_notice_email(profile)
+    # 4. Automatically send payment notice email to the student in background
+    import threading
+
+    def _send_payment_worker():
+        from django.db import close_old_connections
+        close_old_connections()
+        try:
+            send_payment_notice_email(profile)
+        finally:
+            close_old_connections()
+
+    threading.Thread(target=_send_payment_worker, daemon=True).start()
 
 
 from django.conf import settings
@@ -382,4 +510,19 @@ def notify_enrollment_rejected(profile: StudentEnrollmentProfile | None, reg=Non
         message=f"Enrollment application for {name} ({program}) was rejected.",
         link_url=REGISTRAR_ENROLLMENT_URL,
         related_profile_id=profile.pk if profile else None,
+    )
+
+    # 3. Email Student about enrollment rejection
+    send_registrar_action_email_in_background(
+        _resolve_recipient_email(profile, reg),
+        subject=f"Enrollment Application Update — VTIAC",
+        student_name=name,
+        badge_label="Enrollment Application Not Approved",
+        body_text=(
+            f"Your enrollment application for {program} was not approved by the Registrar Office. "
+            f"Please log in to the VTIAC portal or contact the Registrar Office for assistance."
+        ),
+        is_rejected=True,
+        action_url=f"{PORTAL_BASE_URL}/",
+        action_label="Open VTIAC Portal",
     )

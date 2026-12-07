@@ -3,10 +3,10 @@
 
 
 {% block body %}
-<div class="portal-login-page min-vh-100 bg-light d-flex flex-column align-items-center justify-content-center p-3 p-sm-4 position-relative overflow-x-hidden">
+<div class="portal-login-page hero-bldg-bg min-vh-100 d-flex flex-column align-items-center justify-content-center p-3 p-sm-4 position-relative overflow-x-hidden">
   <button
     type="button"
-    class="btn btn-light border position-absolute top-0 end-0 m-3 d-flex align-items-center justify-content-center"
+    class="btn vtiac-glass-btn border position-absolute top-0 end-0 m-3 d-flex align-items-center justify-content-center"
     style="width:2.75rem;height:2.75rem"
     data-bs-toggle="offcanvas"
     data-bs-target="#staffMenuOffcanvas"
@@ -15,14 +15,14 @@
   >
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>
   </button>
-  <div class="text-center mb-4">
-    <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
+  <div class="text-center mb-4 vtiac-glass-pill px-4 py-3 rounded-4">
+    <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
       {% include "components/shared/vtiac_brand.html" with logo_wrap_class="" name_class="h3 fw-bold mb-0" %}
     </div>
     <p class="text-vtiac fw-bold text-uppercase small tracking-wide mb-0">{{ portal_label }}</p>
   </div>
 
-  <div class="card border-0 shadow-sm rounded-4 w-100" style="max-width:28rem">
+  <div class="card vtiac-glass-panel border-0 rounded-4 w-100" style="max-width:28rem">
     <div class="card-body p-4 p-md-5">
       <h2 class="h4 fw-bold mb-1">{{ card_title }}</h2>
       <p class="text-secondary mb-4">Please enter your credentials to access the system.</p>

@@ -18,6 +18,8 @@ class NcProgram(models.Model):
 
     name = models.CharField(max_length=200, unique=True)
     training_fee = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0"))
+    min_batch_students = models.PositiveIntegerField(default=3)
+    max_batch_students = models.PositiveIntegerField(default=25)
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -117,6 +119,8 @@ class SystemSettings(models.Model):
         default=DEFAULT_REGISTRATION_FEE,
     )
     enrollment_open = models.BooleanField(default=True)
+    min_batch_students = models.PositiveIntegerField(default=3)
+    max_batch_students = models.PositiveIntegerField(default=25)
     evaluation_enabled = models.BooleanField(default=False)
     evaluation_start_date = models.DateField(null=True, blank=True)
     evaluation_end_date = models.DateField(null=True, blank=True)

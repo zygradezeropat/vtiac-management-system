@@ -337,15 +337,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 <i class="bi bi-eye me-1" aria-hidden="true"></i>View
               </button>
               ${isLockedByRegTouch ? `
-              <button type="button" class="btn btn-secondary btn-sm opacity-75" disabled style="cursor: not-allowed;" title="${escapeHtml(approveTitle)}">
-                <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Locked (Registrar Touch)
-              </button>
               <button type="button" class="btn btn-secondary btn-sm opacity-50" disabled style="cursor: not-allowed;" title="Locked: Processed by Registrar Staff">
                 <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject
               </button>` : `
-              <button type="button" class="btn btn-success btn-sm enrollment-approve-btn" data-key="${escapeHtml(key)}"${approveDisabled ? " disabled" : ""} title="${escapeHtml(approveTitle)}">
-                <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Approve Enrollment
-              </button>
               <button type="button" class="btn btn-outline-danger btn-sm enrollment-reject-btn" data-key="${escapeHtml(key)}">
                 <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject
               </button>`}

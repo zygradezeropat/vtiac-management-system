@@ -159,6 +159,27 @@ VALID_DOC_KEYS = (
 )
 REQUIRED_DOC_KEYS = {spec["key"] for spec in TRAINING_REQUIREMENT_SPECS if spec["required"]}
 
+NON_REDUNDANT_DOC_KEYS = frozenset(
+    {
+        StudentEnrollmentDocument.DocumentType.PASSPORT_PHOTO,
+        StudentEnrollmentDocument.DocumentType.PHOTO_2X2,
+        StudentEnrollmentDocument.DocumentType.VALID_ID,
+        StudentEnrollmentDocument.DocumentType.EMPLOYMENT_CERTIFICATE,
+        StudentEnrollmentDocument.DocumentType.GOOD_MORAL,
+        StudentEnrollmentDocument.DocumentType.ASSESSMENT_FEE_RECEIPT,
+    }
+)
+
+
+def is_returning_student_profile(profile: StudentEnrollmentProfile | None) -> bool:
+    """Return True if student previously completed a qualification and is enrolling in a new one."""
+    if not profile:
+        return False
+    app_data = getattr(profile, "assessment_application_data", None)
+    if isinstance(app_data, dict) and app_data.get("completed_qualifications"):
+        return True
+    return False
+
 
 def _validate_upload_file(uploaded_file):
     if not uploaded_file:
@@ -176,6 +197,7 @@ def build_requirements_rows(profile, *, is_assessment_only=None):
     if is_assessment_only is None:
         is_assessment_only = is_assessment_only_profile(profile)
     specs = get_requirement_specs(profile, is_assessment_only=is_assessment_only)
+    is_returning = is_returning_student_profile(profile)
     rows = []
     for spec in specs:
         doc = docs.get(spec["key"])
@@ -205,6 +227,9 @@ def build_requirements_rows(profile, *, is_assessment_only=None):
         else:
             hard_copy_received = False
 
+        can_reupload = bool(is_returning and spec["key"] in NON_REDUNDANT_DOC_KEYS)
+        is_locked = bool(is_approved and not can_reupload)
+
         rows.append(
             {
                 **spec,
@@ -221,6 +246,8 @@ def build_requirements_rows(profile, *, is_assessment_only=None):
                     == StudentEnrollmentProfile.PhotoRegistrarStatus.REJECTED
                 ),
                 "is_approved": is_approved,
+                "can_reupload": can_reupload,
+                "is_locked": is_locked,
                 "hard_copy_received": hard_copy_received,
             }
         )
@@ -241,8 +268,10 @@ def save_enrollment_document(profile, document_type, uploaded_file, id_type="", 
             raise ValueError("Please select a valid ID type.")
 
     existing = profile.documents.filter(document_type=document_type).first()
+    allow_returning_reupload = is_returning_student_profile(profile) and document_type in NON_REDUNDANT_DOC_KEYS
     if (
         not records_mode
+        and not allow_returning_reupload
         and existing
         and existing.registrar_status
         == StudentEnrollmentProfile.PhotoRegistrarStatus.APPROVED

@@ -218,7 +218,7 @@ function renderProgramsTable() {
   if (!programs.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="text-center text-muted py-4">No programs configured yet.</td>
+        <td colspan="8" class="text-center text-muted py-4">No programs configured yet.</td>
       </tr>`;
     return;
   }
@@ -233,6 +233,8 @@ function renderProgramsTable() {
       const commonCount = program.commonCount ?? 0;
       const coreCount = program.coreCount ?? 0;
       const totalCount = program.competenciesCount ?? (basicCount + commonCount + coreCount);
+      const minSlots = program.minBatchStudents ?? 3;
+      const maxSlots = program.maxBatchStudents ?? 25;
 
       return `
         <tr>
@@ -247,6 +249,9 @@ function renderProgramsTable() {
               <strong>${totalCount} Units</strong>
               <span class="small text-muted ms-1">(${basicCount}B · ${commonCount}C · ${coreCount}Core)</span>
             </button>
+          </td>
+          <td class="text-center">
+            <span class="badge bg-light text-dark border px-2.5 py-1 fw-semibold" title="Minimum – Maximum students per batch">${minSlots} – ${maxSlots}</span>
           </td>
           <td class="text-center">${Number(program.sortOrder) || 0}</td>
           <td class="text-center">${status}</td>
@@ -524,6 +529,10 @@ function fillGeneralSettings(settings) {
   document.getElementById("fiscalYearLabel").value = settings.fiscalYearLabel || "";
   document.getElementById("registrationFee").value = settings.registrationFee ?? "";
   document.getElementById("enrollmentOpen").checked = settings.enrollmentOpen !== false;
+  const minEl = document.getElementById("minBatchStudents");
+  const maxEl = document.getElementById("maxBatchStudents");
+  if (minEl) minEl.value = settings.minBatchStudents ?? 3;
+  if (maxEl) maxEl.value = settings.maxBatchStudents ?? 25;
   fillEvaluationSettings(settings);
 }
 
@@ -1110,6 +1119,10 @@ async function openProgramModal(programId = null) {
   document.getElementById("programName").value = program?.name || "";
   document.getElementById("programTrainingFee").value = program?.trainingFee ?? "";
   document.getElementById("programSortOrder").value = program?.sortOrder ?? programs.length + 1;
+  const minBatchEl = document.getElementById("programMinBatch");
+  const maxBatchEl = document.getElementById("programMaxBatch");
+  if (minBatchEl) minBatchEl.value = program?.minBatchStudents ?? (document.getElementById("minBatchStudents")?.value || 3);
+  if (maxBatchEl) maxBatchEl.value = program?.maxBatchStudents ?? (document.getElementById("maxBatchStudents")?.value || 25);
   document.getElementById("programIsActive").checked = program ? program.isActive : true;
 
   // Set target category dropdown default
@@ -1227,9 +1240,26 @@ async function saveProgram() {
     return;
   }
 
+  const minBatch = parseInt(document.getElementById("programMinBatch")?.value || "3", 10);
+  const maxBatch = parseInt(document.getElementById("programMaxBatch")?.value || "25", 10);
+  if (!Number.isFinite(minBatch) || minBatch < 1) {
+    showProgramError("Min students per batch must be at least 1.");
+    return;
+  }
+  if (!Number.isFinite(maxBatch) || maxBatch < 1) {
+    showProgramError("Max students per batch must be at least 1.");
+    return;
+  }
+  if (minBatch > maxBatch) {
+    showProgramError("Min students per batch cannot exceed max slots.");
+    return;
+  }
+
   const payload = {
     name,
     training_fee: fee,
+    min_batch_students: minBatch,
+    max_batch_students: maxBatch,
     sort_order: document.getElementById("programSortOrder").value,
     is_active: document.getElementById("programIsActive").checked,
     competencies: progFormCompetencies.map((c, idx) => ({
@@ -1749,10 +1779,27 @@ async function loadSettings() {
 }
 
 async function saveGeneralSettings() {
+  const minBatchVal = parseInt(document.getElementById("minBatchStudents")?.value || "3", 10);
+  const maxBatchVal = parseInt(document.getElementById("maxBatchStudents")?.value || "25", 10);
+  if (!Number.isFinite(minBatchVal) || minBatchVal < 1) {
+    showAlert("Min students per batch must be at least 1.", "danger");
+    return;
+  }
+  if (!Number.isFinite(maxBatchVal) || maxBatchVal < 1) {
+    showAlert("Max students per batch must be at least 1.", "danger");
+    return;
+  }
+  if (minBatchVal > maxBatchVal) {
+    showAlert("Min students per batch cannot exceed max slots per batch.", "danger");
+    return;
+  }
+
   const payload = {
     fiscal_year_label: document.getElementById("fiscalYearLabel").value.trim(),
     registration_fee: document.getElementById("registrationFee").value,
     enrollment_open: document.getElementById("enrollmentOpen").checked,
+    min_batch_students: minBatchVal,
+    max_batch_students: maxBatchVal,
   };
 
   try {

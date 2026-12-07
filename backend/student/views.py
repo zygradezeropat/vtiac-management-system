@@ -731,6 +731,8 @@ def apply_another_program_api(request):
         profile.profile_step_completed = True
         profile.requirements_submitted = False
         profile.documents_review_released = False
+        profile.photo_registrar_status = profile.PhotoRegistrarStatus.PENDING
+        profile.photo_rejection_reason = ""
         profile.save()
 
     # Update registration application to the new program for registrar verification

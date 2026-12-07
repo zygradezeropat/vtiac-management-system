@@ -35,6 +35,7 @@ TESDA_ASSESSMENT_EMPLOYMENT_CHOICES = (
     ("permanent", "Permanent"),
     ("self_employed", "Self-Employed"),
     ("ofw", "OFW"),
+    ("unemployed", "Unemployed / Student"),
 )
 
 TESDA_ASSESSMENT_EDUCATION_CHOICES = (

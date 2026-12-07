@@ -229,6 +229,35 @@ def record_cashier_payment(*, user, payload: dict) -> dict:
 
     notify_payment_recorded(profile, payment)
 
+    if reg and reg.status != StudentRegistration.Status.APPROVED and (
+        payment.status in (CashierPayment.Status.FULL, CashierPayment.Status.PARTIAL)
+        or paid_amount > Decimal("0")
+        or total_payable <= Decimal("0")
+    ):
+        reg.status = StudentRegistration.Status.APPROVED
+        update_fields = ["status"]
+        if user and getattr(user, "is_authenticated", False):
+            reg.approved_by = user
+            update_fields.append("approved_by")
+        reg.save(update_fields=update_fields)
+
+        log_staff_touch(
+            user=user,
+            portal_role=user_primary_role or "cashier",
+            module="cashier",
+            action="Auto-Approved Official Enrollment (Payment)",
+            target_type="StudentRegistration",
+            target_id=reg.reference_id,
+            target_name=f"{reg.first_name} {reg.last_name}",
+            details=f"Program: {reg.selected_program} | Status: Approved automatically upon payment ({payment.control_number})",
+        )
+
+        from backend.student.enrollment_notifications import (
+            send_approval_notifications_in_background,
+        )
+
+        send_approval_notifications_in_background(profile, reg, force=False)
+
     return {
         "id": payment.pk,
         "controlNumber": payment.control_number,
