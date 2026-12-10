@@ -963,9 +963,14 @@ def save_enrollment_profile(user, data, *, is_draft=False):
 
     # reset_document_reviews queries profile.documents — requires pk (existing profile only)
     if photo and not created:
-        from .document_review import reset_document_reviews
+        if reg and reg.status == StudentRegistration.Status.ENROLLED:
+            profile.photo_registrar_status = StudentEnrollmentProfile.PhotoRegistrarStatus.PENDING
+            profile.photo_rejection_reason = ""
+            profile.save(update_fields=["photo_registrar_status", "photo_rejection_reason", "updated_at"])
+        else:
+            from .document_review import reset_document_reviews
 
-        reset_document_reviews(profile)
+            reset_document_reviews(profile)
 
     return profile, created
 

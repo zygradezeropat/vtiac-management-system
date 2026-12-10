@@ -1141,3 +1141,82 @@ body {
   color: #334155 !important;
 }
 
+/* —— Unified HCI Portal Design System (Student Panel Inspiration) —— */
+.registrar-main,
+.trainer-main,
+.cashier-main,
+.admin-main,
+.student-main {
+  background-color: #f1f5f3;
+  overflow-x: hidden;
+}
+
+.registrar-sidebar,
+.trainer-sidebar,
+.cashier-sidebar,
+.admin-sidebar,
+.student-sidebar {
+  background-color: #ffffff;
+  border-right: 1px solid #e8ecf1;
+}
+
+.registrar-panel,
+.trainer-panel,
+.cashier-panel,
+.admin-panel,
+.admin-settings-card,
+.student-panel {
+  border-radius: 1rem;
+  border: 1px solid #e8ecf1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background-color: #ffffff;
+}
+
+.registrar-nav-link,
+.trainer-nav-link,
+.cashier-nav-link,
+.admin-nav-link,
+.student-nav-link {
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.registrar-nav-link.is-active,
+.trainer-nav-link.is-active,
+.cashier-nav-link.is-active,
+.admin-nav-link.is-active,
+.student-nav-link.is-active {
+  background-color: #ecfdf5;
+  color: #0f3d2e;
+  font-weight: 600;
+}
+
+/* Uniform form inputs across all portals & full available width */
+.form-control:not(.w-auto),
+.form-select:not(.w-auto),
+.student-enroll-input,
+.admin-form-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border-color: #dbe3ea;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus,
+.student-enroll-input:focus,
+.admin-form-input:focus {
+  border-color: #00a859;
+  box-shadow: 0 0 0 0.2rem rgba(0, 168, 89, 0.15);
+}
+
+@media (max-width: 991.98px) {
+  .registrar-main,
+  .trainer-main,
+  .cashier-main,
+  .admin-main,
+  .student-main {
+    padding: 1rem 0.875rem 2.25rem;
+  }
+}
+

@@ -8,8 +8,7 @@
 
 <header class="registrar-page-header">
   <div>
-    <h1 class="registrar-page-title">{{ page_title }}</h1>
-    <p class="registrar-page-subtitle">{{ page_subtitle }}</p>
+    <h1 class="registrar-page-title mb-0">{{ page_title }}</h1>
   </div>
 </header>
 
@@ -18,15 +17,22 @@
   <div id="module-tabs" class="registrar-tabs" role="group"></div>
   <div class="registrar-panel">
     <div class="registrar-panel__body">
-      <div class="registrar-student-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 gap-md-3 mb-3">
-        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-          <h3 id="module-title" class="registrar-panel__title registrar-student-toolbar__title mb-0"></h3>
-          <span id="module-badge" class="registrar-pill registrar-pill--primary flex-shrink-0"></span>
+      <div class="registrar-student-toolbar d-flex flex-column gap-3 mb-3">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <h3 id="module-title" class="registrar-panel__title registrar-student-toolbar__title mb-0"></h3>
+            <span id="module-badge" class="registrar-pill registrar-pill--primary flex-shrink-0"></span>
+          </div>
         </div>
-        <div class="d-flex flex-wrap align-items-center gap-2 registrar-student-filters flex-grow-1 justify-content-end">
-          <input type="text" id="student-search" placeholder="Search student..." class="form-control form-control-sm registrar-student-search" />
-          <select id="program-filter" class="form-select form-select-sm registrar-student-program-filter"></select>
-          <select id="doc-status-filter" class="form-select form-select-sm registrar-student-doc-filter">
+        <div class="registrar-student-filters">
+          <input type="text" id="student-search" placeholder="Search student name, email, or program..." class="form-control form-control-sm registrar-student-search" aria-label="Search students" />
+          <select id="program-filter" class="form-select form-select-sm registrar-student-program-filter" aria-label="Filter by program"></select>
+          <select id="scholar-filter" class="form-select form-select-sm registrar-student-scholar-filter" aria-label="Filter by scholarship">
+            <option value="all">All Students (Scholar &amp; Regular)</option>
+            <option value="scholar">Scholar Students</option>
+            <option value="regular">Regular Students</option>
+          </select>
+          <select id="doc-status-filter" class="form-select form-select-sm registrar-student-doc-filter" aria-label="Filter by document submission status">
             <option value="all">All Submission Records</option>
             <option value="hard_submitted">Hard Copies: Received</option>
             <option value="hard_pending">Hard Copies: Pending</option>

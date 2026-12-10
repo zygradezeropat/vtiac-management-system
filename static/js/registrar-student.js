@@ -9,6 +9,7 @@ import {
   printCandidateAssessmentForm,
 } from "./registrar-enrollment-profile-view.js";
 import { initFilePreviewTriggers } from "./file-upload-preview.js";
+import { initEnrollmentDocReview } from "./registrar-enrollment-doc-review.js";
 
 const FALLBACK_PROGRAMS = [
   "Automotive Servicing (Engine Repair) NC II",
@@ -95,6 +96,7 @@ function initRegistrarStudents() {
   }
   let activeTab = "training";
   const filters = { training: "All Programs", assessment: "All Programs", graduates: "All Programs" };
+  const scholarFilters = { training: "all", assessment: "all", graduates: "all" };
   const docFilters = { training: "all", assessment: "all", graduates: "all" };
   const sortOrders = { training: "name_asc", assessment: "name_asc", graduates: "name_asc" };
   const searchQueries = { training: "", assessment: "", graduates: "" };
@@ -105,6 +107,7 @@ function initRegistrarStudents() {
   const badgeEl = document.getElementById("module-badge");
   const searchEl = document.getElementById("student-search");
   const filterEl = document.getElementById("program-filter");
+  const scholarFilterEl = document.getElementById("scholar-filter");
   const docFilterEl = document.getElementById("doc-status-filter");
   const sortEl = document.getElementById("student-sort");
   const sortDirBtn = document.getElementById("studentSortDirBtn");
@@ -124,6 +127,18 @@ function initRegistrarStudents() {
   let currentDetailContext = null;
   let actionInFlight = false;
   const studentDetailCache = {};
+
+  const docReview = initEnrollmentDocReview({
+    viewBodyEl,
+    getItem: () => currentStudentContext,
+    onUpdated: (detail) => {
+      currentDetailContext = detail;
+      if (currentStudentContext) {
+        syncStudentHardCopyState(currentStudentContext, detail);
+      }
+      renderTable();
+    },
+  });
 
   function studentRowKey(s) {
     if (!s) return "";
@@ -198,6 +213,7 @@ function initRegistrarStudents() {
         { name: detail.name || student.name, status: student.status, metaHtml },
         renderLearnerProfileModalBody(detail)
       );
+      docReview.applyDetail(detail);
     } catch (err) {
       if (viewBodyEl) {
         viewBodyEl.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(err.message || "Failed to load profile.")}</div>`;
@@ -340,35 +356,6 @@ function initRegistrarStudents() {
     return false;
   }
 
-  viewBodyEl?.addEventListener("change", (e) => {
-    const cb = e.target.closest(".hard-copy-doc-check");
-    if (cb) updateHardCopyBadgeUI(cb);
-  });
-
-  viewBodyEl?.addEventListener("click", async (e) => {
-    if (!currentStudentContext) return;
-    const scrollTop = viewBodyEl.scrollTop;
-    await handleHardCopyAction(viewBodyEl, currentStudentContext, e, (detail, showSaved, origHtml) => {
-      currentDetailContext = detail;
-      viewBodyEl.innerHTML = renderLearnerProfileModalBody(detail);
-      initFilePreviewTriggers(viewBodyEl);
-      viewBodyEl.scrollTop = scrollTop;
-      if (showSaved) {
-        const newSaveBtn = viewBodyEl.querySelector(".hard-copies-save-checklist-btn");
-        if (newSaveBtn) {
-          newSaveBtn.className = "btn btn-sm btn-outline-success hard-copies-save-checklist-btn";
-          newSaveBtn.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Saved!`;
-          setTimeout(() => {
-            if (newSaveBtn) {
-              newSaveBtn.className = "btn btn-sm btn-outline-secondary hard-copies-save-checklist-btn";
-              newSaveBtn.innerHTML = origHtml;
-            }
-          }, 2000);
-        }
-      }
-    });
-  });
-
   async function openHardCopiesModal(moduleKey, studentId, registrationId) {
     const student = findStudent(moduleKey, studentId, registrationId);
     if (!student || !hardCopiesModal) return;
@@ -441,6 +428,7 @@ function initRegistrarStudents() {
       students: [],
     };
     const selectedProgram = filters[key] || "All Programs";
+    const selectedScholarFilter = scholarFilters[key] || "all";
     const selectedDocFilter = docFilters[key] || "all";
     const query = (searchQueries[key] || "").trim().toLowerCase();
     const students = (mod.students || []).filter((s) => {
@@ -452,6 +440,17 @@ function initRegistrarStudents() {
         s.status.toLowerCase().includes(query) ||
         (s.email && s.email.toLowerCase().includes(query));
 
+      const isScholarStudent =
+        (s.scholarship && s.scholarship.toLowerCase().includes("scholar")) ||
+        Boolean(s.scholarshipType && s.scholarshipType.toLowerCase() !== "none" && s.scholarshipType !== "");
+
+      let matchesScholar = true;
+      if (selectedScholarFilter === "scholar") {
+        matchesScholar = isScholarStudent;
+      } else if (selectedScholarFilter === "regular") {
+        matchesScholar = !isScholarStudent;
+      }
+
       let matchesDoc = true;
       if (selectedDocFilter === "hard_submitted") {
         matchesDoc = Boolean(s.hardCopiesSubmitted);
@@ -461,7 +460,7 @@ function initRegistrarStudents() {
         matchesDoc = Boolean(s.isDigitalUploaded);
       }
 
-      return matchesProgram && matchesQuery && matchesDoc;
+      return matchesProgram && matchesQuery && matchesScholar && matchesDoc;
     });
 
     const sortOrder = sortOrders[key] || "name_asc";
@@ -509,6 +508,8 @@ function initRegistrarStudents() {
       filterEl.appendChild(o);
     });
     filterEl.value = filters[activeTab];
+    if (scholarFilterEl) scholarFilterEl.value = scholarFilters[activeTab] || "all";
+    if (docFilterEl) docFilterEl.value = docFilters[activeTab] || "all";
   }
 
   function renderTable() {
@@ -757,6 +758,12 @@ function initRegistrarStudents() {
 
   filterEl?.addEventListener("change", (e) => {
     filters[activeTab] = e.target.value;
+    pages[activeTab] = 1;
+    renderTable();
+  });
+
+  scholarFilterEl?.addEventListener("change", (e) => {
+    scholarFilters[activeTab] = e.target.value;
     pages[activeTab] = 1;
     renderTable();
   });

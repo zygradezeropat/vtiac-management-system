@@ -14,7 +14,6 @@ REGISTRAR_MODULE_ORDER = (
     "finalized-batches",
     "scholarship",
     "egace-table",
-    "assessment-grading",
     "trainer-evaluations",
     "reports",
     "settings",
@@ -112,6 +111,7 @@ REGISTRAR_MODULES = {
 
 MODULE_ALIASES = {
     "students": "student",
+    "assessment-grading": "finalized-batches",
 }
 
 ALLOWED_MODULES = frozenset(REGISTRAR_MODULES.keys())

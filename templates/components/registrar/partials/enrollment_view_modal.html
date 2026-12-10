@@ -25,33 +25,7 @@
   </div>
 </div>
 
-<div id="doc-reject-reason-modal" class="modal fade" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content rounded-4">
-      <div class="modal-header border-0 pb-0">
-        <h3 class="modal-title h5 fw-semibold mb-0">Reject document</h3>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body pt-2">
-        <p id="doc-reject-reason-title" class="text-muted small mb-2"></p>
-        <label for="doc-reject-reason-input" class="form-label fw-semibold">Reason for rejection</label>
-        <textarea
-          id="doc-reject-reason-input"
-          class="form-control"
-          rows="3"
-          maxlength="500"
-          placeholder="Explain what the student needs to correct or re-upload."
-          required
-        ></textarea>
-        <p id="doc-reject-reason-error" class="text-danger small mb-0 mt-2 d-none" role="alert"></p>
-      </div>
-      <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" id="doc-reject-reason-submit" class="btn btn-danger px-4">Reject document</button>
-      </div>
-    </div>
-  </div>
-</div>
+{% include "components/registrar/partials/doc_reject_reason_modal.html" %}
 
 <div id="release-confirm-modal" class="modal fade" tabindex="-1" aria-labelledby="release-confirm-modal-title" aria-hidden="true" style="z-index: 1065;">
   <div class="modal-dialog modal-dialog-centered">

@@ -830,7 +830,7 @@ document.addEventListener(
             </span>
 
             <span class="registrar-finalized-stat__label">
-              Students
+              ${isAssessmentBatch(b) ? "Candidates" : "Students"}
             </span>
           </div>
         </div>
@@ -1265,6 +1265,9 @@ document.addEventListener(
                         ? '<span class="badge text-bg-warning-subtle text-warning-emphasis border border-warning-subtle" title="Manual Override"><i class="bi bi-shield-lock me-1"></i>Override</span>'
                         : ""
                     }
+                    ${
+                      isAssessment
+                        ? `
                     <div class="dropdown d-inline-block">
                       <button class="btn btn-sm dropdown-toggle d-inline-flex align-items-center gap-1 py-1 px-2 border ${
                         s.competencyStatus === "Competent" || s.competency_status === "Competent"
@@ -1308,6 +1311,18 @@ document.addEventListener(
                         </li>
                       </ul>
                     </div>
+                        `
+                        : (() => {
+                            const statusVal = s.competencyStatus || s.competency_status || "";
+                            if (statusVal === "Competent") {
+                              return `<span class="badge d-inline-flex align-items-center gap-1 py-1 px-2 border bg-success-subtle text-success border-success-subtle" style="font-size: 0.775rem;"><i class="bi bi-check-circle-fill"></i><span class="fw-semibold">Competent</span></span>`;
+                            }
+                            if (statusVal === "Incompetent") {
+                              return `<span class="badge d-inline-flex align-items-center gap-1 py-1 px-2 border bg-danger-subtle text-danger border-danger-subtle" style="font-size: 0.775rem;"><i class="bi bi-x-circle-fill"></i><span class="fw-semibold">Incompetent</span></span>`;
+                            }
+                            return `<span class="badge d-inline-flex align-items-center gap-1 py-1 px-2 border bg-secondary-subtle text-secondary border-secondary-subtle" style="font-size: 0.775rem;"><i class="bi bi-clock"></i><span class="fw-semibold">${escapeHtml(statusVal || "Pending")}</span></span>`;
+                          })()
+                    }
                   </div>
                 </td>
 
@@ -1627,7 +1642,7 @@ document.addEventListener(
                 aria-hidden="true"
               ></i>
 
-              Students
+              ${isAssessment ? "Candidates" : "Students"}
               (${batch.studentCount})
 
             </h4>
@@ -1684,10 +1699,10 @@ document.addEventListener(
                       <tr>
 
                         <td
-                          colspan="5"
+                          colspan="6"
                           class="text-muted"
                         >
-                          No students
+                          ${isAssessment ? "No candidates" : "No students"}
                         </td>
 
                       </tr>
@@ -1722,7 +1737,7 @@ document.addEventListener(
               data-course-name="${escapeHtml(batch.courseName || "")}"
             >
               <i class="bi bi-person-plus-fill me-1" aria-hidden="true"></i>
-              Insert Student
+              ${isAssessment ? "Insert Candidate" : "Insert Student"}
             </button>
             <div class="d-flex gap-2">
               <button
