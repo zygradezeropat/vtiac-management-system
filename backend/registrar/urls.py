@@ -174,6 +174,11 @@ urlpatterns = [
         name="registrar_trainer_evaluations",
     ),
     path(
+        "registrar/api/evaluation-criteria/",
+        views.evaluation_criteria_api,
+        name="registrar_evaluation_criteria_api",
+    ),
+    path(
         "registrar/api/document-requests/update-status/",
         views.update_document_request_status,
         name="registrar_update_document_request_status",

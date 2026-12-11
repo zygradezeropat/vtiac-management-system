@@ -75,5 +75,6 @@ urlpatterns = [
         name="admin_assessments_competencies",
     ),
     path("admin/api/touch-logs/", api.touch_logs_api, name="admin_touch_logs_api"),
+    path("admin/api/evaluation-criteria/", api.evaluation_criteria_api, name="admin_evaluation_criteria_api"),
     path("admin/<str:module>/", views.module_page, name="admin_module"),
 ]

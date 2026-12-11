@@ -215,6 +215,22 @@
           </div>
         </div>
       </article>
+
+      <!-- Card 3: Dynamic Facility & Evaluation Criteria -->
+      <article class="admin-settings-card mt-4">
+        <div class="admin-settings-card__head">
+          <div>
+            <h2 class="admin-settings-card__title">
+              <i class="bi bi-list-check admin-settings-card__icon" aria-hidden="true"></i>
+              Evaluation Criteria &amp; Facility Questions
+            </h2>
+            <p class="admin-settings-card__description">Add, edit, reorder, or toggle facility and training criteria evaluated by students</p>
+          </div>
+        </div>
+        <div class="admin-settings-card__body">
+          {% include "components/evaluation_criteria_editor.html" with editor_id="adminEvalCriteriaEditor" %}
+        </div>
+      </article>
     </div>
 
     <!-- Panel 2: NC Programs (Training with Assessment) -->
@@ -964,4 +980,11 @@
 {% block scripts %}
 {% include "components/admin/scripts_common.html" %}
 <script type="module" src="{% static 'js/admin-system-settings.js' %}"></script>
+<script type="module">
+  import { initEvaluationCriteriaEditor } from "{% static 'js/evaluation-criteria-editor.js' %}";
+  initEvaluationCriteriaEditor({
+    rootEl: document.getElementById("adminEvalCriteriaEditor"),
+    apiUrl: "/admin/api/evaluation-criteria/",
+  });
+</script>
 {% endblock %}

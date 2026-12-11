@@ -42,6 +42,15 @@ def trainer_evaluations(request):
 
 
 @login_required(login_url="/")
+def evaluation_criteria_api(request):
+    denied = require_portal_access(request, REGISTRAR_ROLE)
+    if denied:
+        return denied
+    from backend.trainer.evaluation import handle_evaluation_criteria_api
+    return handle_evaluation_criteria_api(request)
+
+
+@login_required(login_url="/")
 def update_document_request_status(request):
     denied = require_portal_access(request, REGISTRAR_ROLE)
     if denied:

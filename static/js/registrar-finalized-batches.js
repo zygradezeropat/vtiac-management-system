@@ -830,7 +830,7 @@ document.addEventListener(
             </span>
 
             <span class="registrar-finalized-stat__label">
-              ${isAssessmentBatch(b) ? "Candidates" : "Students"}
+              ${activeCategoryTab === "assessment" ? "Candidates" : "Students"}
             </span>
           </div>
         </div>

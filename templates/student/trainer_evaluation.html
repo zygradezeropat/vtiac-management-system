@@ -182,7 +182,7 @@
           <h5 class="mb-0 fw-bold text-dark fs-6">
             <i class="bi bi-clipboard-check me-2 text-success"></i>Trainer Evaluation Questionnaire
           </h5>
-          <span class="badge bg-light text-secondary border fs-8">3 Core Evaluation Criteria</span>
+          <span class="badge bg-light text-secondary border fs-8">{{ criteria_list|length }} Evaluation Criteria</span>
         </div>
 
         <div class="card-body p-4">
@@ -214,45 +214,25 @@
                 </tr>
               </thead>
               <tbody>
+                {% for crit in criteria_list %}
                 <tr>
                   <td class="ps-3 py-3">
-                    <div class="fw-bold text-dark fs-7">1. Instructional Delivery</div>
+                    <div class="fw-bold text-dark fs-7">{{ forloop.counter }}. {{ crit.title }}</div>
                     <div class="text-secondary fs-8 mt-1 lh-sm">
-                      Mastery of trade skills, application of CBT methodology (acting as a facilitator rather than just a lecturer), use of appropriate training methods, and ability to address diverse learner needs.
+                      {{ crit.description }}
                     </div>
                   </td>
-                  <td class="text-center"><input type="radio" name="q1" value="1" required class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q1" value="2" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q1" value="3" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q1" value="4" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q1" value="5" class="form-check-input" checked></td>
+                  <td class="text-center"><input type="radio" name="q_{{ crit.question_id }}" value="1" required class="form-check-input"></td>
+                  <td class="text-center"><input type="radio" name="q_{{ crit.question_id }}" value="2" class="form-check-input"></td>
+                  <td class="text-center"><input type="radio" name="q_{{ crit.question_id }}" value="3" class="form-check-input"></td>
+                  <td class="text-center"><input type="radio" name="q_{{ crit.question_id }}" value="4" class="form-check-input"></td>
+                  <td class="text-center"><input type="radio" name="q_{{ crit.question_id }}" value="5" class="form-check-input" checked></td>
                 </tr>
+                {% empty %}
                 <tr>
-                  <td class="ps-3 py-3">
-                    <div class="fw-bold text-dark fs-7">2. Classroom and Facility Management</div>
-                    <div class="text-secondary fs-8 mt-1 lh-sm">
-                      Monitoring of work activities, maintenance and safety of training facilities, tools, and equipment, and handling of support staff.
-                    </div>
-                  </td>
-                  <td class="text-center"><input type="radio" name="q2" value="1" required class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q2" value="2" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q2" value="3" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q2" value="4" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q2" value="5" class="form-check-input" checked></td>
+                  <td colspan="6" class="text-center text-muted py-4">No active evaluation criteria configured.</td>
                 </tr>
-                <tr>
-                  <td class="ps-3 py-3">
-                    <div class="fw-bold text-dark fs-7">3. Communication and Professionalism</div>
-                    <div class="text-secondary fs-8 mt-1 lh-sm">
-                      Clarity of explanations, fairness in giving feedback, patience, and rapport with trainees.
-                    </div>
-                  </td>
-                  <td class="text-center"><input type="radio" name="q3" value="1" required class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q3" value="2" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q3" value="3" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q3" value="4" class="form-check-input"></td>
-                  <td class="text-center"><input type="radio" name="q3" value="5" class="form-check-input" checked></td>
-                </tr>
+                {% endfor %}
               </tbody>
             </table>
           </div>

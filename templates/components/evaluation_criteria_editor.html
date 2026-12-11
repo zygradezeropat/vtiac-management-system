@@ -1,0 +1,65 @@
+<div id="{{ editor_id|default:'evaluationCriteriaEditor' }}" class="eval-criteria-editor">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 rounded-pill fw-semibold" data-eval-criteria-program-badge>
+        <i class="bi bi-journal-bookmark me-1"></i>All Programs (General)
+      </span>
+      <p class="small text-muted mb-0">
+        Customize facility and training evaluation criteria shown to students.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-eval-criteria-reset>
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Defaults
+      </button>
+      <button type="button" class="btn btn-outline-success btn-sm fw-semibold" data-eval-criteria-add>
+        <i class="bi bi-plus-lg me-1"></i>Add Criterion
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-2 align-items-center mb-3">
+    <div class="col-md-5">
+      <select class="form-select form-select-sm" data-eval-criteria-program-filter aria-label="Target Program">
+        <option value="">All Programs</option>
+      </select>
+    </div>
+    <div class="col-md-7">
+      <input
+        type="search"
+        class="form-control form-control-sm"
+        data-eval-criteria-search
+        placeholder="Search facility, category, or evaluation question..."
+        aria-label="Search evaluation criteria"
+      />
+    </div>
+  </div>
+
+  <div class="table-responsive border rounded-3">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr class="small text-uppercase text-muted">
+          <th style="width: 72px;" class="text-center">Order</th>
+          <th style="min-width: 210px;">Facility / Category</th>
+          <th style="min-width: 300px;">Evaluation Question / Description</th>
+          <th style="width: 75px;" class="text-center">Active</th>
+          <th style="width: 60px;" class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody data-eval-criteria-tbody>
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">Loading evaluation criteria...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" data-eval-criteria-pagination></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
+    <p class="small text-muted mb-0" data-eval-criteria-status></p>
+    <button type="button" class="btn btn-success btn-sm px-3 fw-semibold" data-eval-criteria-save>
+      <i class="bi bi-check2-circle me-1"></i>Save Criteria
+    </button>
+  </div>
+</div>

@@ -53,37 +53,176 @@ EVALUATION_CRITERIA = [
 
 def ensure_evaluation_questions():
     """
-    Ensure the 3 standard evaluation criteria questions exist in the database.
-    Deactivates any legacy questions not matching these 3 criteria.
+    Seed the 3 default evaluation criteria only when the database table is empty.
+    Preserves any criteria added, edited, reordered, or deactivated by Admin/Registrar.
     """
-    questions_map = {}
-    for crit in EVALUATION_CRITERIA:
-        q_obj, created = TrainerEvaluationQuestion.objects.get_or_create(
-            order=crit["id"],
-            defaults={
-                "category": crit["category"],
-                "question": crit["description"],
-                "is_active": True,
-            },
-        )
-        if not created:
-            changed = False
-            if q_obj.category != crit["category"]:
-                q_obj.category = crit["category"]
-                changed = True
-            if q_obj.question != crit["description"]:
-                q_obj.question = crit["description"]
-                changed = True
-            if not q_obj.is_active:
-                q_obj.is_active = True
-                changed = True
-            if changed:
-                q_obj.save(update_fields=["category", "question", "is_active"])
-        questions_map[crit["id"]] = q_obj
+    if not TrainerEvaluationQuestion.objects.exists():
+        for crit in EVALUATION_CRITERIA:
+            TrainerEvaluationQuestion.objects.create(
+                order=crit["id"],
+                category=crit["category"],
+                question=crit["description"],
+                is_active=True,
+            )
 
-    # Deactivate older questions with order > 3 or obsolete ones
-    TrainerEvaluationQuestion.objects.filter(order__gt=3).update(is_active=False)
-    return questions_map
+    active_qs = TrainerEvaluationQuestion.objects.filter(is_active=True).order_by("order", "id")
+    return {q.order: q for q in active_qs}
+
+
+def _active_evaluation_program_names():
+    from backend.system_admin.models import NcProgram
+
+    return list(
+        NcProgram.objects.filter(is_active=True)
+        .order_by("sort_order", "name")
+        .values_list("name", flat=True)
+    )
+
+
+def get_active_evaluation_criteria(program_name=""):
+    """Return active evaluation criteria ordered for student evaluation forms (filtered by program if provided)."""
+    ensure_evaluation_questions()
+    qs = TrainerEvaluationQuestion.objects.filter(is_active=True)
+    prog = (program_name or "").strip()
+    if prog:
+        qs = qs.filter(models.Q(program_name="") | models.Q(program_name__iexact=prog))
+    active_qs = qs.order_by("order", "id")
+    criteria = []
+    for idx, q in enumerate(active_qs, 1):
+        legacy_key = EVALUATION_CRITERIA[idx - 1]["key"] if idx <= len(EVALUATION_CRITERIA) else f"q_{q.pk}"
+        criteria.append({
+            "id": idx,
+            "question_id": q.pk,
+            "order": q.order,
+            "key": legacy_key,
+            "category": q.category or f"Criterion {idx}",
+            "title": q.category or f"Criterion {idx}",
+            "description": q.question,
+            "program_name": q.program_name or "",
+            "is_active": q.is_active,
+        })
+    return criteria
+
+
+def list_evaluation_criteria_payload():
+    """Return all evaluation criteria (active and inactive) for Admin/Registrar management."""
+    ensure_evaluation_questions()
+    rows = TrainerEvaluationQuestion.objects.order_by("order", "id")
+    return [
+        {
+            "id": q.pk,
+            "order": q.order,
+            "category": q.category,
+            "question": q.question,
+            "program_name": q.program_name or "",
+            "is_active": bool(q.is_active),
+            "responses_count": q.trainerevaluationresponse_set.count(),
+        }
+        for q in rows
+    ]
+
+
+def save_evaluation_criteria_bulk(items, *, reset_defaults=False):
+    """
+    Save dynamic evaluation criteria from Admin or Registrar.
+    Preserves historical responses by deactivating removed criteria that already have responses.
+    """
+    with transaction.atomic():
+        if reset_defaults:
+            for crit in EVALUATION_CRITERIA:
+                q_obj = TrainerEvaluationQuestion.objects.filter(order=crit["id"]).order_by("id").first()
+                if q_obj:
+                    q_obj.category = crit["category"]
+                    q_obj.question = crit["description"]
+                    q_obj.program_name = ""
+                    q_obj.is_active = True
+                    q_obj.save(update_fields=["category", "question", "program_name", "is_active"])
+                else:
+                    TrainerEvaluationQuestion.objects.create(
+                        order=crit["id"],
+                        category=crit["category"],
+                        question=crit["description"],
+                        program_name="",
+                        is_active=True,
+                    )
+            extra_qs = TrainerEvaluationQuestion.objects.filter(order__gt=len(EVALUATION_CRITERIA))
+            for eq in extra_qs:
+                if eq.trainerevaluationresponse_set.exists():
+                    eq.is_active = False
+                    eq.save(update_fields=["is_active"])
+                else:
+                    eq.delete()
+            return list_evaluation_criteria_payload()
+
+        if not isinstance(items, list) or not items:
+            raise ValueError("At least one evaluation criterion is required.")
+
+        cleaned = []
+        active_count = 0
+        for idx, raw in enumerate(items, 1):
+            if not isinstance(raw, dict):
+                continue
+            category = str(raw.get("category") or "").strip()
+            question = str(raw.get("question") or "").strip()
+            if not category:
+                raise ValueError(f"Row {idx}: Facility / Category name is required.")
+            if not question:
+                raise ValueError(f"Row {idx}: Evaluation description / question is required.")
+            try:
+                order_val = max(1, int(raw.get("order") or idx))
+            except (TypeError, ValueError):
+                order_val = idx
+            is_active = bool(raw.get("is_active", True))
+            if is_active:
+                active_count += 1
+            raw_id = raw.get("id")
+            try:
+                qid = int(raw_id) if raw_id not in (None, "", 0, "0") else None
+            except (TypeError, ValueError):
+                qid = None
+            cleaned.append({
+                "id": qid,
+                "category": category[:120],
+                "question": question[:500],
+                "program_name": str(raw.get("program_name") or "").strip()[:200],
+                "order": order_val,
+                "is_active": is_active,
+            })
+
+        if active_count == 0:
+            raise ValueError("At least one evaluation criterion must remain active.")
+
+        kept_ids = set()
+        for row in cleaned:
+            if row["id"]:
+                q_obj = TrainerEvaluationQuestion.objects.filter(pk=row["id"]).first()
+                if q_obj:
+                    q_obj.category = row["category"]
+                    q_obj.question = row["question"]
+                    q_obj.program_name = row["program_name"]
+                    q_obj.order = row["order"]
+                    q_obj.is_active = row["is_active"]
+                    q_obj.save(update_fields=["category", "question", "program_name", "order", "is_active"])
+                    kept_ids.add(q_obj.pk)
+                    continue
+            new_q = TrainerEvaluationQuestion.objects.create(
+                category=row["category"],
+                question=row["question"],
+                program_name=row["program_name"],
+                order=row["order"],
+                is_active=row["is_active"],
+            )
+            kept_ids.add(new_q.pk)
+
+        for old_q in TrainerEvaluationQuestion.objects.exclude(pk__in=kept_ids):
+            if old_q.trainerevaluationresponse_set.exists():
+                if old_q.is_active:
+                    old_q.is_active = False
+                    old_q.save(update_fields=["is_active"])
+            else:
+                old_q.delete()
+
+    return list_evaluation_criteria_payload()
 
 
 def resolve_student_evaluation_target(student_user):
@@ -231,24 +370,40 @@ def save_student_trainer_evaluation(student_user, post_data):
             f"You have already submitted an evaluation for {target_info['trainer_name']}. Only one evaluation is allowed."
         )
 
-    # Parse and validate the 3 criteria ratings (1-5)
+    ensure_evaluation_questions()
+    course_name = (
+        post_data.get("course_name")
+        or target_info["program"]
+        or "Vocational Training Program"
+    ).strip()
+    active_qs = TrainerEvaluationQuestion.objects.filter(is_active=True)
+    if course_name:
+        active_qs = active_qs.filter(
+            models.Q(program_name="") | models.Q(program_name__iexact=course_name)
+        )
+    active_questions = list(active_qs.order_by("order", "id"))
+    if not active_questions:
+        raise ValueError("No active evaluation criteria are configured for this program.")
+
+    # Parse and validate dynamic criteria ratings (1-5)
     ratings = []
-    # q1: Instructional Delivery
-    # q2: Classroom and Facility Management
-    # q3: Communication and Professionalism
-    for idx in range(1, 4):
-        val = post_data.get(f"q{idx}") or post_data.get(EVALUATION_CRITERIA[idx - 1]["key"])
+    for idx, q_obj in enumerate(active_questions, 1):
+        legacy_key = EVALUATION_CRITERIA[idx - 1]["key"] if idx <= len(EVALUATION_CRITERIA) else None
+        val = (
+            post_data.get(f"q_{q_obj.pk}")
+            or post_data.get(f"q{idx}")
+            or (post_data.get(legacy_key) if legacy_key else None)
+        )
         if val is None:
-            # Default to 5 if not submitted
             val = 5
         try:
             rating_int = int(val)
             rating_int = max(1, min(5, rating_int))
         except (ValueError, TypeError):
             rating_int = 5
-        ratings.append(rating_int)
+        ratings.append((q_obj, rating_int))
 
-    overall_avg = round(sum(ratings) / len(ratings), 2)
+    overall_avg = round(sum(r for _, r in ratings) / len(ratings), 2)
     comments = post_data.get("comments", "").strip()
 
     course_name = (
@@ -262,8 +417,6 @@ def save_student_trainer_evaluation(student_user, post_data):
         or ""
     ).strip()
 
-    questions_map = ensure_evaluation_questions()
-
     with transaction.atomic():
         evaluation = TrainerEvaluation.objects.create(
             student=student_user,
@@ -274,8 +427,7 @@ def save_student_trainer_evaluation(student_user, post_data):
             comments=comments,
         )
 
-        for idx, rating_val in enumerate(ratings, 1):
-            q_obj = questions_map.get(idx) or TrainerEvaluationQuestion.objects.get(order=idx)
+        for q_obj, rating_val in ratings:
             TrainerEvaluationResponse.objects.create(
                 evaluation=evaluation,
                 question=q_obj,
@@ -304,15 +456,27 @@ def get_student_evaluation_history(student_user):
 
     history_list = []
     for ev in evals:
-        # Build category breakdown
-        responses = {r.question.order: r.rating for r in ev.responses.all()}
-        breakdown = [
-            {
-                "category": crit["category"],
-                "rating": responses.get(crit["id"], int(ev.overall_rating)),
-            }
-            for crit in EVALUATION_CRITERIA
-        ]
+        # Build dynamic category breakdown from actual recorded responses
+        ordered_responses = sorted(
+            ev.responses.all(),
+            key=lambda r: (getattr(r.question, "order", 0), getattr(r.question, "id", 0)),
+        )
+        if ordered_responses:
+            breakdown = [
+                {
+                    "category": r.question.category or r.question.question,
+                    "rating": r.rating,
+                }
+                for r in ordered_responses
+            ]
+        else:
+            breakdown = [
+                {
+                    "category": crit["category"],
+                    "rating": int(ev.overall_rating),
+                }
+                for crit in get_active_evaluation_criteria()
+            ]
 
         trainer_name = (
             ev.trainer.get_full_name()
@@ -362,19 +526,32 @@ def get_trainer_evaluation_summary(trainer_user):
         overall_avg = sum(float(e.overall_rating) for e in evals) / total_count
         overall_rating_str = f"{overall_avg:.1f}"
 
-        # Calculate average for each of the 3 criteria
-        # Query responses for these evaluations
+        # Calculate average dynamically across active & responded criteria
         eval_ids = [e.pk for e in evals]
+        active_qs = list(
+            TrainerEvaluationQuestion.objects.filter(is_active=True).order_by("order", "id")
+        )
+        seen_q_ids = {q.pk for q in active_qs}
+        extra_q_ids = (
+            TrainerEvaluationResponse.objects.filter(evaluation_id__in=eval_ids)
+            .exclude(question_id__in=seen_q_ids)
+            .values_list("question_id", flat=True)
+            .distinct()
+        )
+        all_questions = active_qs + list(
+            TrainerEvaluationQuestion.objects.filter(pk__in=extra_q_ids).order_by("order", "id")
+        )
         summary_scores = []
-        for crit in EVALUATION_CRITERIA:
+        for q_obj in all_questions:
             avg_res = TrainerEvaluationResponse.objects.filter(
                 evaluation_id__in=eval_ids,
-                question__order=crit["id"],
+                question=q_obj,
             ).aggregate(avg_score=models.Avg("rating"))["avg_score"]
-
+            if avg_res is None and not q_obj.is_active:
+                continue
             score_val = round(avg_res, 1) if avg_res is not None else round(overall_avg, 1)
             summary_scores.append({
-                "category": crit["category"],
+                "category": q_obj.category or q_obj.question,
                 "score": f"{score_val:.1f}",
             })
 
@@ -400,7 +577,7 @@ def get_trainer_evaluation_summary(trainer_user):
         overall_rating_str = "0.0"
         summary_scores = [
             {"category": crit["category"], "score": "0.0"}
-            for crit in EVALUATION_CRITERIA
+            for crit in get_active_evaluation_criteria()
         ]
         feedback_list = []
 
@@ -419,3 +596,39 @@ def get_trainer_evaluation_summary(trainer_user):
         "summary_scores": summary_scores,
         "feedback_list": feedback_list,
     }
+
+
+def handle_evaluation_criteria_api(request):
+    """Shared GET/POST handler for Admin & Registrar dynamic evaluation criteria editor."""
+    import json
+    from django.http import JsonResponse
+
+    if request.method == "GET":
+        return JsonResponse({
+            "ok": True,
+            "criteria": list_evaluation_criteria_payload(),
+            "programs": _active_evaluation_program_names(),
+        })
+
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "error": "Method not allowed."}, status=405)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8") or "{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"ok": False, "error": "Invalid JSON payload."}, status=400)
+
+    action = (payload.get("action") or "save").strip().lower()
+    try:
+        if action == "reset":
+            criteria = save_evaluation_criteria_bulk([], reset_defaults=True)
+        else:
+            criteria = save_evaluation_criteria_bulk(payload.get("items") or [])
+    except ValueError as exc:
+        return JsonResponse({"ok": False, "error": str(exc)}, status=400)
+
+    return JsonResponse({
+        "ok": True,
+        "criteria": criteria,
+        "programs": _active_evaluation_program_names(),
+    })

@@ -558,3 +558,12 @@ def touch_logs_api(request):
     })
 
 
+@login_required(login_url="/")
+def evaluation_criteria_api(request):
+    denied = _admin_access(request)
+    if denied:
+        return denied
+    from backend.trainer.evaluation import handle_evaluation_criteria_api
+    return handle_evaluation_criteria_api(request)
+
+

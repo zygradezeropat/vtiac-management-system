@@ -132,6 +132,7 @@ class TrainerEvaluationQuestion(models.Model):
 
     category = models.CharField(max_length=120, blank=True)
     question = models.CharField(max_length=500)
+    program_name = models.CharField(max_length=200, blank=True, default="")
     order = models.PositiveIntegerField(default=1)
     is_active = models.BooleanField(default=True)
 

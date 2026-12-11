@@ -1387,7 +1387,7 @@ def student_trainer_evaluation_context(request):
         trainer_evaluation_status,
     )
     from backend.trainer.evaluation import (
-        EVALUATION_CRITERIA,
+        get_active_evaluation_criteria,
         get_student_evaluation_history,
         resolve_student_evaluation_target,
     )
@@ -1440,7 +1440,7 @@ def student_trainer_evaluation_context(request):
         "has_active_evaluation": has_active_evaluation,
         "already_evaluated": already_evaluated,
         "existing_eval": existing_eval,
-        "criteria_list": EVALUATION_CRITERIA,
+        "criteria_list": get_active_evaluation_criteria(program_name=target_info["program"]),
         "trainer_name": target_info["trainer_name"],
         "trainer_id": target_info["trainer_id"],
         "program": target_info["program"],
