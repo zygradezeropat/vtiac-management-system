@@ -325,7 +325,8 @@ body:has(.student-layout) {
   height: auto;
 }
 
-.row > [class*="col"] > .student-panel {
+/* Only stretch .student-panel when explicitly requested via .h-100 */
+.row > [class*="col"] > .student-panel.h-100 {
   height: 100%;
 }
 
@@ -553,7 +554,7 @@ body:has(.student-layout) {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  height: 100%;
+  height: auto;
 }
 
 .student-stat-card__head {
@@ -738,7 +739,6 @@ body:has(.student-layout) {
 
 /* Read-only payment overview */
 .student-stat-card--readonly {
-  pointer-events: none;
   user-select: none;
 }
 

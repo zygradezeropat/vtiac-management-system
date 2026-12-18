@@ -222,3 +222,106 @@ export function renderPieChart({
 
   svg.appendChild(g);
 }
+
+export function renderAreaLineChart({
+  rootEl,
+  data,
+  valueFormatter = (v) => `${Math.round(v)}%`,
+  metaLabel = "Stage completion",
+}) {
+  if (!rootEl) return;
+  const list = Array.isArray(data) && data.length ? data : [];
+  if (!list.length) {
+    rootEl.innerHTML = '<p class="text-muted small text-center py-4 mb-0">No milestone data available yet.</p>';
+    return;
+  }
+
+  const W = 680;
+  const H = 220;
+  const padL = 46;
+  const padR = 32;
+  const padT = 26;
+  const padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxVal = 100;
+
+  const pts = list.map((d, i) => {
+    const val = Math.max(0, Math.min(100, Number(d.value) || 0));
+    const x = list.length === 1 ? padL + plotW / 2 : padL + (i / (list.length - 1)) * plotW;
+    const y = padT + plotH - (val / maxVal) * plotH;
+    return { x, y, val, label: d.month || "" };
+  });
+
+  const buildSmoothLine = (points) => {
+    if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+    let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[i];
+      const p1 = points[i + 1];
+      const cx = ((p0.x + p1.x) / 2).toFixed(1);
+      d += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+    return d;
+  };
+
+  const linePath = buildSmoothLine(pts);
+  const baseY = (padT + plotH).toFixed(1);
+  const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY} L ${pts[0].x.toFixed(1)} ${baseY} Z`;
+
+  const gradId = `areaGrad-${Math.random().toString(36).slice(2, 8)}`;
+  const ticks = [0, 25, 50, 75, 100];
+  const gridHtml = ticks
+    .map((t) => {
+      const y = (padT + plotH - (t / maxVal) * plotH).toFixed(1);
+      return `
+        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="${t === 0 ? "0" : "4 4"}" stroke-width="1" />
+        <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="11" fill="#64748b">${t}%</text>`;
+    })
+    .join("");
+
+  const nodesHtml = pts
+    .map((p, idx) => {
+      const labelY = Math.max(14, p.y - 12).toFixed(1);
+      return `
+        <g class="portal-line-node" data-node-idx="${idx}" tabindex="0" style="cursor:pointer;">
+          <text x="${p.x.toFixed(1)}" y="${labelY}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">${valueFormatter(p.val)}</text>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="transparent" />
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="#ffffff" stroke="#00a859" stroke-width="3" />
+          <text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="12" font-weight="500" fill="#334155">${p.label}</text>
+        </g>`;
+    })
+    .join("");
+
+  rootEl.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="w-100" style="height:auto;max-height:240px;display:block;" role="img" aria-label="Milestone completion trend">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#00a859" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#00a859" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+      ${gridHtml}
+      <path d="${areaPath}" fill="url(#${gradId})" />
+      <path d="${linePath}" fill="none" stroke="#00a859" stroke-width="3" stroke-linecap="round" />
+      ${nodesHtml}
+    </svg>`;
+
+  rootEl.querySelectorAll(".portal-line-node").forEach((node) => {
+    const idx = Number(node.getAttribute("data-node-idx"));
+    const p = pts[idx];
+    if (!p) return;
+    const onEnter = (e) => {
+      showTooltip(
+        e,
+        `<strong>${p.label}</strong>` +
+          `<span class="registrar-chart-tooltip__value">${valueFormatter(p.val)}</span>` +
+          `<span class="registrar-chart-tooltip__meta">${metaLabel}</span>`
+      );
+    };
+    node.addEventListener("mouseenter", onEnter);
+    node.addEventListener("mouseleave", hideTooltip);
+    node.addEventListener("focus", onEnter);
+    node.addEventListener("blur", hideTooltip);
+  });
+}

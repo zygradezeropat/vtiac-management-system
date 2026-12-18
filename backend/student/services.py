@@ -1204,9 +1204,13 @@ def student_dashboard_context(request=None):
         "pieUnit": pie_unit,
     }
 
+    from backend.system_admin.program_config import trainer_evaluation_is_open
+
     return {
         **base,
         **schedule_ctx,
+        "student_reference_id": (registration.reference_id if registration else (profile.tsmis if profile else "—")) or "—",
+        "trainer_eval_open": bool(trainer_evaluation_is_open()),
         "student_chart_stats": student_chart_stats,
         "student_batch_label": student_batch_label,
         "batch_label": student_batch_label,
@@ -1219,7 +1223,10 @@ def student_dashboard_context(request=None):
         "show_upload_requirements_button": show_upload_btn,
         "show_my_profile_link": show_my_profile_link,
         "payment_status": payment_status,
+        "payment_total": statement["total_display"],
+        "payment_paid": statement["paid_display"],
         "payment_balance": statement["balance_display"],
+        "payment_fee_lines": statement["fee_lines"],
         "payment_badge": payment_badge,
         "payment_badge_class": payment_badge_class,
         "payments_read_only": True,

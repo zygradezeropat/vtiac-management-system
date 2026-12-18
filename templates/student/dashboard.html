@@ -242,7 +242,7 @@
   </div>
 
   <div class="col-lg-4 d-flex flex-column gap-3">
-    <section class="student-panel student-stat-card student-stat-card--readonly" aria-label="Payment overview (read-only)">
+    <section class="student-panel student-stat-card student-stat-card--readonly mb-0" style="flex: 0 0 auto;" aria-label="Payment overview (read-only)">
       <div class="student-stat-card__head">
         <i class="bi bi-credit-card" aria-hidden="true"></i>
         <h3>View Payments</h3>
@@ -255,9 +255,43 @@
         {% endif %}
       </div>
       {% if is_enrolled %}
-      <p class="student-stat-card__value">{{ payment_status }}</p>
-      <p class="student-stat-card__meta">{{ payment_balance }} balance</p>
-      <span class="student-badge {{ payment_badge_class }}">{{ payment_badge }}</span>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <div>
+          <p class="student-stat-card__value mb-0">{{ payment_status }}</p>
+          <p class="student-stat-card__meta mb-0">{{ payment_balance }} remaining</p>
+        </div>
+        <span class="student-badge {{ payment_badge_class }}">{{ payment_badge }}</span>
+      </div>
+      <div class="border-top pt-2 mt-2 small">
+        <div class="d-flex justify-content-between text-muted py-1">
+          <span>Total Program Fee</span>
+          <span class="fw-semibold text-dark">{{ payment_total }}</span>
+        </div>
+        <div class="d-flex justify-content-between text-muted py-1">
+          <span>Amount Paid</span>
+          <span class="fw-semibold text-success">{{ payment_paid }}</span>
+        </div>
+        <div class="d-flex justify-content-between text-muted py-1">
+          <span>Remaining Balance</span>
+          <span class="fw-semibold text-dark">{{ payment_balance }}</span>
+        </div>
+        {% if payment_fee_lines %}
+        <div class="border-top mt-2 pt-2">
+          <div class="text-2xs text-uppercase fw-bold text-muted mb-1">Fee Breakdown</div>
+          {% for line in payment_fee_lines %}
+          <div class="d-flex justify-content-between text-muted py-0.5" style="font-size: 0.78rem;">
+            <span class="text-truncate pe-2">{{ line.label }}</span>
+            <span class="text-nowrap">{{ line.amount_display }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div class="mt-2 pt-2 border-top">
+          <a href="{% url 'student_payments' %}" class="btn btn-sm btn-outline-success w-100">
+            <i class="bi bi-receipt me-1" aria-hidden="true"></i>View Payment Details
+          </a>
+        </div>
+      </div>
       {% else %}
       <p class="student-stat-card__value text-muted fs-6 mb-0">
         <i class="bi bi-lock me-1"></i> Available after enrollment
@@ -265,9 +299,7 @@
       {% endif %}
     </section>
 
-  
-
-    <section class="student-panel student-schedule-panel">
+    <section class="student-panel student-schedule-panel mb-0 d-flex flex-column" style="flex: 1 1 auto;">
       <div class="student-panel__head">
         <h2 class="student-panel__title"><i class="bi bi-calendar-week" aria-hidden="true"></i>Class Schedule</h2>
       </div>
@@ -338,52 +370,35 @@
         You haven't been assigned to a class yet. Your class schedule will appear here once the registrar assigns options in Batching &amp; Scheduling.
       </p>
       {% endif %}
-    </section>
 
-    <section class="student-panel">
-      <div class="student-panel__head">
-        <h2 class="student-panel__title"><i class="bi bi-megaphone" aria-hidden="true"></i>Announcements</h2>
+      <div class="mt-auto pt-3 border-top small">
+        <div class="d-flex justify-content-between align-items-center text-muted py-1">
+          <span>Reference ID</span>
+          <span class="fw-semibold text-dark">{{ student_reference_id }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center text-muted py-1">
+          <span>Trainer Evaluation</span>
+          {% if trainer_eval_open and is_enrolled %}
+          <a href="{% url 'student_trainer_evaluation' %}" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none">Open · Evaluate</a>
+          {% else %}
+          <span class="badge bg-secondary-subtle text-secondary">Locked</span>
+          {% endif %}
+        </div>
       </div>
-      <ul class="student-announcements">
-        {% for item in announcements %}
-        <li class="student-announcement">
-          <p class="student-announcement__title">{{ item.title }}</p>
-          <p class="student-announcement__body">{{ item.body }}</p>
-          <p class="student-announcement__date">{{ item.date }}</p>
-        </li>
-        {% endfor %}
-      </ul>
     </section>
   </div>
 </div>
 
 <!-- Visual Analytics Grid -->
 <div class="row g-3 mt-1 mb-4">
-  <div class="col-lg-7">
-    <section class="student-panel h-100 mb-0">
+  <div class="col-12">
+    <section class="student-panel mb-0">
       <div class="student-panel__head">
-        <h2 class="student-panel__title"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i>Milestone Completion</h2>
+        <h2 class="student-panel__title"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i>Milestone Completion</h2>
       </div>
-      <div class="registrar-chart mb-0" id="student-milestone-chart">
-        <div class="registrar-chart__plot">
-          <div class="registrar-chart__yaxis" aria-hidden="true"></div>
-          <div class="registrar-chart__bars" aria-label="Enrollment milestone progress"></div>
-        </div>
-        <p class="registrar-chart__legend mb-0"><span class="registrar-chart__dot"></span> Completion (%)</p>
-      </div>
+      <div id="student-milestone-chart" class="w-100"></div>
+      <p class="registrar-chart__legend mb-0 mt-2"><span class="registrar-chart__dot"></span> Completion (%)</p>
     </section>
-  </div>
-  <div class="col-lg-5">
-    <article class="student-panel h-100 mb-0">
-      <div class="student-panel__head">
-        <h2 class="student-panel__title"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i>{% if student_chart_stats.pieUnit == 'peso' %}Fee Summary{% else %}Requirements Summary{% endif %}</h2>
-      </div>
-      <div class="registrar-pie-wrap" id="student-summary-pie-chart">
-        <svg class="registrar-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Student summary breakdown"></svg>
-      </div>
-      <ul class="registrar-chart-legend registrar-chart-legend--pie list-unstyled mb-0" id="student-summary-pie-legend"></ul>
-      <p id="student-summary-pie-empty" class="text-muted small text-center mb-0 d-none">No summary data available yet.</p>
-    </article>
   </div>
 </div>
 
@@ -395,7 +410,7 @@
 {% block scripts %}
 <script type="module">
   import { initStaffHeader } from "{% static 'js/staff-common.js' %}";
-  import { renderBarChart, renderPieChart } from "{% static 'js/portal-charts.js' %}?v={% now 'U' %}";
+  import { renderAreaLineChart } from "{% static 'js/portal-charts.js' %}?v={% now 'U' %}";
 
   initStaffHeader("{{ portal_role_label|default:'Student' }}", "{{ portal_display_name|default:'Student User' }}");
 
@@ -403,23 +418,11 @@
     const chartEl = document.getElementById("student-dashboard-stats");
     const chartData = chartEl?.textContent ? JSON.parse(chartEl.textContent) : null;
     if (chartData) {
-      renderBarChart({
+      renderAreaLineChart({
         rootEl: document.getElementById("student-milestone-chart"),
         data: chartData.progressBars || [],
         valueFormatter: (v) => `${Math.round(v)}%`,
         metaLabel: "Stage completion",
-      });
-      const isPeso = chartData.pieUnit === "peso";
-      renderPieChart({
-        wrapEl: document.getElementById("student-summary-pie-chart"),
-        legendEl: document.getElementById("student-summary-pie-legend"),
-        emptyEl: document.getElementById("student-summary-pie-empty"),
-        slices: chartData.pieBreakdown || [],
-        valueFormatter: (v) =>
-          isPeso
-            ? `₱${Number(v).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-            : `${v} file${v === 1 ? "" : "s"}`,
-        totalLabel: isPeso ? "of total fee" : "of requirements",
       });
     }
   } catch (e) {
