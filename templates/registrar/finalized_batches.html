@@ -7,8 +7,7 @@
 
 <header class="registrar-page-header">
   <div>
-    <h1 class="registrar-page-title">{{ page_title }}</h1>
-    <p class="registrar-page-subtitle">{{ page_subtitle }}</p>
+    <h1 class="registrar-page-title mb-0">{{ page_title }}</h1>
   </div>
   <span class="registrar-pill registrar-pill--success flex-shrink-0">
     <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
@@ -97,37 +96,27 @@
         Completed
       </button>
     </div>
-    <div class="registrar-finalized-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-      <p class="text-muted small mb-0">
-        Every schedule you <strong>Save schedule</strong> in Batching &amp; Scheduling appears here as a <strong>Draft</strong>.
-        Use <strong>Edit</strong> to change it, then <strong>Finalize</strong> when ready.
-      </p>
-      <div class="d-flex flex-wrap gap-2">
-        <input
-          type="search"
-          id="finalized-search"
-          class="form-control form-control-sm registrar-verification-search"
-          placeholder="Search course, batch, trainer..."
-          autocomplete="off"
-        />
-
-        <select id="finalized-ay-filter" class="form-select form-select-sm" style="min-width:10rem">
-          <option value="">All Academic Years</option>
-          <option value="AY 2026–2027">AY 2026–2027</option>
-          <option value="AY 2025–2026">AY 2025–2026</option>
-          <option value="AY 2027–2028">AY 2027–2028</option>
-        </select>
-
-        <select id="finalized-term-filter" class="form-select form-select-sm" style="min-width:10rem">
-          <option value="">All Semesters</option>
-          <option value="1st Semester">1st Semester</option>
-          <option value="2nd Semester">2nd Semester</option>
-          <option value="Summer / Midyear">Summer / Midyear</option>
-        </select>
-        
-        <select id="finalized-course-filter" class="form-select form-select-sm" style="min-width:12rem">
-          <option value="">All courses</option>
-        </select>
+    <div class="registrar-finalized-toolbar mb-3">
+      <div class="row g-2 align-items-center w-100">
+        <div class="col-12 col-lg-5">
+          <input
+            type="search"
+            id="finalized-search"
+            class="form-control form-control-sm"
+            placeholder="Search course, batch, trainer..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+          <select id="finalized-ay-filter" class="form-select form-select-sm">
+            <option value="">All Academic Years</option>
+          </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4">
+          <select id="finalized-course-filter" class="form-select form-select-sm">
+            <option value="">All courses</option>
+          </select>
+        </div>
       </div>
     </div>
 

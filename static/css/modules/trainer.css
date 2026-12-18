@@ -114,30 +114,33 @@
   gap: 0.75rem;
   padding: 0.625rem 0.875rem;
   border-radius: 0.75rem;
+  border: 1px solid transparent;
   color: #334155;
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
 .trainer-nav-link:hover {
   background: #f1f5f9;
-  color: var(--trainer-text);
+  color: #0f3d2e;
 }
 
-.trainer-nav-link.is-active {
-  background: var(--trainer-emerald-600);
-  border: 1px solid var(--trainer-emerald-600);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+.trainer-nav-link:active {
+  background: #dcfce7;
+  border-color: rgba(0, 168, 89, 0.45);
+  color: #047857;
+  transform: scale(0.99);
 }
 
+.trainer-nav-link.is-active,
 .trainer-nav-link.is-active:hover {
-  background: var(--trainer-emerald-700);
-  border-color: var(--trainer-emerald-700);
-  color: #fff;
+  background: #e8f5ef;
+  border: 1px solid rgba(0, 168, 89, 0.35);
+  color: #047857;
+  font-weight: 600;
+  box-shadow: none;
 }
 
 .trainer-nav-link.is-active .trainer-nav-icon {

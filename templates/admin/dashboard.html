@@ -4,7 +4,7 @@
 
 {% block body %}
 {% include "components/admin/layout_start.html" %}
-{% include "components/admin/page_header.html" with show_clock=True show_fiscal_year=False %}
+{% include "components/admin/page_header.html" with show_clock=False show_fiscal_year=False %}
 {{ admin_dashboard_stats|json_script:"admin-dashboard-stats" }}
 
 <section class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white" aria-label="Date range filter">
@@ -35,10 +35,39 @@
 <section class="admin-pending-summary" aria-label="System pending counts">
   <div class="admin-section-header">
     <h2 class="admin-section-title">Needs Attention</h2>
-    <p class="admin-section-subtitle">Cross-portal items awaiting action</p>
   </div>
-  <div class="admin-pending-grid" id="pendingCountsGrid"></div>
+  <div class="row g-3" id="pendingCountsGrid"></div>
 </section>
+
+<!-- Visual Analytics Grid -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <section class="admin-panel p-4 h-100 mb-0">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Active Accounts by Role</h2>
+      </div>
+      <div class="registrar-chart mb-0" id="admin-accounts-bar-chart">
+        <div class="registrar-chart__plot">
+          <div class="registrar-chart__yaxis" aria-hidden="true"></div>
+          <div class="registrar-chart__bars" aria-label="Active accounts by role"></div>
+        </div>
+        <p class="registrar-chart__legend mb-0"><span class="registrar-chart__dot"></span> Active user accounts</p>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <article class="admin-panel p-4 h-100 mb-0">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Pending Portal Actions</h2>
+      </div>
+      <div class="registrar-pie-wrap" id="admin-queue-pie-chart">
+        <svg class="registrar-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Pending portal actions"></svg>
+      </div>
+      <ul class="registrar-chart-legend registrar-chart-legend--pie list-unstyled mb-0" id="admin-queue-pie-legend"></ul>
+      <p id="admin-queue-pie-empty" class="text-muted small text-center mb-0 d-none">All cross-portal queues are clear.</p>
+    </article>
+  </div>
+</div>
 
 {% include "components/shared/dashboard_calendar.html" with calendar_role="admin" %}
 
@@ -125,6 +154,6 @@
 {% endblock %}
 
 {% block scripts %}
-{% include "components/admin/scripts_common.html" with show_clock=True %}
-<script type="module" src="{% static 'js/admin-dashboard.js' %}"></script>
+{% include "components/admin/scripts_common.html" with show_clock=False %}
+<script type="module" src="{% static 'js/admin-dashboard.js' %}?v={% now 'U' %}"></script>
 {% endblock %}

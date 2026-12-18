@@ -4,25 +4,95 @@
 
 {% block body %}
 {% include "components/cashier/layout_start.html" %}
-{% include "components/cashier/page_header.html" with show_clock=True %}
+{% include "components/cashier/page_header.html" with show_clock=False %}
 
-<section class="cashier-quick-actions" aria-label="Quick actions">
-  <button type="button" class="cashier-action-card" id="newPaymentBtn">
-    <div class="cashier-action-icon cashier-action-icon--emerald"><i class="bi bi-plus-lg" aria-hidden="true"></i></div>
-    <h3>New Payment</h3>
-    <p>Process student payment</p>
-  </button>
-  <a href="{% url 'cashier_module' module='reports' %}" class="cashier-action-card">
-    <div class="cashier-action-icon cashier-action-icon--blue"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></div>
-    <h3>Generate Report</h3>
-    <p>View collection reports</p>
-  </a>
-  <a href="{% url 'cashier_module' module='history' %}" class="cashier-action-card">
-    <div class="cashier-action-icon cashier-action-icon--purple"><i class="bi bi-printer" aria-hidden="true"></i></div>
-    <h3>Print Receipt</h3>
-    <p>Reprint official receipts</p>
-  </a>
-</section>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-3" aria-label="Dashboard statistics">
+  <div class="col">
+    <a href="{% url 'cashier_module' module='history' %}" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-decoration-none d-block cashier-stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Total Collections</span>
+        <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+          <i class="bi bi-currency-dollar fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 flex-wrap">
+        <h2 class="h4 fw-bold text-dark mb-0" id="totalCollections">₱0</h2>
+        <span class="badge bg-success-subtle text-success text-2xs rounded-pill cashier-stat-label">Collected</span>
+      </div>
+    </a>
+  </div>
+  <div class="col">
+    <a href="{% url 'cashier_module' module='history' %}" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-decoration-none d-block cashier-stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Today's Transactions</span>
+        <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+          <i class="bi bi-receipt fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 flex-wrap">
+        <h2 class="h4 fw-bold text-dark mb-0" id="todayTransactions">0</h2>
+        <span class="badge bg-primary-subtle text-primary text-2xs rounded-pill cashier-stat-label">Today</span>
+      </div>
+    </a>
+  </div>
+  <div class="col">
+    <button type="button" id="showFullPaymentsBtn" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-start w-100 cashier-stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-2 w-100">
+        <span class="text-xs text-uppercase fw-bold text-muted">Full Payments</span>
+        <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+          <i class="bi bi-check-circle fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 flex-wrap">
+        <h2 class="h4 fw-bold text-dark mb-0" id="fullPaymentCount">0</h2>
+        <span class="badge bg-success-subtle text-success text-2xs rounded-pill" id="fullPaymentAmount">₱0</span>
+      </div>
+    </button>
+  </div>
+  <div class="col">
+    <button type="button" id="showPartialPaymentsBtn" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-start w-100 cashier-stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-2 w-100">
+        <span class="text-xs text-uppercase fw-bold text-muted">Partial Payments</span>
+        <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+          <i class="bi bi-clock fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 flex-wrap">
+        <h2 class="h4 fw-bold text-dark mb-0" id="partialPaymentCount">0</h2>
+        <span class="badge bg-warning-subtle text-warning-emphasis text-2xs rounded-pill" id="partialPaymentAmount">₱0</span>
+      </div>
+    </button>
+  </div>
+  <div class="col">
+    <a href="{% url 'cashier_module' module='history' %}" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-decoration-none d-block cashier-stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">This Week</span>
+        <div class="bg-info-subtle text-info-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+          <i class="bi bi-graph-up-arrow fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 flex-wrap">
+        <h2 class="h4 fw-bold text-dark mb-0" id="weeklyTotal">₱0</h2>
+        <span class="badge bg-info-subtle text-info-emphasis text-2xs rounded-pill cashier-stat-label">Weekly</span>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="cashier-status-details hidden mb-4" id="fullPaymentDetails">
+  <div class="cashier-status-details__head">
+    <h4>Full Payment Students</h4>
+    <button type="button" class="btn btn-sm cashier-btn-ghost" id="hideFullPaymentDetailsBtn">Close</button>
+  </div>
+  <div id="fullPaymentList"></div>
+</div>
+<div class="cashier-status-details hidden mb-4" id="partialPaymentDetails">
+  <div class="cashier-status-details__head">
+    <h4>Partial Payment Students</h4>
+    <button type="button" class="btn btn-sm cashier-btn-ghost" id="hidePartialPaymentDetailsBtn">Close</button>
+  </div>
+  <div id="partialPaymentList"></div>
+</div>
 
 <section class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white" aria-label="Date range filter">
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -49,40 +119,53 @@
   </div>
 </section>
 
-<section class="cashier-stats-grid" aria-label="Dashboard statistics">
-  <a href="{% url 'cashier_module' module='history' %}" class="cashier-stat-card">
-    <div class="cashier-stat-header">
-      <i class="bi bi-currency-dollar cashier-stat-icon" aria-hidden="true"></i>
-      <span class="cashier-stat-title">Total Collections</span>
-    </div>
-    <p class="cashier-stat-value" id="totalCollections">₱0</p>
-    <p class="cashier-stat-label">Total amount collected</p>
+<section class="cashier-quick-actions mb-4" aria-label="Quick actions">
+  <button type="button" class="cashier-action-card" id="newPaymentBtn">
+    <div class="cashier-action-icon cashier-action-icon--emerald"><i class="bi bi-plus-lg" aria-hidden="true"></i></div>
+    <h3>New Payment</h3>
+    <p>Process student payment</p>
+  </button>
+  <a href="{% url 'cashier_module' module='reports' %}" class="cashier-action-card">
+    <div class="cashier-action-icon cashier-action-icon--blue"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></div>
+    <h3>Generate Report</h3>
+    <p>View collection reports</p>
   </a>
-  <a href="{% url 'cashier_module' module='history' %}" class="cashier-stat-card">
-    <div class="cashier-stat-header">
-      <i class="bi bi-receipt cashier-stat-icon" aria-hidden="true"></i>
-      <span class="cashier-stat-title">Today's Transactions</span>
-    </div>
-    <p class="cashier-stat-value" id="todayTransactions">0</p>
-    <p class="cashier-stat-label">Payments processed today</p>
-  </a>
-  <a href="{% url 'cashier_module' module='students' %}" class="cashier-stat-card">
-    <div class="cashier-stat-header">
-      <i class="bi bi-people cashier-stat-icon" aria-hidden="true"></i>
-      <span class="cashier-stat-title">Active Students</span>
-    </div>
-    <p class="cashier-stat-value" id="activeStudents">0</p>
-    <p class="cashier-stat-label">Students with balances</p>
-  </a>
-  <a href="{% url 'cashier_module' module='history' %}" class="cashier-stat-card">
-    <div class="cashier-stat-header">
-      <i class="bi bi-graph-up-arrow cashier-stat-icon" aria-hidden="true"></i>
-      <span class="cashier-stat-title">This Week</span>
-    </div>
-    <p class="cashier-stat-value" id="weeklyTotal">₱0</p>
-    <p class="cashier-stat-label">Weekly collections</p>
+  <a href="{% url 'cashier_module' module='history' %}" class="cashier-action-card">
+    <div class="cashier-action-icon cashier-action-icon--purple"><i class="bi bi-printer" aria-hidden="true"></i></div>
+    <h3>Print Receipt</h3>
+    <p>Reprint official receipts</p>
   </a>
 </section>
+
+<!-- Visual Analytics Grid -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <section class="cashier-panel p-4 h-100 mb-0">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Monthly Collections</h2>
+      </div>
+      <div class="registrar-chart mb-0" id="cashier-monthly-collections-chart">
+        <div class="registrar-chart__plot">
+          <div class="registrar-chart__yaxis" aria-hidden="true"></div>
+          <div class="registrar-chart__bars registrar-chart__bars--year" aria-label="Monthly collections Jan–Dec"></div>
+        </div>
+        <p class="registrar-chart__legend mb-0"><span class="registrar-chart__dot"></span> Collections (₱)</p>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <article class="cashier-panel p-4 h-100 mb-0">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Account Payment Status</h2>
+      </div>
+      <div class="registrar-pie-wrap" id="cashier-accounts-pie-chart">
+        <svg class="registrar-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Account payment status"></svg>
+      </div>
+      <ul class="registrar-chart-legend registrar-chart-legend--pie list-unstyled mb-0" id="cashier-accounts-pie-legend"></ul>
+      <p id="cashier-accounts-pie-empty" class="text-muted small text-center mb-0 d-none">No account balances recorded yet.</p>
+    </article>
+  </div>
+</div>
 
 <article class="cashier-panel">
   <div class="cashier-panel__head">
@@ -102,9 +185,9 @@
 {% endblock %}
 
 {% block scripts %}
-{% include "components/cashier/scripts_common.html" with show_clock=True %}
+{% include "components/cashier/scripts_common.html" with show_clock=False %}
 <script type="module">
-  import { initCashierDashboard } from "{% static 'js/cashier-dashboard.js' %}";
+  import { initCashierDashboard } from "{% static 'js/cashier-dashboard.js' %}?v={% now 'U' %}";
   initCashierDashboard();
   if (new URLSearchParams(window.location.search).get("payment") === "1") {
     document.getElementById("newPaymentBtn")?.click();

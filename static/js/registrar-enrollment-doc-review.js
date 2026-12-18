@@ -6,7 +6,8 @@ import { initFilePreviewTriggers } from "./file-upload-preview.js";
 import {
   renderLearnerProfileModalBody,
   updateEnrollmentDocReviewFooter,
-} from "./registrar-enrollment-profile-view.js";
+  confirmHardCopyLock,
+} from "./registrar-enrollment-profile-view.js?v=20261218b";
 function getCsrfToken() {
   const input = document.querySelector("[name=csrfmiddlewaretoken]");
   if (input?.value) return input.value;
@@ -173,6 +174,13 @@ export function initEnrollmentDocReview({ viewBodyEl, getItem, onReleased, onUpd
     if (toggleHardCopiesBtn) {
       if (actionInFlight) return;
       const isMark = toggleHardCopiesBtn.dataset.action === "mark";
+      if (isMark) {
+        const confirmed = await confirmHardCopyLock(
+          "Confirm Hard Copies Received",
+          "Once marked as received, this student's hard-copy submission status will be locked and cannot be reverted to pending."
+        );
+        if (!confirmed) return;
+      }
       actionInFlight = true;
       const origHtml = toggleHardCopiesBtn.innerHTML;
       toggleHardCopiesBtn.disabled = true;
@@ -197,23 +205,32 @@ export function initEnrollmentDocReview({ viewBodyEl, getItem, onReleased, onUpd
 
     if (saveChecklistBtn) {
       if (actionInFlight) return;
+      const checks = {};
+      viewBodyEl.querySelectorAll(".hard-copy-doc-check").forEach((cb) => {
+        checks[cb.dataset.key] = cb.checked;
+      });
+      const notes = (viewBodyEl.querySelector(".hard-copies-notes-input")?.value || "").trim();
+      const requiredCbs = Array.from(viewBodyEl.querySelectorAll(".hard-copy-doc-check")).filter((cb) => {
+        const lbl = cb.closest(".registrar-hard-copies-item");
+        return Boolean(lbl?.querySelector(".text-danger"));
+      });
+      const hasRequiredChecked = requiredCbs.length ? requiredCbs.every((cb) => cb.checked) : true;
+
+      const confirmed = await confirmHardCopyLock(
+        hasRequiredChecked ? "Confirm Hard Copies Received" : "Confirm Save Checklist",
+        hasRequiredChecked
+          ? "All required hard-copy items are checked. Saving will mark hard copies as received and lock this record."
+          : "Save the selected hard-copy checklist items and notes? Checked items will be recorded as received while overall status remains pending.",
+        hasRequiredChecked ? "Yes, Mark as Received" : "Yes, Save Checklist"
+      );
+      if (!confirmed) return;
+
       actionInFlight = true;
       const origHtml = saveChecklistBtn.innerHTML;
       saveChecklistBtn.disabled = true;
       saveChecklistBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status"></span> Saving...`;
       const scrollTop = viewBodyEl.scrollTop;
       try {
-        const checks = {};
-        viewBodyEl.querySelectorAll(".hard-copy-doc-check").forEach((cb) => {
-          checks[cb.dataset.key] = cb.checked;
-        });
-        const notes = (viewBodyEl.querySelector(".hard-copies-notes-input")?.value || "").trim();
-        const requiredCbs = Array.from(viewBodyEl.querySelectorAll(".hard-copy-doc-check")).filter((cb) => {
-          const lbl = cb.closest(".registrar-hard-copies-item");
-          return Boolean(lbl?.querySelector(".text-danger"));
-        });
-        const hasRequiredChecked = requiredCbs.length ? requiredCbs.every((cb) => cb.checked) : true;
-
         const detail = await postHardCopiesAction({
           hard_copies_submitted: hasRequiredChecked ? "1" : "0",
           notes: notes,

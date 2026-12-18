@@ -283,7 +283,7 @@ function buildDailyAttendanceHeader(course, batch, meta) {
   const info = programInfo(meta, course, batch);
   const trainer = meta?.trainer || "Trainer";
   const courseDisplay = batch ? `${course} — ${batch}` : course;
-  const valientLogo = `${window.location.origin}/static/img/valient-logo.svg`;
+  const valientLogo = `${window.location.origin}/static/img/valient-logo.png`;
   const tesdaLogo = `${window.location.origin}/static/img/TESDA%20Logo%20official.png`;
 
   return `

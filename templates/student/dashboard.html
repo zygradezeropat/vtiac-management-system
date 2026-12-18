@@ -4,6 +4,7 @@
 
 {% block body %}
 {% include "components/student/layout_start.html" %}
+{{ student_chart_stats|json_script:"student-dashboard-stats" }}
 
 <header class="student-page-header">
   <div>
@@ -20,7 +21,6 @@
     </span>
     {% endif %}
     {% endif %}
-    <p id="student-clock" class="student-clock mb-0" aria-live="polite"></p>
   </div>
 </header>
 
@@ -258,13 +258,9 @@
       <p class="student-stat-card__value">{{ payment_status }}</p>
       <p class="student-stat-card__meta">{{ payment_balance }} balance</p>
       <span class="student-badge {{ payment_badge_class }}">{{ payment_badge }}</span>
-      <p class="student-stat-card__hint mb-0">Payment details are for viewing only. Contact the cashier for transactions.</p>
       {% else %}
-      <p class="student-stat-card__value text-muted fs-6 mb-1">
+      <p class="student-stat-card__value text-muted fs-6 mb-0">
         <i class="bi bi-lock me-1"></i> Available after enrollment
-      </p>
-      <p class="student-stat-card__hint mb-0 text-muted">
-        Statement of Account (SOA) and payment transactions become accessible once your enrollment is confirmed by the registrar.
       </p>
       {% endif %}
     </section>
@@ -278,7 +274,7 @@
 
       {% if not can_view_class_schedule %}
       <p class="student-schedule-box mb-0">
-        Your class schedule will appear here after you finish enrollment — complete payment and receive registrar approval.
+        Schedule unlocks once enrolled.
       </p>
 
       {% elif schedule_selected %}
@@ -361,6 +357,36 @@
   </div>
 </div>
 
+<!-- Visual Analytics Grid -->
+<div class="row g-3 mt-1 mb-4">
+  <div class="col-lg-7">
+    <section class="student-panel h-100 mb-0">
+      <div class="student-panel__head">
+        <h2 class="student-panel__title"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i>Milestone Completion</h2>
+      </div>
+      <div class="registrar-chart mb-0" id="student-milestone-chart">
+        <div class="registrar-chart__plot">
+          <div class="registrar-chart__yaxis" aria-hidden="true"></div>
+          <div class="registrar-chart__bars" aria-label="Enrollment milestone progress"></div>
+        </div>
+        <p class="registrar-chart__legend mb-0"><span class="registrar-chart__dot"></span> Completion (%)</p>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <article class="student-panel h-100 mb-0">
+      <div class="student-panel__head">
+        <h2 class="student-panel__title"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i>{% if student_chart_stats.pieUnit == 'peso' %}Fee Summary{% else %}Requirements Summary{% endif %}</h2>
+      </div>
+      <div class="registrar-pie-wrap" id="student-summary-pie-chart">
+        <svg class="registrar-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Student summary breakdown"></svg>
+      </div>
+      <ul class="registrar-chart-legend registrar-chart-legend--pie list-unstyled mb-0" id="student-summary-pie-legend"></ul>
+      <p id="student-summary-pie-empty" class="text-muted small text-center mb-0 d-none">No summary data available yet.</p>
+    </article>
+  </div>
+</div>
+
 {% include "components/shared/dashboard_calendar.html" with calendar_role="student" %}
 
 {% include "components/student/layout_end.html" %}
@@ -369,8 +395,36 @@
 {% block scripts %}
 <script type="module">
   import { initStaffHeader } from "{% static 'js/staff-common.js' %}";
+  import { renderBarChart, renderPieChart } from "{% static 'js/portal-charts.js' %}?v={% now 'U' %}";
 
   initStaffHeader("{{ portal_role_label|default:'Student' }}", "{{ portal_display_name|default:'Student User' }}");
+
+  try {
+    const chartEl = document.getElementById("student-dashboard-stats");
+    const chartData = chartEl?.textContent ? JSON.parse(chartEl.textContent) : null;
+    if (chartData) {
+      renderBarChart({
+        rootEl: document.getElementById("student-milestone-chart"),
+        data: chartData.progressBars || [],
+        valueFormatter: (v) => `${Math.round(v)}%`,
+        metaLabel: "Stage completion",
+      });
+      const isPeso = chartData.pieUnit === "peso";
+      renderPieChart({
+        wrapEl: document.getElementById("student-summary-pie-chart"),
+        legendEl: document.getElementById("student-summary-pie-legend"),
+        emptyEl: document.getElementById("student-summary-pie-empty"),
+        slices: chartData.pieBreakdown || [],
+        valueFormatter: (v) =>
+          isPeso
+            ? `₱${Number(v).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+            : `${v} file${v === 1 ? "" : "s"}`,
+        totalLabel: isPeso ? "of total fee" : "of requirements",
+      });
+    }
+  } catch (e) {
+    console.error("Failed to render student charts", e);
+  }
 
   const clockEl = document.getElementById("student-clock");
   if (clockEl) {

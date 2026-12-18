@@ -10,10 +10,6 @@
   <div>
     <h1 class="registrar-page-title mb-0">Registrar Dashboard</h1>
   </div>
-  <div class="registrar-clock text-end">
-    <p id="clock-date" class="registrar-clock-date mb-0"></p>
-    <p id="clock-time" class="registrar-clock-time mb-0"></p>
-  </div>
 </header>
 
 <!-- KPI Metrics Cards -->
@@ -145,8 +141,7 @@
 <script type="module" src="{% static 'js/registrar-dashboard.js' %}"></script>
 
 <script type="module">
-  import { initStaffHeader, initLiveClock } from "{% static 'js/staff-common.js' %}";
+  import { initStaffHeader } from "{% static 'js/staff-common.js' %}";
   initStaffHeader("Registrar", "{{ portal_display_name|default:'Registrar User' }}");
-  initLiveClock("clock-date", "clock-time");
 </script>
 {% endblock %}

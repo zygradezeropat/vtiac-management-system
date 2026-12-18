@@ -3,6 +3,7 @@
  */
 
 import { initAdminEgaceReport } from "./admin-egace-report.js";
+import { renderBarChart, renderPieChart } from "./portal-charts.js";
 
 function escapeHtml(text) {
   const div = document.createElement("div");
@@ -55,19 +56,31 @@ function renderProgramCard(program) {
     </article>`;
 }
 
-function renderPendingCard(item) {
+const PENDING_CARD_STYLES = [
+  { circle: "bg-success-subtle text-success", badge: "bg-success-subtle text-success", tag: "Active" },
+  { circle: "bg-warning-subtle text-warning-emphasis", badge: "bg-warning-subtle text-warning-emphasis", tag: "Review" },
+  { circle: "bg-primary-subtle text-primary", badge: "bg-primary-subtle text-primary", tag: "Pending" },
+  { circle: "bg-info-subtle text-info-emphasis", badge: "bg-info-subtle text-info-emphasis", tag: "Queue" },
+];
+
+function renderPendingCard(item, idx = 0) {
   const count = Number(item.count) || 0;
-  const highlight = count > 0 ? " admin-pending-card--active" : "";
+  const style = PENDING_CARD_STYLES[idx % PENDING_CARD_STYLES.length];
   return `
-    <article class="admin-pending-card${highlight}">
-      <span class="admin-pending-card__icon" aria-hidden="true">
-        <i class="bi ${escapeHtml(item.icon)}"></i>
-      </span>
-      <div class="admin-pending-card__body">
-        <p class="admin-pending-card__value">${count}</p>
-        <p class="admin-pending-card__label">${escapeHtml(item.label)}</p>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-xs text-uppercase fw-bold text-muted">${escapeHtml(item.label)}</span>
+          <div class="${style.circle} rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+            <i class="bi ${escapeHtml(item.icon)} fs-5" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-2">
+          <h2 class="h3 fw-bold text-dark mb-0">${count}</h2>
+          <span class="badge ${style.badge} text-2xs rounded-pill">${count > 0 ? style.tag : "Clear"}</span>
+        </div>
       </div>
-    </article>`;
+    </div>`;
 }
 
 function filterPrograms(programs, tab) {
@@ -154,6 +167,22 @@ function initAdminDashboard() {
   });
   initProgramTabs(data.programs || []);
   initAdminDateFilter(data);
+
+  renderBarChart({
+    rootEl: document.getElementById("admin-accounts-bar-chart"),
+    data: data.accountsByRole || [],
+    unitLabel: "accounts",
+    metaLabel: "Active system users",
+  });
+
+  renderPieChart({
+    wrapEl: document.getElementById("admin-queue-pie-chart"),
+    legendEl: document.getElementById("admin-queue-pie-legend"),
+    emptyEl: document.getElementById("admin-queue-pie-empty"),
+    slices: data.piePortalQueue || [],
+    valueFormatter: (v) => `${v} item${v === 1 ? "" : "s"}`,
+    totalLabel: "of pending actions",
+  });
 }
 
 if (document.readyState === "loading") {

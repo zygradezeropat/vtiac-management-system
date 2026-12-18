@@ -59,7 +59,73 @@ const compModalEl = document.getElementById("competenciesModal");
 const compModal = compModalEl ? new bootstrap.Modal(compModalEl) : null;
 const compAlertEl = document.getElementById("compModalAlert");
 
+function showToastPopup(message, type = "success") {
+  let container = document.getElementById("vtiacSettingsToastContainer");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "vtiacSettingsToastContainer";
+    container.className = "toast-container position-fixed top-0 end-0 p-3";
+    container.style.zIndex = "1090";
+    document.body.appendChild(container);
+  }
+
+  const iconMap = {
+    success: "bi-check-circle-fill text-success",
+    danger: "bi-exclamation-triangle-fill text-danger",
+    warning: "bi-exclamation-circle-fill text-warning",
+    info: "bi-info-circle-fill text-primary",
+  };
+  const titleMap = {
+    success: "Saved",
+    danger: "Error",
+    warning: "Notice",
+    info: "Updated",
+  };
+
+  const toastEl = document.createElement("div");
+  toastEl.className = "toast border-0 shadow-lg rounded-3 bg-white";
+  toastEl.setAttribute("role", "alert");
+  toastEl.setAttribute("aria-live", "assertive");
+  toastEl.setAttribute("aria-atomic", "true");
+
+  const bodyWrap = document.createElement("div");
+  bodyWrap.className = "d-flex align-items-center gap-2 p-3";
+
+  const icon = document.createElement("i");
+  icon.className = `bi ${iconMap[type] || iconMap.success} fs-5 flex-shrink-0`;
+
+  const textWrap = document.createElement("div");
+  textWrap.className = "flex-grow-1 small";
+  const titleEl = document.createElement("div");
+  titleEl.className = "fw-bold text-dark";
+  titleEl.textContent = titleMap[type] || "Saved";
+  const msgEl = document.createElement("div");
+  msgEl.className = "text-secondary";
+  msgEl.textContent = message;
+  textWrap.append(titleEl, msgEl);
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "btn-close flex-shrink-0";
+  closeBtn.setAttribute("data-bs-dismiss", "toast");
+  closeBtn.setAttribute("aria-label", "Close");
+
+  bodyWrap.append(icon, textWrap, closeBtn);
+  toastEl.appendChild(bodyWrap);
+  container.appendChild(toastEl);
+
+  if (window.bootstrap?.Toast) {
+    const t = new window.bootstrap.Toast(toastEl, { delay: 3800 });
+    toastEl.addEventListener("hidden.bs.toast", () => toastEl.remove());
+    t.show();
+  } else {
+    toastEl.classList.add("show");
+    window.setTimeout(() => toastEl.remove(), 3800);
+  }
+}
+
 function showAlert(message, type = "success") {
+  showToastPopup(message, type);
   if (!alertEl) return;
   alertEl.textContent = message;
   alertEl.className = `alert alert-${type} mb-3`;

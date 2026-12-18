@@ -6,16 +6,20 @@
 {% include "components/cashier/layout_start.html" %}
 {% include "components/cashier/page_header.html" %}
 
-<div class="row g-3 cashier-settings-grid">
+<div class="row g-3 cashier-settings-row">
   <div class="col-lg-6 d-flex">
-    <article class="cashier-panel flex-grow-1 mb-0">
-      <div class="cashier-panel__head cashier-panel__head--stack">
-        <h2 class="cashier-panel__title">Profile Information</h2>
-        <p class="cashier-panel__subtitle">Update your personal details</p>
+    <article class="cashier-panel cashier-settings-panel flex-grow-1 mb-0">
+      <div class="cashier-panel__head border-0 pb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="cashier-settings-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+          <div>
+            <h2 class="cashier-panel__title mb-0">Profile Information</h2>
+          </div>
+        </div>
       </div>
       <form
         id="profile-form"
-        class="cashier-panel__body d-flex flex-column"
+        class="cashier-panel__body pt-0 d-flex flex-column"
         data-static-base="{% static '' %}"
         data-profile-url="{% url 'staff_settings_profile_api' %}"
         method="post"
@@ -25,94 +29,101 @@
         <script id="settings-address-seed" type="application/json">{{ settings_address_json|default:"{}"|safe }}</script>
         <div class="row g-2 mb-2">
           <div class="col-sm-6">
-            <div class="cashier-form-group">
-              <label class="cashier-form-label" for="profile-first-name">First Name</label>
-              <input type="text" id="profile-first-name" name="firstName" class="form-control" value="{{ settings_profile.first_name }}" autocomplete="given-name" required />
-            </div>
+            <label class="form-label fw-medium small" for="profile-first-name">First Name</label>
+            <input type="text" id="profile-first-name" name="firstName" class="form-control form-control-sm form-control-vtiac" value="{{ settings_profile.first_name }}" autocomplete="given-name" required />
           </div>
           <div class="col-sm-6">
-            <div class="cashier-form-group">
-              <label class="cashier-form-label" for="profile-last-name">Last Name</label>
-              <input type="text" id="profile-last-name" name="lastName" class="form-control" value="{{ settings_profile.last_name }}" autocomplete="family-name" required />
+            <label class="form-label fw-medium small" for="profile-last-name">Last Name</label>
+            <input type="text" id="profile-last-name" name="lastName" class="form-control form-control-sm form-control-vtiac" value="{{ settings_profile.last_name }}" autocomplete="family-name" required />
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-sm-6">
+            <label class="form-label fw-medium small" for="profile-email">Email Address</label>
+            <input type="email" id="profile-email" name="email" class="form-control form-control-sm form-control-vtiac" value="{{ settings_profile.email }}" autocomplete="email" required />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-medium small" for="profile-phone">Contact Number</label>
+            <input type="tel" id="profile-phone" name="phone" class="form-control form-control-sm form-control-vtiac" value="{{ settings_profile.phone }}" placeholder="09171234567" autocomplete="tel" required />
+          </div>
+        </div>
+        <div class="mb-2">
+          <p class="form-label fw-medium small mb-2">Complete Address</p>
+          <div class="row g-2">
+            <div class="col-12">
+              <label class="form-label fw-medium small" for="profile-region">Region <span class="text-danger">*</span></label>
+              <select id="profile-region" name="region" class="form-select form-select-sm form-select-vtiac" required></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium small" for="profile-province">Province <span class="text-danger">*</span></label>
+              <select id="profile-province" name="province" class="form-select form-select-sm form-select-vtiac" disabled required></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium small" for="profile-city">City/Municipality <span class="text-danger">*</span></label>
+              <select id="profile-city" name="cityMunicipality" class="form-select form-select-sm form-select-vtiac" disabled required></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium small" for="profile-barangay">Barangay <span class="text-danger">*</span></label>
+              <select id="profile-barangay" name="barangay" class="form-select form-select-sm form-select-vtiac" disabled required></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium small" for="profile-street">Street / House No.</label>
+              <input type="text" id="profile-street" name="streetHouse" class="form-control form-control-sm form-control-vtiac" value="{{ settings_profile.address.streetHouse }}" placeholder="House no., street name" autocomplete="address-line1" />
             </div>
           </div>
         </div>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="profile-email">Email</label>
-          <input type="email" id="profile-email" name="email" class="form-control" value="{{ settings_profile.email }}" autocomplete="email" required />
-        </div>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="profile-phone">Phone Number</label>
-          <input type="tel" id="profile-phone" name="phone" class="form-control" value="{{ settings_profile.phone }}" placeholder="09171234567" autocomplete="tel" required />
-        </div>
-        <p class="cashier-form-label mb-2">Complete Address</p>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="profile-region">Region</label>
-          <select id="profile-region" name="region" class="form-select" required></select>
-        </div>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="profile-province">Province</label>
-          <select id="profile-province" name="province" class="form-select" disabled required></select>
-        </div>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="profile-city">City/Municipality</label>
-          <select id="profile-city" name="cityMunicipality" class="form-select" disabled required></select>
-        </div>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="profile-barangay">Barangay</label>
-          <select id="profile-barangay" name="barangay" class="form-select" disabled required></select>
-        </div>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="profile-street">Street / House No.</label>
-          <input type="text" id="profile-street" name="streetHouse" class="form-control" value="{{ settings_profile.address.streetHouse }}" placeholder="House no., street name" autocomplete="address-line1" />
-        </div>
-        <button type="submit" class="btn cashier-btn-primary w-100 mt-auto">Save Changes</button>
+        <button type="submit" class="btn cashier-btn-primary w-100 mt-auto fw-semibold">Save Changes</button>
       </form>
     </article>
   </div>
 
   <div class="col-lg-6 d-flex">
-    <article class="cashier-panel flex-grow-1 mb-0">
-      <div class="cashier-panel__head cashier-panel__head--stack">
-        <h2 class="cashier-panel__title">Password Settings</h2>
-        <p class="cashier-panel__subtitle">Change your account password</p>
+    <article class="cashier-panel cashier-settings-panel flex-grow-1 mb-0">
+      <div class="cashier-panel__head border-0 pb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="cashier-settings-icon"><i class="bi bi-lock-fill" aria-hidden="true"></i></span>
+          <div>
+            <h2 class="cashier-panel__title mb-0">Change Password</h2>
+          </div>
+        </div>
       </div>
       <form
         id="password-form"
-        class="cashier-panel__body d-flex flex-column"
+        class="cashier-panel__body pt-0 d-flex flex-column"
         data-password-url="{% url 'staff_settings_password_api' %}"
         method="post"
         novalidate
       >
         {% csrf_token %}
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="password-current">Current Password</label>
-          <div class="input-group">
-            <input type="password" id="password-current" name="currentPassword" class="form-control" placeholder="Enter current password" autocomplete="current-password" required />
+        <div class="mb-2">
+          <label class="form-label fw-medium small" for="password-current">Current Password <span class="text-danger">*</span></label>
+          <div class="input-group input-group-sm">
+            <input type="password" id="password-current" name="currentPassword" class="form-control form-control-vtiac" placeholder="Enter current password" autocomplete="current-password" required />
             <button type="button" class="btn btn-outline-secondary cashier-password-toggle" data-target="password-current" aria-label="Show current password">
               <i class="bi bi-eye" aria-hidden="true"></i>
             </button>
           </div>
         </div>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="password-new">New Password</label>
-          <div class="input-group">
-            <input type="password" id="password-new" name="newPassword" class="form-control" placeholder="Enter new password" autocomplete="new-password" minlength="8" required />
+        <div class="mb-2">
+          <label class="form-label fw-medium small" for="password-new">New Password <span class="text-danger">*</span></label>
+          <div class="input-group input-group-sm">
+            <input type="password" id="password-new" name="newPassword" class="form-control form-control-vtiac" placeholder="Enter new password" autocomplete="new-password" minlength="8" required />
             <button type="button" class="btn btn-outline-secondary cashier-password-toggle" data-target="password-new" aria-label="Show new password">
               <i class="bi bi-eye" aria-hidden="true"></i>
             </button>
           </div>
+          <p class="form-text small mb-0">Minimum of 8 characters</p>
         </div>
-        <div class="cashier-form-group">
-          <label class="cashier-form-label" for="password-confirm">Confirm New Password</label>
-          <div class="input-group">
-            <input type="password" id="password-confirm" name="confirmPassword" class="form-control" placeholder="Confirm new password" autocomplete="new-password" minlength="8" required />
+        <div class="mb-3">
+          <label class="form-label fw-medium small" for="password-confirm">Confirm New Password <span class="text-danger">*</span></label>
+          <div class="input-group input-group-sm">
+            <input type="password" id="password-confirm" name="confirmPassword" class="form-control form-control-vtiac" placeholder="Confirm new password" autocomplete="new-password" minlength="8" required />
             <button type="button" class="btn btn-outline-secondary cashier-password-toggle" data-target="password-confirm" aria-label="Show confirm password">
               <i class="bi bi-eye" aria-hidden="true"></i>
             </button>
           </div>
         </div>
-        <button type="submit" class="btn cashier-btn-primary w-100 mt-auto">Update Password</button>
+        <button type="submit" class="btn cashier-btn-primary w-100 mt-auto fw-semibold">Update Password</button>
       </form>
     </article>
   </div>

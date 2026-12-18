@@ -7,7 +7,7 @@ import { initEnrollmentDocReview } from "./registrar-enrollment-doc-review.js";
 import {
   renderLearnerProfileModalBody,
   updateEnrollmentDocReviewFooter,
-} from "./registrar-enrollment-profile-view.js";
+} from "./registrar-enrollment-profile-view.js?v=20261218b";
 import { initFilePreviewTriggers } from "./file-upload-preview.js";
 
 const ENROLLMENT_TABS = [

@@ -32,8 +32,7 @@
 
 <header class="registrar-page-header">
   <div>
-    <h1 class="registrar-page-title">{{ page_title }}</h1>
-    <p class="registrar-page-subtitle">{{ page_subtitle }}</p>
+    <h1 class="registrar-page-title mb-0">{{ page_title }}</h1>
   </div>
 </header>
 
@@ -291,12 +290,21 @@
       <!-- Recommendations & Preferred Schedules Summary (System Recommendation & Distribution) -->
       <div id="batching-recommendations-wrapper" class="mb-4"></div>
 
-      <div class="row g-4 align-items-start">
-        <!-- TOP: Majority Schedule Column -->
-        <div class="col-12" id="batching-majority-column"></div>
+      <div id="batching-focus-bar" class="d-none d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 p-2 px-3 rounded-3 bg-success-subtle border border-success-subtle">
+        <span class="small fw-semibold text-success-emphasis" id="batching-focus-label">
+          <i class="bi bi-arrows-fullscreen me-1"></i>Focused Schedule View
+        </span>
+        <button type="button" id="batching-show-both-btn" class="btn btn-sm btn-outline-success fw-semibold">
+          <i class="bi bi-layout-split me-1"></i>Show Both Schedules
+        </button>
+      </div>
 
-        <!-- BOTTOM: Different Schedule(s) Column -->
-        <div class="col-12" id="batching-different-column"></div>
+      <div class="row g-4 align-items-start" id="batching-schedule-columns">
+        <!-- LEFT: Majority Schedule Column -->
+        <div class="col-12 col-xl-6" id="batching-majority-column" style="cursor: pointer;"></div>
+
+        <!-- RIGHT: Different Schedule(s) Column -->
+        <div class="col-12 col-xl-6" id="batching-different-column" style="cursor: pointer;"></div>
       </div>
 
       <!-- Sticky Action Bar -->
@@ -1023,6 +1031,49 @@
     "{{ portal_display_name|default:'Registrar User' }}"
   );
 
+  (function () {
+    const majCol = document.getElementById("batching-majority-column");
+    const diffCol = document.getElementById("batching-different-column");
+    const focusBar = document.getElementById("batching-focus-bar");
+    const focusLabel = document.getElementById("batching-focus-label");
+    const showBothBtn = document.getElementById("batching-show-both-btn");
+    if (!majCol || !diffCol) return;
+
+    let focused = null; // "majority" | "different" | null
+
+    function applyFocus(target) {
+      focused = target;
+      if (target === "majority") {
+        majCol.className = "col-12";
+        majCol.style.cursor = "";
+        diffCol.className = "d-none";
+        if (focusLabel) focusLabel.innerHTML = '<i class="bi bi-arrows-fullscreen me-1"></i>Viewing: <strong>Majority Schedule</strong>';
+        focusBar?.classList.remove("d-none");
+      } else if (target === "different") {
+        diffCol.className = "col-12";
+        diffCol.style.cursor = "";
+        majCol.className = "d-none";
+        if (focusLabel) focusLabel.innerHTML = '<i class="bi bi-arrows-fullscreen me-1"></i>Viewing: <strong>Different Schedule</strong>';
+        focusBar?.classList.remove("d-none");
+      } else {
+        majCol.className = "col-12 col-xl-6";
+        diffCol.className = "col-12 col-xl-6";
+        majCol.style.cursor = "pointer";
+        diffCol.style.cursor = "pointer";
+        focusBar?.classList.add("d-none");
+      }
+    }
+
+    majCol.addEventListener("click", () => {
+      if (focused !== "majority") applyFocus("majority");
+    });
+
+    diffCol.addEventListener("click", () => {
+      if (focused !== "different") applyFocus("different");
+    });
+
+    showBothBtn?.addEventListener("click", () => applyFocus(null));
+  })();
 </script>
 
 {% endblock %}

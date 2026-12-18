@@ -1,14 +1,31 @@
 <nav class="offcanvas offcanvas-end staff-login-offcanvas" tabindex="-1" id="staffMenuOffcanvas" aria-labelledby="staffMenuOffcanvasLabel">
   <div class="offcanvas-header staff-login-header">
     <div class="pe-2">
-      <h2 class="staff-login-title mb-2" id="staffMenuOffcanvasLabel">Staff Login</h2>
-      <p class="staff-login-subtitle mb-0">Select your role to access the staff portal</p>
+      <h2 class="staff-login-title mb-1" id="staffMenuOffcanvasLabel">VTIAC Portal Menu</h2>
+      <p class="staff-login-subtitle mb-0">Registration &amp; role portals</p>
     </div>
     <button type="button" class="btn-close staff-login-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
 
   <div class="offcanvas-body staff-login-body">
+    <p class="small text-uppercase fw-bold text-muted mb-2 px-1" style="letter-spacing: 0.05em;">Admissions</p>
+    <div class="staff-role-list mb-4" role="list">
+      <a href="{% url 'register' %}?program_type=training_with_assessment" class="staff-role-item" role="listitem">
+        <span class="staff-role-icon text-success" aria-hidden="true"><i class="bi bi-journal-plus"></i></span>
+        <span class="staff-role-label">Register (Training)</span>
+      </a>
+      <a href="{% url 'register' %}?program_type=assessment_only" class="staff-role-item" role="listitem">
+        <span class="staff-role-icon text-success" aria-hidden="true"><i class="bi bi-clipboard-check"></i></span>
+        <span class="staff-role-label">Assessment Only</span>
+      </a>
+    </div>
+
+    <p class="small text-uppercase fw-bold text-muted mb-2 px-1" style="letter-spacing: 0.05em;">Portal Sign In</p>
     <div class="staff-role-list" role="list">
+      <a href="{% url 'login' role='student' %}" class="staff-role-item" role="listitem">
+        <span class="staff-role-icon text-success" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
+        <span class="staff-role-label">Student Portal</span>
+      </a>
       {% for item in staff_login_roles %}
       <a
         href="{% url 'login' role=item.slug %}"

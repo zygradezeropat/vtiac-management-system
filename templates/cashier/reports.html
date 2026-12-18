@@ -8,8 +8,7 @@
 
 <article class="cashier-panel">
   <div class="cashier-panel__head cashier-panel__head--stack">
-    <h2 class="cashier-panel__title">Gross Income Reports</h2>
-    <p class="cashier-panel__subtitle">View income by period</p>
+    <h2 class="cashier-panel__title mb-0">Gross Income Reports</h2>
   </div>
   <div class="cashier-panel__body">
     <div class="cashier-income-grid">
@@ -43,16 +42,12 @@
 
 <article class="cashier-panel">
   <div class="cashier-panel__head cashier-panel__head--stack">
-    <h2 class="cashier-panel__title">Download Excel Reports</h2>
-    <p class="cashier-panel__subtitle">Consolidated collection reports (formatted for printing and filing)</p>
+    <h2 class="cashier-panel__title mb-0">Download Excel Reports</h2>
   </div>
   <div class="cashier-panel__body">
     <div class="cashier-report-download-grid">
       <div class="cashier-report-download-card">
-        <h3 class="cashier-report-download-card__title">Daily Consolidated Report</h3>
-        <p class="cashier-report-download-card__text text-muted small mb-3">
-          Line-by-line transactions for one day, with totals (same idea as a consolidated daily sales sheet).
-        </p>
+        <h3 class="cashier-report-download-card__title mb-3">Daily Consolidated Report</h3>
         <label class="cashier-form-label" for="exportDailyDate">Report date</label>
         <input type="date" class="form-control form-control-sm mb-3" id="exportDailyDate" />
         <button type="button" class="btn cashier-btn-primary btn-sm w-100" id="downloadDailyReportBtn">
@@ -60,10 +55,7 @@
         </button>
       </div>
       <div class="cashier-report-download-card">
-        <h3 class="cashier-report-download-card__title">Monthly Summary Report</h3>
-        <p class="cashier-report-download-card__text text-muted small mb-3">
-          Monthly transaction list plus breakdown by course/program and by day.
-        </p>
+        <h3 class="cashier-report-download-card__title mb-3">Monthly Summary Report</h3>
         <label class="cashier-form-label" for="exportMonthlyMonth">Report month</label>
         <input type="month" class="form-control form-control-sm mb-3" id="exportMonthlyMonth" />
         <button type="button" class="btn cashier-btn-primary btn-sm w-100" id="downloadMonthlyReportBtn">
@@ -71,10 +63,7 @@
         </button>
       </div>
       <div class="cashier-report-download-card">
-        <h3 class="cashier-report-download-card__title">Annual Performance Report</h3>
-        <p class="cashier-report-download-card__text text-muted small mb-3">
-          Yearly totals by month and share of collections by program.
-        </p>
+        <h3 class="cashier-report-download-card__title mb-3">Annual Performance Report</h3>
         <label class="cashier-form-label" for="exportAnnualYear">Report year</label>
         <input type="number" class="form-control form-control-sm mb-3" id="exportAnnualYear" min="2020" max="2100" />
         <button type="button" class="btn cashier-btn-primary btn-sm w-100" id="downloadAnnualReportBtn">
@@ -82,10 +71,7 @@
         </button>
       </div>
       <div class="cashier-report-download-card">
-        <h3 class="cashier-report-download-card__title">Custom Date</h3>
-        <p class="cashier-report-download-card__text text-muted small mb-3">
-          Filter and export collections for any specific start and end date range.
-        </p>
+        <h3 class="cashier-report-download-card__title mb-3">Custom Date</h3>
         <div class="row g-2 mb-2">
           <div class="col-6">
             <label class="cashier-form-label small mb-1" for="startDate">Start Date</label>
@@ -115,49 +101,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</article>
-
-<article class="cashier-panel">
-  <div class="cashier-panel__head cashier-panel__head--stack">
-    <h2 class="cashier-panel__title">Payment Status Summary</h2>
-    <p class="cashier-panel__subtitle">Breakdown of partial vs full payments</p>
-  </div>
-  <div class="cashier-panel__body">
-    <div class="cashier-status-grid">
-      <button type="button" class="cashier-status-card border-0 bg-white" id="showFullPaymentsBtn">
-        <div class="cashier-income-icon cashier-action-icon--emerald"><i class="bi bi-check-circle" aria-hidden="true"></i></div>
-        <p class="cashier-income-label">Full Payments</p>
-        <p class="cashier-income-value" id="fullPaymentCount">0</p>
-        <p class="cashier-income-period" id="fullPaymentAmount">₱0 total</p>
-      </button>
-      <button type="button" class="cashier-status-card border-0 bg-white" id="showPartialPaymentsBtn">
-        <div class="cashier-income-icon" style="background:#fef3c7;color:#d97706;"><i class="bi bi-clock" aria-hidden="true"></i></div>
-        <p class="cashier-income-label">Partial Payments</p>
-        <p class="cashier-income-value" id="partialPaymentCount">0</p>
-        <p class="cashier-income-period" id="partialPaymentAmount">₱0 collected</p>
-      </button>
-      <div class="cashier-status-card">
-        <div class="cashier-income-icon" style="background:#f3f4f6;color:#4b5563;"><i class="bi bi-currency-dollar" aria-hidden="true"></i></div>
-        <p class="cashier-income-label">Total Revenue</p>
-        <p class="cashier-income-value" id="totalRevenue">₱0</p>
-        <p class="cashier-income-period">All payments</p>
-      </div>
-    </div>
-    <div class="cashier-status-details hidden" id="fullPaymentDetails">
-      <div class="cashier-status-details__head">
-        <h4>Full Payment Students</h4>
-        <button type="button" class="btn btn-sm cashier-btn-ghost" id="hideFullPaymentDetailsBtn">Close</button>
-      </div>
-      <div id="fullPaymentList"></div>
-    </div>
-    <div class="cashier-status-details hidden" id="partialPaymentDetails">
-      <div class="cashier-status-details__head">
-        <h4>Partial Payment Students</h4>
-        <button type="button" class="btn btn-sm cashier-btn-ghost" id="hidePartialPaymentDetailsBtn">Close</button>
-      </div>
-      <div id="partialPaymentList"></div>
     </div>
   </div>
 </article>

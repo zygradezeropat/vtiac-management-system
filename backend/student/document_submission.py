@@ -279,6 +279,15 @@ def update_hard_copies_submission(
     """Mark physical hard copies as received or pending."""
     hard_copy_specs = get_hard_copy_specs(profile, reg)
     if documents_map is not None:
+        existing_map = {}
+        if profile and getattr(profile, "hard_copy_documents", None):
+            existing_map.update(profile.hard_copy_documents)
+        if reg and getattr(reg, "hard_copy_documents", None):
+            existing_map.update(reg.hard_copy_documents)
+        merged_map = {k: bool(v) for k, v in existing_map.items() if v}
+        for k, v in documents_map.items():
+            merged_map[k] = bool(v) or bool(merged_map.get(k))
+        documents_map = merged_map
         required_keys = {spec["key"] for spec in hard_copy_specs if spec["required"]}
         submitted = required_keys.issubset({k for k, v in documents_map.items() if v})
 

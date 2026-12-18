@@ -38,11 +38,64 @@ export function initEvaluationCriteriaEditor({ rootEl, apiUrl }) {
   let programs = [];
   let currentPage = 1;
   let busy = false;
+  let savedSnapshot = "";
 
-  function showStatus(msg, variant = "muted") {
-    if (!statusEl) return;
-    statusEl.className = `small mb-0 text-${variant}`;
-    statusEl.textContent = msg;
+  function serializeCriteriaSnapshot() {
+    return JSON.stringify(
+      criteria.map((c) => ({
+        id: c.id || null,
+        order: Number(c.order || 0),
+        category: String(c.category || "").trim(),
+        program_name: String(c.program_name || "").trim(),
+        question: String(c.question || "").trim(),
+        is_active: Boolean(c.is_active),
+      }))
+    );
+  }
+
+  function updateSaveLock() {
+    if (!saveBtn || busy) return;
+    const dirty = serializeCriteriaSnapshot() !== savedSnapshot;
+    saveBtn.disabled = !dirty;
+    saveBtn.title = dirty ? "Save your changes" : "No changes to save";
+  }
+
+  function showStatus(msg, variant = "muted", popup = false) {
+    if (statusEl) {
+      statusEl.className = `small mb-0 text-${variant}`;
+      statusEl.textContent = msg;
+    }
+    if (!popup) return;
+    let container = document.getElementById("vtiacSettingsToastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "vtiacSettingsToastContainer";
+      container.className = "toast-container position-fixed top-0 end-0 p-3";
+      container.style.zIndex = "1090";
+      document.body.appendChild(container);
+    }
+    const isErr = variant === "danger";
+    const toastEl = document.createElement("div");
+    toastEl.className = "toast border-0 shadow-lg rounded-3 bg-white";
+    toastEl.setAttribute("role", "alert");
+    toastEl.innerHTML = `
+      <div class="d-flex align-items-center gap-2 p-3">
+        <i class="bi ${isErr ? "bi-exclamation-triangle-fill text-danger" : "bi-check-circle-fill text-success"} fs-5 flex-shrink-0"></i>
+        <div class="flex-grow-1 small">
+          <div class="fw-bold text-dark">${isErr ? "Error" : "Saved"}</div>
+          <div class="text-secondary">${escapeHtml(msg)}</div>
+        </div>
+        <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>`;
+    container.appendChild(toastEl);
+    if (window.bootstrap?.Toast) {
+      const t = new window.bootstrap.Toast(toastEl, { delay: 3800 });
+      toastEl.addEventListener("hidden.bs.toast", () => toastEl.remove());
+      t.show();
+    } else {
+      toastEl.classList.add("show");
+      window.setTimeout(() => toastEl.remove(), 3800);
+    }
   }
 
   function currentTargetProgram() {
@@ -238,7 +291,9 @@ export function initEvaluationCriteriaEditor({ rootEl, apiUrl }) {
         populateFilterDropdown();
       }
       currentPage = 1;
+      savedSnapshot = serializeCriteriaSnapshot();
       renderRows();
+      updateSaveLock();
       showStatus(`${criteria.filter((c) => c.is_active).length} active criteria loaded.`, "muted");
     } catch (err) {
       showStatus(err.message || "Could not load evaluation criteria.", "danger");
@@ -272,22 +327,24 @@ export function initEvaluationCriteriaEditor({ rootEl, apiUrl }) {
         programs = data.programs;
         populateFilterDropdown();
       }
+      savedSnapshot = serializeCriteriaSnapshot();
       renderRows();
       const targetLabel = currentTargetProgram() || "All Programs";
       showStatus(
         action === "reset"
           ? "Default evaluation criteria restored."
           : `Saved criteria for ${targetLabel}.`,
-        "success"
+        "success",
+        true
       );
     } catch (err) {
-      showStatus(err.message || "Could not save evaluation criteria.", "danger");
+      showStatus(err.message || "Could not save evaluation criteria.", "danger", true);
     } finally {
       busy = false;
       if (saveBtn) {
-        saveBtn.disabled = false;
         saveBtn.innerHTML = origHtml;
       }
+      updateSaveLock();
     }
   }
 
@@ -329,6 +386,7 @@ export function initEvaluationCriteriaEditor({ rootEl, apiUrl }) {
     const filtered = getFilteredEntries();
     currentPage = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     renderRows();
+    updateSaveLock();
     const lastCat = tbodyEl?.querySelector("tr:last-child .eval-crit-category");
     lastCat?.focus();
     showStatus(
@@ -337,20 +395,122 @@ export function initEvaluationCriteriaEditor({ rootEl, apiUrl }) {
     );
   });
 
-  tbodyEl?.addEventListener("click", (e) => {
+  tbodyEl?.addEventListener("input", () => {
+    syncFromDom();
+    updateSaveLock();
+  });
+
+  tbodyEl?.addEventListener("change", () => {
+    syncFromDom();
+    updateSaveLock();
+  });
+
+  tbodyEl?.addEventListener("click", async (e) => {
     const delBtn = e.target.closest(".eval-crit-delete");
     if (!delBtn) return;
     syncFromDom();
     const tr = delBtn.closest("tr[data-global-idx]");
     const idx = Number(tr?.dataset.globalIdx);
     if (Number.isNaN(idx)) return;
+    const item = criteria[idx];
+    const label = item?.category || "this criterion";
+    const ok = await confirmAction({
+      title: "Delete Criterion?",
+      message: `Are you sure you want to remove "${label}"? Click Save Criteria afterward to apply.`,
+      confirmLabel: "Yes, Delete",
+      confirmClass: "btn-danger",
+    });
+    if (!ok) return;
     criteria.splice(idx, 1);
     renderRows();
+    updateSaveLock();
     showStatus("Criterion removed. Click Save Criteria to apply.", "warning");
   });
 
-  saveBtn?.addEventListener("click", () => saveCriteria("save"));
-  resetBtn?.addEventListener("click", () => saveCriteria("reset"));
+  function confirmAction({ title, message, confirmLabel, confirmClass = "btn-success" }) {
+    return new Promise((resolve) => {
+      let modalEl = document.getElementById("evalCriteriaConfirmModal");
+      if (!modalEl) {
+        modalEl = document.createElement("div");
+        modalEl.id = "evalCriteriaConfirmModal";
+        modalEl.className = "modal fade";
+        modalEl.tabIndex = -1;
+        modalEl.style.zIndex = "1075";
+        modalEl.innerHTML = `
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+              <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-dark" data-confirm-title></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body py-3">
+                <p class="mb-0 text-secondary small" data-confirm-message></p>
+              </div>
+              <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-sm px-3 fw-semibold" data-confirm-ok></button>
+              </div>
+            </div>
+          </div>`;
+        document.body.appendChild(modalEl);
+      }
+
+      modalEl.querySelector("[data-confirm-title]").textContent = title;
+      modalEl.querySelector("[data-confirm-message]").textContent = message;
+      const okBtn = modalEl.querySelector("[data-confirm-ok]");
+      okBtn.className = `btn btn-sm px-3 fw-semibold ${confirmClass}`;
+      okBtn.textContent = confirmLabel;
+
+      if (!window.bootstrap?.Modal) {
+        resolve(window.confirm(message));
+        return;
+      }
+
+      const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+      let settled = false;
+      const onOk = () => {
+        settled = true;
+        cleanup();
+        modal.hide();
+        resolve(true);
+      };
+      const onHide = () => {
+        if (!settled) {
+          settled = true;
+          cleanup();
+          resolve(false);
+        }
+      };
+      function cleanup() {
+        okBtn.removeEventListener("click", onOk);
+        modalEl.removeEventListener("hidden.bs.modal", onHide);
+      }
+      okBtn.addEventListener("click", onOk);
+      modalEl.addEventListener("hidden.bs.modal", onHide);
+      modal.show();
+    });
+  }
+
+  saveBtn?.addEventListener("click", async () => {
+    const targetLabel = currentTargetProgram() || "All Programs (General)";
+    const ok = await confirmAction({
+      title: "Save Evaluation Criteria?",
+      message: `Apply and save these evaluation criteria changes for ${targetLabel}?`,
+      confirmLabel: "Yes, Save Criteria",
+      confirmClass: "btn-success",
+    });
+    if (ok) saveCriteria("save");
+  });
+
+  resetBtn?.addEventListener("click", async () => {
+    const ok = await confirmAction({
+      title: "Reset to Default Criteria?",
+      message: "Restore the 3 default evaluation criteria? Custom criteria without responses will be removed.",
+      confirmLabel: "Yes, Reset Defaults",
+      confirmClass: "btn-warning",
+    });
+    if (ok) saveCriteria("reset");
+  });
 
   loadCriteria();
   return { reload: loadCriteria };

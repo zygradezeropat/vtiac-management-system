@@ -4,55 +4,92 @@
 
 {% block body %}
 <div class="d-flex flex-column min-vh-100 overflow-x-hidden">
-  {% include "components/shared/navbar.html" %}
-
-  <main class="flex-grow-1 overflow-x-hidden d-flex flex-column">
-    <section class="hero-gradient hero-bldg-bg vtiac-page-pad flex-grow-1 d-flex align-items-center">
-      <div class="row g-4 g-lg-5 align-items-center w-100">
-        <div class="col-12 col-lg-7 vtiac-hero-copy">
-          <div class="vtiac-glass-panel p-4 p-md-5 rounded-4">
-            <h1 class="vtiac-hero-title mb-3">
-              Transform Your <br class="d-none d-sm-inline" />
-              <span class="muted">Future</span>
-            </h1>
-            <p class="vtiac-hero-lead mb-4">
-              Valiant Technical Institute and Assessment Center, Inc. — Technical and vocational education and competency assessment.
-            </p>
-            <div class="vtiac-hero-actions d-grid d-sm-flex flex-sm-wrap gap-3 mt-2">
-              <a href="{% url 'register' %}?program_type=training_with_assessment" class="btn btn-vtiac-primary vtiac-btn-glass-shadow">Register Now</a>
-              <a href="{% url 'login' role='student' %}" class="btn btn-vtiac-outline vtiac-btn-glass">Student Login</a>
-            </div>
-            <p class="vtiac-hero-assessment-link small text-secondary mb-0 mt-3">
-              Assessment-Only Client?
-              <a href="{% url 'register' %}?program_type=assessment_only" class="fw-semibold text-vtiac text-decoration-none">Click here</a>
-            </p>
-          </div>
+  <main class="flex-grow-1 lms-hero-bg d-flex align-items-center justify-content-center p-3 p-sm-4">
+    <div class="card lms-login-card border-0 rounded-4 w-100" style="max-width: 27rem;">
+      <div class="card-body p-4 p-sm-5">
+        <div class="text-center mb-4">
+          <img
+            src="{% static 'img/valient-logo.png' %}"
+            alt="VTIAC Logo"
+            class="mx-auto d-block mb-3"
+            style="width: 78px; height: 78px; object-fit: contain;"
+          />
+          <h1 class="h4 fw-bold text-dark mb-1">Welcome to VTIAC</h1>
+          <p class="text-secondary small mb-0">Sign in to your VTIAC account.</p>
         </div>
 
-        <div class="col-12 col-lg-5 col-xl-4 ms-lg-auto d-flex justify-content-center">
-          <div class="vtiac-glass-logo-card p-4 p-md-5 rounded-4 text-center w-100">
-            <img
-              src="{% static 'img/valient-logo.svg' %}"
-              onerror="this.onerror=null;this.src='{% static 'img/valient-logo.png' %}';"
-              alt="Valiant Technical Institute and Assessment Center, Inc. Logo"
-              class="vtiac-hero-logo-img img-fluid mx-auto d-block"
+        {% if messages %}
+        {% for message in messages %}
+        {% if 'error' in message.tags %}
+        <div class="alert alert-danger py-2 px-3 rounded-3 small mb-3" role="alert">{{ message }}</div>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+
+        <form id="lms-login-form" method="post" action="{% url 'unified_login' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-dark" for="lms-login-email">Username or Email</label>
+            <input
+              type="email"
+              id="lms-login-email"
+              name="email"
+              required
+              placeholder="your.email@example.com"
+              class="form-control bg-light border-0 rounded-3 py-2"
+              autocomplete="username"
             />
-            <p class="fw-bold text-dark mb-1 mt-3 fs-5">VTIAC</p>
-            <p class="text-secondary small mb-0">Valiant Technical Institute &amp; Assessment Center, Inc.</p>
           </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold small text-dark" for="password">Password</label>
+            <div class="input-group">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                placeholder="••••••••"
+                class="form-control bg-light border-0 rounded-start-3 py-2"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                class="btn btn-light border-0 rounded-end-3"
+                aria-label="Show password"
+              >
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="lms-login-submit" class="btn btn-vtiac btn-primary btn-lg w-100 rounded-3 fw-bold">
+            Sign In
+          </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top">
+          <p class="small text-secondary mb-1">
+            New trainee?
+            <a href="{% url 'register' %}?program_type=training_with_assessment" class="fw-semibold text-vtiac text-decoration-none">Register Now</a>
+          </p>
+          <p class="small text-secondary mb-0">
+            Assessment-Only Client?
+            <a href="{% url 'register' %}?program_type=assessment_only" class="fw-semibold text-vtiac text-decoration-none">Apply Here</a>
+          </p>
         </div>
       </div>
-    </section>
+    </div>
   </main>
 
   {% include "components/shared/footer.html" %}
 </div>
 
-{% include "components/shared/staff_login_drawer.html" %}
 {% include "components/shared/data_privacy_modal.html" %}
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="{% static 'js/staff-login-drawer.js' %}"></script>
 <script src="{% static 'js/landing-privacy-modal.js' %}"></script>
+<script type="module" src="{% static 'js/login.js' %}?v={% now 'U' %}"></script>
 {% endblock %}

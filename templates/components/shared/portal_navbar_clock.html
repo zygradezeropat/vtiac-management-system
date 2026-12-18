@@ -1,0 +1,41 @@
+{% load static %}
+<div class="portal-navbar-clock d-none d-md-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-light border text-nowrap" aria-live="polite" title="Philippine Standard Time">
+  <i class="bi bi-clock text-success" aria-hidden="true"></i>
+  <span class="portal-navbar-clock__text small fw-medium text-secondary" data-portal-navbar-clock>--</span>
+</div>
+<script>
+  (function () {
+    if (window.__vtiacNavbarClockBound) return;
+    window.__vtiacNavbarClockBound = true;
+    function updateNavbarClocks() {
+      var now = new Date();
+      var dateStr = now.toLocaleDateString("en-US", {
+        timeZone: "Asia/Manila",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+      var timeStr = now.toLocaleTimeString("en-US", {
+        timeZone: "Asia/Manila",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      });
+      var text = dateStr + " · " + timeStr + " PST";
+      document.querySelectorAll("[data-portal-navbar-clock]").forEach(function (el) {
+        el.textContent = text;
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        updateNavbarClocks();
+        setInterval(updateNavbarClocks, 1000);
+      });
+    } else {
+      updateNavbarClocks();
+      setInterval(updateNavbarClocks, 1000);
+    }
+  })();
+</script>

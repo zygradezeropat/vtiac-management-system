@@ -7,8 +7,7 @@
 
 <header class="registrar-page-header">
   <div>
-    <h1 class="registrar-page-title">{{ page_title }}</h1>
-    <p class="registrar-page-subtitle">{{ page_subtitle }}</p>
+    <h1 class="registrar-page-title mb-0">{{ page_title }}</h1>
   </div>
 </header>
 
@@ -44,40 +43,41 @@
 </div>
 
 <section class="registrar-panel mb-0">
-  <div class="registrar-panel__head flex-wrap gap-3 border-0 pb-0">
-    <div class="d-flex align-items-start gap-3">
+  <div class="registrar-panel__head flex-column align-items-stretch gap-3 border-0 pb-0">
+    <div class="d-flex align-items-center gap-3">
       <span class="registrar-egace-section-icon" aria-hidden="true">
         <i class="bi bi-clipboard-data"></i>
       </span>
-      <div>
-        <h2 class="registrar-panel__title mb-1">Student Progress Tracking</h2>
-        <p class="registrar-panel__subtitle mb-0">Track student completion status across all milestones</p>
-      </div>
+      <h2 class="registrar-panel__title mb-0">Student Progress Tracking</h2>
     </div>
-    <div class="d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
-      <select
-        id="egace-course-filter"
-        class="form-select form-select-sm registrar-verification-search"
-        style="min-width: 12rem"
-        aria-label="Filter by course"
-      >
-        <option value="">All courses</option>
-      </select>
-      <select
-        id="egace-batch-filter"
-        class="form-select form-select-sm registrar-verification-search"
-        style="min-width: 10rem"
-        aria-label="Filter by batch"
-      >
-        <option value="">All batches</option>
-      </select>
-      <input
-        type="search"
-        id="egace-search"
-        class="form-control form-control-sm registrar-verification-search"
-        placeholder="Search student..."
-        autocomplete="off"
-      />
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-lg-4">
+        <input
+          type="search"
+          id="egace-search"
+          class="form-control form-control-sm"
+          placeholder="Search student..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="col-12 col-sm-6 col-lg-4">
+        <select
+          id="egace-course-filter"
+          class="form-select form-select-sm"
+          aria-label="Filter by course"
+        >
+          <option value="">All courses</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-4">
+        <select
+          id="egace-batch-filter"
+          class="form-select form-select-sm"
+          aria-label="Filter by batch"
+        >
+          <option value="">All batches</option>
+        </select>
+      </div>
     </div>
   </div>
   <div class="registrar-panel__body pt-3">

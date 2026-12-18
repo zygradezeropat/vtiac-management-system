@@ -186,6 +186,112 @@ def login_page_context(role):
     }
 
 
+def _authenticate_portal_user(request, email, password):
+    """Authenticate by email (case-insensitive fallback) without bypassing password check."""
+    user = authenticate(request, username=email, password=password)
+    if user is not None:
+        return user
+    try:
+        candidate = User.objects.get(email__iexact=email)
+    except User.DoesNotExist:
+        return None
+    if not candidate.check_password(password):
+        return None
+    return candidate
+
+
+def _inactive_account_message(user) -> str:
+    from backend.student.services import student_graduation_retention_info
+
+    ret_info = student_graduation_retention_info(user)
+    if ret_info.get("retention_expired") or (
+        ret_info.get("is_graduated") and ret_info.get("days_passed", 0) >= 365
+    ):
+        is_cand = (
+            CandidateProfile.objects.filter(user=user).exists()
+            or getattr(getattr(user, "registration_application", None), "program_type", "")
+            == "assessment_only"
+        )
+        return (
+            "Your account has been deactivated. Candidate accounts remain active for 1 year (365 days) following assessment completion."
+            if is_cand
+            else "Your account has been deactivated. Graduate accounts remain active for 1 year (365 days) following graduation."
+        )
+    return LOGIN_CREDENTIALS_ERROR
+
+
+def _ensure_student_or_candidate_profile(user):
+    if not StudentProfile.objects.filter(user=user).exists() and not CandidateProfile.objects.filter(user=user).exists():
+        reg = getattr(user, "registration_application", None)
+        if reg and getattr(reg, "program_type", "") == "assessment_only":
+            CandidateProfile.objects.get_or_create(user=user)
+        else:
+            StudentProfile.objects.get_or_create(user=user)
+
+
+def _has_student_or_candidate_access(user) -> bool:
+    return (
+        StudentProfile.objects.filter(user=user).exists()
+        or CandidateProfile.objects.filter(user=user).exists()
+        or StudentRegistration.objects.filter(user=user).exists()
+        or StudentEnrollmentProfile.objects.filter(user=user).exists()
+    )
+
+
+def resolve_user_portal_role(user):
+    """Determine a user's primary portal role automatically from their DB profile."""
+    try:
+        staff = user.staff_profile
+        if staff and staff.role in STAFF_ROLES:
+            return staff.role
+    except StaffProfile.DoesNotExist:
+        pass
+    if getattr(user, "is_superuser", False):
+        return StaffProfile.Role.ADMIN
+    if _has_student_or_candidate_access(user):
+        return STUDENT_ROLE
+    return None
+
+
+def handle_unified_login_post(request):
+    """Unified login: authenticate user, detect role from DB, and redirect to their dashboard."""
+    email = request.POST.get("email", "").strip().lower()
+    password = request.POST.get("password", "")
+
+    if not email or not password:
+        messages.error(request, LOGIN_CREDENTIALS_ERROR)
+        return redirect("landing")
+
+    user = _authenticate_portal_user(request, email, password)
+    if user is None:
+        messages.error(request, LOGIN_CREDENTIALS_ERROR)
+        return redirect("landing")
+
+    if not user.is_active:
+        messages.error(request, _inactive_account_message(user))
+        return redirect("landing")
+
+    role = resolve_user_portal_role(user)
+    if not role:
+        messages.error(request, LOGIN_CREDENTIALS_ERROR)
+        return redirect("landing")
+
+    if role == STUDENT_ROLE:
+        _ensure_student_or_candidate_profile(user)
+        from backend.student.services import student_graduation_retention_info
+
+        ret_info = student_graduation_retention_info(user)
+        if ret_info.get("retention_expired"):
+            user.is_active = False
+            user.save(update_fields=["is_active"])
+            messages.error(request, _inactive_account_message(user))
+            return redirect("landing")
+
+    login(request, user)
+    request.session["portal_role"] = role
+    return redirect_to_dashboard(role, user=user)
+
+
 def handle_portal_login_post(request, role):
     role = (role or "").lower()
     if role not in PORTAL_ROLES:
@@ -199,69 +305,28 @@ def handle_portal_login_post(request, role):
         messages.error(request, LOGIN_CREDENTIALS_ERROR)
         return redirect("login", role=role)
 
-    user = authenticate(request, username=email, password=password)
+    user = _authenticate_portal_user(request, email, password)
     if user is None:
-        try:
-            candidate = User.objects.get(email__iexact=email)
-        except User.DoesNotExist:
-            messages.error(request, LOGIN_CREDENTIALS_ERROR)
-            return redirect("login", role=role)
-        if not candidate.check_password(password):
-            messages.error(request, LOGIN_CREDENTIALS_ERROR)
-            return redirect("login", role=role)
-        user = candidate
+        messages.error(request, LOGIN_CREDENTIALS_ERROR)
+        return redirect("login", role=role)
 
     if not user.is_active:
-        from backend.student.services import student_graduation_retention_info
-        ret_info = student_graduation_retention_info(user)
-        if ret_info.get("retention_expired") or (ret_info.get("is_graduated") and ret_info.get("days_passed", 0) >= 365):
-            is_cand = (
-                CandidateProfile.objects.filter(user=user).exists()
-                or getattr(getattr(user, "registration_application", None), "program_type", "") == "assessment_only"
-            )
-            deact_msg = (
-                "Your account has been deactivated. Candidate accounts remain active for 1 year (365 days) following assessment completion."
-                if is_cand else
-                "Your account has been deactivated. Graduate accounts remain active for 1 year (365 days) following graduation."
-            )
-            messages.error(request, deact_msg)
-        else:
-            messages.error(request, LOGIN_CREDENTIALS_ERROR)
+        messages.error(request, _inactive_account_message(user))
         return redirect("login", role=role)
 
     if role in (STUDENT_ROLE, "candidate"):
-        has_access = (
-            StudentProfile.objects.filter(user=user).exists()
-            or CandidateProfile.objects.filter(user=user).exists()
-            or StudentRegistration.objects.filter(user=user).exists()
-            or StudentEnrollmentProfile.objects.filter(user=user).exists()
-        )
-        if not has_access:
+        if not _has_student_or_candidate_access(user):
             messages.error(request, LOGIN_CREDENTIALS_ERROR)
             return redirect("login", role=role)
 
-        if not StudentProfile.objects.filter(user=user).exists() and not CandidateProfile.objects.filter(user=user).exists():
-            reg = getattr(user, "registration_application", None)
-            if reg and getattr(reg, "program_type", "") == "assessment_only":
-                CandidateProfile.objects.get_or_create(user=user)
-            else:
-                StudentProfile.objects.get_or_create(user=user)
+        _ensure_student_or_candidate_profile(user)
 
         from backend.student.services import student_graduation_retention_info
         ret_info = student_graduation_retention_info(user)
         if ret_info.get("retention_expired"):
             user.is_active = False
             user.save(update_fields=["is_active"])
-            is_cand = (
-                CandidateProfile.objects.filter(user=user).exists()
-                or getattr(getattr(user, "registration_application", None), "program_type", "") == "assessment_only"
-            )
-            deact_msg = (
-                "Your account has been deactivated. Candidate accounts remain active for 1 year (365 days) following assessment completion."
-                if is_cand else
-                "Your account has been deactivated. Graduate accounts remain active for 1 year (365 days) following graduation."
-            )
-            messages.error(request, deact_msg)
+            messages.error(request, _inactive_account_message(user))
             return redirect("login", role=role)
     else:
         try:

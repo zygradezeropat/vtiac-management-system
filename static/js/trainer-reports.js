@@ -297,7 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return `
       <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-dark border-2 official-header-row">
         <div style="width: 80px;" class="text-start">
-          <img src="/static/img/valient-logo.svg" alt="VTIAC Logo" style="height: 75px; width: 75px; object-fit: contain;">
+          <img src="/static/img/valient-logo.png" alt="VTIAC Logo" style="height: 75px; width: 75px; object-fit: contain;">
         </div>
         <div class="text-center flex-grow-1 px-2">
           <h4 class="fw-bold mb-0 text-dark" style="font-family: 'Times New Roman', serif, sans-serif; letter-spacing: 0.5px; font-size: 1.25rem;">

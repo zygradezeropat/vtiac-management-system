@@ -5,6 +5,38 @@
 import { escapeHtml } from "./registrar-student-detail.js";
 import { formatPeso } from "./cashier-store.js";
 import { initPaymentModal, openPaymentModal } from "./cashier-payment.js";
+import { renderBarChart, renderPieChart } from "./portal-charts.js";
+
+function renderSummaryList(elId, items) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!items || !items.length) {
+    el.innerHTML = `<p class="text-muted small mb-0">No records in this category.</p>`;
+    return;
+  }
+  el.innerHTML = `
+    <ul class="list-unstyled mb-0">
+      ${items
+        .map(
+          (p) => `
+        <li class="border-bottom py-2">
+          <div class="d-flex justify-content-between gap-2">
+            <div>
+              <strong>${escapeHtml(p.studentName)}</strong>
+              <span class="text-muted small d-block">${escapeHtml(p.controlNumber)} · ${escapeHtml(p.dateTime)}</span>
+            </div>
+            <div class="text-end">
+              <span class="text-success fw-semibold">${formatPeso(p.paidAmount)}</span>
+              <span class="text-muted small d-block">of ${formatPeso(p.totalPayable)}</span>
+            </div>
+          </div>
+        </li>
+      `
+        )
+        .join("")}
+    </ul>
+  `;
+}
 
 function renderDashboard(stats) {
   const elTotal = document.getElementById("totalCollections");
@@ -17,6 +49,37 @@ function renderDashboard(stats) {
   if (elToday) elToday.textContent = String(stats.todayTransactions ?? 0);
   if (elActive) elActive.textContent = String(stats.activeStudents ?? 0);
   if (elWeek) elWeek.textContent = formatPeso(stats.weeklyTotal || 0);
+
+  renderBarChart({
+    rootEl: document.getElementById("cashier-monthly-collections-chart"),
+    data: stats.monthlyCollections || [],
+    currentMonthIndex: stats.currentMonthIndex ?? 0,
+    valueFormatter: (v, isTick) => (isTick ? `₱${Math.round(v).toLocaleString()}` : formatPeso(v)),
+    metaLabel: "Total collected",
+  });
+
+  renderPieChart({
+    wrapEl: document.getElementById("cashier-accounts-pie-chart"),
+    legendEl: document.getElementById("cashier-accounts-pie-legend"),
+    emptyEl: document.getElementById("cashier-accounts-pie-empty"),
+    slices: stats.pieAccounts || [],
+    valueFormatter: (v) => `${v} account${v === 1 ? "" : "s"}`,
+    totalLabel: "of accounts",
+  });
+
+  const full = stats.fullPayments || {};
+  const partial = stats.partialPayments || {};
+  const setTxt = (id, v) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = v;
+  };
+  setTxt("fullPaymentCount", String(full.count ?? 0));
+  setTxt("fullPaymentAmount", `${formatPeso(full.amount || 0)} collected`);
+  setTxt("partialPaymentCount", String(partial.count ?? 0));
+  setTxt("partialPaymentAmount", `${formatPeso(partial.amount || 0)} collected`);
+  setTxt("totalRevenue", formatPeso(stats.totalRevenue ?? stats.totalCollections ?? 0));
+  renderSummaryList("fullPaymentList", full.items);
+  renderSummaryList("partialPaymentList", partial.items);
 
   const totalLabel = elTotal?.closest(".cashier-stat-card")?.querySelector(".cashier-stat-label");
   const todayLabel = elToday?.closest(".cashier-stat-card")?.querySelector(".cashier-stat-label");
@@ -130,4 +193,19 @@ export function initCashierDashboard() {
 
   refresh();
   window.addEventListener("cashier:transaction-saved", refresh);
+
+  document.getElementById("showFullPaymentsBtn")?.addEventListener("click", () => {
+    document.getElementById("fullPaymentDetails")?.classList.remove("hidden");
+    document.getElementById("partialPaymentDetails")?.classList.add("hidden");
+  });
+  document.getElementById("showPartialPaymentsBtn")?.addEventListener("click", () => {
+    document.getElementById("partialPaymentDetails")?.classList.remove("hidden");
+    document.getElementById("fullPaymentDetails")?.classList.add("hidden");
+  });
+  document.getElementById("hideFullPaymentDetailsBtn")?.addEventListener("click", () => {
+    document.getElementById("fullPaymentDetails")?.classList.add("hidden");
+  });
+  document.getElementById("hidePartialPaymentDetailsBtn")?.addEventListener("click", () => {
+    document.getElementById("partialPaymentDetails")?.classList.add("hidden");
+  });
 }

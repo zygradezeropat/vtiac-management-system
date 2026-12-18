@@ -18,9 +18,7 @@
 
 <header class="registrar-page-header d-flex flex-wrap align-items-center justify-content-between gap-3">
   <div>
-    <h1 class="registrar-page-title">{{ page_title }}</h1>
-    <p class="registrar-page-subtitle">Register scholars directly, manage sponsor grants, and maintain scholar records
-    </p>
+    <h1 class="registrar-page-title mb-0">{{ page_title }}</h1>
   </div>
   <div class="d-flex flex-wrap align-items-center gap-2">
     <button type="button" id="header-add-scholar-btn" class="btn btn-success btn-sm fw-semibold px-3 shadow-sm">
@@ -63,44 +61,48 @@
 
     <article class="registrar-panel">
       <div class="registrar-panel__body">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-          <div>
-            <h2 class="h6 fw-semibold mb-1">
-              <i class="bi bi-mortarboard-fill me-2 text-success" aria-hidden="true"></i>Active Scholar Masterlist
-            </h2>
-            <p class="text-muted small mb-0">Directly registered and active scholars across all academic terms.</p>
-          </div>
-          <div class="d-flex flex-wrap align-items-center gap-2">
-
-            <select id="masterlist-ay-filter" class="form-select form-select-sm" style="min-width:10rem">
-              <option value="">All Academic Years</option>
-              <option value="AY 2026–2027" selected>AY 2026–2027</option>
-              <option value="AY 2025–2026">AY 2025–2026</option>
-              <option value="AY 2027–2028">AY 2027–2028</option>
-            </select>
-            <select id="masterlist-type-filter" class="form-select form-select-sm" style="min-width:10rem">
-              <option value="">All Scholarship Types</option>
-              <option value="twsp">TESDA TWSP</option>
-              <option value="step">TESDA STEP</option>
-              <option value="pesa">PESFA</option>
-              <option value="uaqtea">UAQTEA</option>
-              <option value="lgu">LGU Scholarship</option>
-              <option value="industry">Industry Grant</option>
-              <option value="tesda">TESDA Regular</option>
-              <option value="others">Other Sponsors</option>
-            </select>
-            <input type="search" id="masterlist-search" class="form-control form-control-sm"
-              placeholder="Search by name, ID, sponsor..." style="max-width:14rem" />
-            <div class="gdrive-sort-wrap" title="Sort order">
-              <select id="masterlist-sort" class="form-select gdrive-sort-select" aria-label="Sort scholars">
-                <option value="name_asc" selected>Name (A–Z)</option>
-                <option value="name_desc">Name (Z–A)</option>
-                <option value="date_desc">Date Enrolled / Granted (Newest)</option>
-                <option value="date_asc">Date Enrolled / Granted (Oldest)</option>
+        <div class="mb-3">
+          <h2 class="h6 fw-semibold mb-3">
+            <i class="bi bi-mortarboard-fill me-2 text-success" aria-hidden="true"></i>Active Scholar Masterlist
+          </h2>
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-sm-6 col-lg-3">
+              <input type="search" id="masterlist-search" class="form-control form-control-sm"
+                placeholder="Search by name, ID, sponsor..." />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+              <select id="masterlist-ay-filter" class="form-select form-select-sm">
+                <option value="">All Academic Years</option>
+                <option value="AY 2026–2027" selected>AY 2026–2027</option>
+                <option value="AY 2025–2026">AY 2025–2026</option>
+                <option value="AY 2027–2028">AY 2027–2028</option>
               </select>
-              <button type="button" class="gdrive-sort-btn" id="masterlistSortDirBtn" title="Reverse sort direction (A–Z / Z–A)">
-                <i class="bi bi-sort-alpha-down" id="masterlistSortDirIcon" aria-hidden="true"></i>
-              </button>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+              <select id="masterlist-type-filter" class="form-select form-select-sm">
+                <option value="">All Scholarship Types</option>
+                <option value="twsp">TESDA TWSP</option>
+                <option value="step">TESDA STEP</option>
+                <option value="pesa">PESFA</option>
+                <option value="uaqtea">UAQTEA</option>
+                <option value="lgu">LGU Scholarship</option>
+                <option value="industry">Industry Grant</option>
+                <option value="tesda">TESDA Regular</option>
+                <option value="others">Other Sponsors</option>
+              </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="gdrive-sort-wrap w-100" title="Sort order">
+                <select id="masterlist-sort" class="form-select gdrive-sort-select" aria-label="Sort scholars">
+                  <option value="name_asc" selected>Name (A–Z)</option>
+                  <option value="name_desc">Name (Z–A)</option>
+                  <option value="date_desc">Date Enrolled / Granted (Newest)</option>
+                  <option value="date_asc">Date Enrolled / Granted (Oldest)</option>
+                </select>
+                <button type="button" class="gdrive-sort-btn" id="masterlistSortDirBtn" title="Reverse sort direction (A–Z / Z–A)">
+                  <i class="bi bi-sort-alpha-down" id="masterlistSortDirIcon" aria-hidden="true"></i>
+                </button>
+              </div>
             </div>
           </div>
         </div>

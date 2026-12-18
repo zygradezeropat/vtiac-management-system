@@ -184,11 +184,13 @@ def dashboard_stats(start_date: str | None = None, end_date: str | None = None) 
             p.paid_amount for p in payments if timezone.localtime(p.created_at) >= week_start
         )
 
+    students_rows = []
     try:
         from .student_search import list_students_for_cashier
 
+        students_rows = list_students_for_cashier()
         active_count = sum(
-            1 for s in list_students_for_cashier() if (s.get("totalRemaining") or 0) > 0
+            1 for s in students_rows if (s.get("totalRemaining") or 0) > 0
         )
     except Exception:
         students_with_balance = set()
@@ -197,6 +199,39 @@ def dashboard_stats(start_date: str | None = None, end_date: str | None = None) 
                 students_with_balance.add(p.student_name)
         active_count = len(students_with_balance)
 
+    month_names = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    target_year = parsed_start.year if parsed_start else now.year
+    monthly_totals = {m: 0.0 for m in range(1, 13)}
+    for p in payments:
+        dt = timezone.localtime(p.created_at)
+        if dt.year == target_year:
+            monthly_totals[dt.month] += float(p.paid_amount or 0)
+    monthly_collections = [
+        {"month": month_names[m - 1], "value": round(monthly_totals[m], 2)}
+        for m in range(1, 13)
+    ]
+
+    paid_full = sum(1 for s in students_rows if (s.get("totalPaid") or 0) > 0 and (s.get("totalRemaining") or 0) <= 0)
+    paid_partial = sum(1 for s in students_rows if (s.get("totalPaid") or 0) > 0 and (s.get("totalRemaining") or 0) > 0)
+    unpaid_zero = sum(1 for s in students_rows if (s.get("totalPaid") or 0) <= 0 and (s.get("totalRemaining") or 0) > 0)
+    pie_accounts = [
+        {"label": "Fully Paid", "value": paid_full, "color": "#00a859"},
+        {"label": "Partial Balance", "value": paid_partial, "color": "#f59e0b"},
+        {"label": "Unpaid", "value": unpaid_zero, "color": "#ef4444"},
+    ]
+
+    full_qs = qs.filter(remaining_balance__lte=0)
+    partial_qs = qs.filter(remaining_balance__gt=0)
+
+    def _list_item(p: CashierPayment) -> dict:
+        return {
+            "controlNumber": p.control_number,
+            "studentName": p.student_name,
+            "paidAmount": float(p.paid_amount),
+            "totalPayable": float(p.total_payable),
+            "dateTime": timezone.localtime(p.created_at).strftime("%Y-%m-%d %H:%M"),
+        }
+
     return {
         "totalCollections": float(total_collections),
         "todayTransactions": today_count,
@@ -204,6 +239,20 @@ def dashboard_stats(start_date: str | None = None, end_date: str | None = None) 
         "weeklyTotal": float(weekly_total),
         "recentTransactions": [serialize_payment(p) for p in payments[:5]],
         "transactionCount": len(payments),
+        "monthlyCollections": monthly_collections,
+        "currentMonthIndex": now.month - 1 if now.year == target_year else 0,
+        "pieAccounts": [s for s in pie_accounts if s["value"] > 0],
+        "fullPayments": {
+            "count": full_qs.count(),
+            "amount": _sum_paid(full_qs),
+            "items": [_list_item(p) for p in full_qs.order_by("-created_at")[:50]],
+        },
+        "partialPayments": {
+            "count": partial_qs.count(),
+            "amount": _sum_paid(partial_qs),
+            "items": [_list_item(p) for p in partial_qs.order_by("-created_at")[:50]],
+        },
+        "totalRevenue": float(total_collections),
         "filterStart": parsed_start.isoformat() if parsed_start else "",
         "filterEnd": parsed_end.isoformat() if parsed_end else "",
         "isFiltered": has_range,

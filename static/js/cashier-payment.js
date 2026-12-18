@@ -776,7 +776,7 @@ function resetPaymentForm() {
 function getReceiptLogoUrls() {
   const modal = document.getElementById("receiptModal");
   return {
-    valient: modal?.dataset.valientLogo || "/static/img/valient-logo.svg",
+    valient: modal?.dataset.valientLogo || "/static/img/valient-logo.png",
     tesda: modal?.dataset.tesdaLogo || "/static/img/TESDA%20Logo%20official.png",
   };
 }

@@ -169,7 +169,7 @@ export function renderDocumentSubmissionIndicatorsSection(detail) {
         <div class="col-md-6">
           <label class="registrar-hard-copies-item form-check d-flex align-items-center justify-content-between p-2 px-3 rounded-2 border mb-0 cursor-pointer ${isUploaded ? 'border-primary-subtle bg-white' : ''}">
             <div class="d-flex align-items-start gap-2 min-w-0">
-              <input class="form-check-input hard-copy-doc-check flex-shrink-0 mt-1" type="checkbox" data-key="${escapeHtml(item.key)}" ${checked}>
+              <input class="form-check-input hard-copy-doc-check flex-shrink-0 mt-1" type="checkbox" data-key="${escapeHtml(item.key)}" ${checked}${isHardSubmitted || item.received ? " disabled" : ""}>
               <div class="min-w-0">
                 <div class="fw-medium small text-truncate">
                   ${escapeHtml(item.title)} ${item.required ? '<span class="text-danger">*</span>' : '<span class="text-muted text-2xs">(optional)</span>'}
@@ -219,9 +219,9 @@ export function renderDocumentSubmissionIndicatorsSection(detail) {
           </div>
           <div class="d-flex gap-2">
             ${isHardSubmitted ? `
-              <button type="button" class="btn btn-outline-danger btn-sm hard-copies-toggle-btn" data-action="unmark">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Mark as Pending Hard Copies
-              </button>
+              <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-lock-fill"></i>Received
+              </span>
             ` : `
               <button type="button" class="btn btn-primary btn-sm hard-copies-toggle-btn" data-action="mark">
                 <i class="bi bi-file-earmark-check-fill me-1"></i>Mark All Hard Copies Received
@@ -236,14 +236,68 @@ export function renderDocumentSubmissionIndicatorsSection(detail) {
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
           <div class="flex-grow-1" style="max-width: 28rem;">
-            <input type="text" class="form-control form-control-sm hard-copies-notes-input" placeholder="Optional notes (e.g. Received by Registrar, 1 PSA + 2 valid IDs)..." value="${escapeHtml(hardCopy?.notes || "")}">
+            <input type="text" class="form-control form-control-sm hard-copies-notes-input" placeholder="Optional notes (e.g. Received by Registrar, 1 PSA + 2 valid IDs)..." value="${escapeHtml(hardCopy?.notes || "")}"${isHardSubmitted ? " readonly" : ""}>
           </div>
+          ${isHardSubmitted ? "" : `
           <button type="button" class="btn btn-sm btn-outline-secondary hard-copies-save-checklist-btn">
             <i class="bi bi-save me-1"></i>Save Checklist & Notes
           </button>
+          `}
         </div>
       </div>
     </section>`;
+}
+
+export function confirmHardCopyLock(
+  title = "Confirm Hard Copies Received",
+  message = "Once marked as received, this student's hard-copy submission status will be locked and cannot be reverted to pending.",
+  confirmLabel = "Yes, Mark as Received"
+) {
+  return new Promise((resolve) => {
+    const backdrop = document.createElement("div");
+    backdrop.className = "d-flex align-items-center justify-content-center p-3";
+    backdrop.style.cssText =
+      "position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,0.55);";
+
+    backdrop.innerHTML = `
+      <div class="card border-0 shadow-lg rounded-4" style="max-width:420px;width:100%;" role="dialog" aria-modal="true">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <div class="bg-warning-subtle text-warning rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;">
+              <i class="bi bi-exclamation-triangle-fill fs-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-1 text-dark">${escapeHtml(title)}</h5>
+              <p class="text-muted small mb-0">${escapeHtml(message)}</p>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 pt-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-confirm-cancel>Cancel</button>
+            <button type="button" class="btn btn-sm btn-success" data-confirm-ok>
+              <i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(confirmLabel)}
+            </button>
+          </div>
+        </div>
+      </div>`;
+
+    const cleanup = (result) => {
+      document.removeEventListener("keydown", onKey);
+      backdrop.remove();
+      resolve(result);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") cleanup(false);
+    };
+    document.addEventListener("keydown", onKey);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) cleanup(false);
+    });
+    backdrop.querySelector("[data-confirm-cancel]")?.addEventListener("click", () => cleanup(false));
+    backdrop.querySelector("[data-confirm-ok]")?.addEventListener("click", () => cleanup(true));
+
+    document.body.appendChild(backdrop);
+    backdrop.querySelector("[data-confirm-ok]")?.focus();
+  });
 }
 
 export function renderUploadedDocumentsSection(detail) {

@@ -735,6 +735,26 @@ document.addEventListener(
 
       courseFilterEl.value =
         courseFilter;
+
+      const ayEl = document.getElementById("finalized-ay-filter");
+      if (ayEl) {
+        const academicYears = [
+          ...new Set(
+            categoryBatches
+              .map((b) => String(b.academicYear || "").trim())
+              .filter(Boolean)
+          ),
+        ].sort();
+        ayEl.innerHTML =
+          '<option value="">All Academic Years</option>' +
+          academicYears
+            .map((ay) => `<option value="${escapeHtml(ay)}">${escapeHtml(ay)}</option>`)
+            .join("");
+        if (ayFilter && !academicYears.includes(ayFilter)) {
+          ayFilter = "";
+        }
+        ayEl.value = ayFilter;
+      }
     }
 
 

@@ -5,9 +5,16 @@ from django.shortcuts import redirect, render
 from .services import (
     handle_portal_login_post,
     handle_portal_logout,
+    handle_unified_login_post,
     login_page_context,
     redirect_to_dashboard,
 )
+
+
+def unified_login(request):
+    if request.method == "POST":
+        return handle_unified_login_post(request)
+    return redirect("landing")
 
 
 def login_page(request, role):

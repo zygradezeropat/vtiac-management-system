@@ -979,9 +979,9 @@
 
 {% block scripts %}
 {% include "components/admin/scripts_common.html" %}
-<script type="module" src="{% static 'js/admin-system-settings.js' %}"></script>
+<script type="module" src="{% static 'js/admin-system-settings.js' %}?v={% now 'U' %}"></script>
 <script type="module">
-  import { initEvaluationCriteriaEditor } from "{% static 'js/evaluation-criteria-editor.js' %}";
+  import { initEvaluationCriteriaEditor } from "{% static 'js/evaluation-criteria-editor.js' %}?v={% now 'U' %}";
   initEvaluationCriteriaEditor({
     rootEl: document.getElementById("adminEvalCriteriaEditor"),
     apiUrl: "/admin/api/evaluation-criteria/",

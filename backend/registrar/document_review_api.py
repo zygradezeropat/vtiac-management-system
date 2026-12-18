@@ -226,6 +226,16 @@ def hard_copies_update(request):
     submitted = submitted_val in ("1", "true", "yes", "on")
     notes = (request.POST.get("notes") or "").strip()
 
+    already_received = bool(
+        (profile and getattr(profile, "hard_copies_submitted", False))
+        or (reg and getattr(reg, "hard_copies_submitted", False))
+    )
+    if already_received and not submitted:
+        return JsonResponse(
+            {"error": "Hard copies have already been marked as received and cannot be reverted to pending."},
+            status=400,
+        )
+
     docs_json = request.POST.get("documents")
     docs_map = None
     if docs_json:

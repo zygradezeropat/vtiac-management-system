@@ -326,17 +326,57 @@ def pending_counts_payload() -> list[dict]:
     return items
 
 
+def _admin_accounts_by_role_payload() -> list[dict]:
+    from django.contrib.auth import get_user_model
+    from django.db.models import Q
+    from backend.student.models import CandidateProfile, StudentProfile
+
+    User = get_user_model()
+    students_count = StudentProfile.objects.filter(user__is_active=True).count()
+    candidates_count = CandidateProfile.objects.filter(user__is_active=True).count()
+    trainers_count = User.objects.filter(is_active=True, staff_profile__role="trainer").count()
+    registrars_count = User.objects.filter(is_active=True, staff_profile__role="registrar").count()
+    cashiers_count = User.objects.filter(is_active=True, staff_profile__role="cashier").count()
+    admins_count = (
+        User.objects.filter(is_active=True)
+        .filter(Q(staff_profile__role="admin") | Q(is_superuser=True))
+        .distinct()
+        .count()
+    )
+    return [
+        {"month": "Students", "value": students_count},
+        {"month": "Candidates", "value": candidates_count},
+        {"month": "Trainers", "value": trainers_count},
+        {"month": "Registrars", "value": registrars_count},
+        {"month": "Cashiers", "value": cashiers_count},
+        {"month": "Admins", "value": admins_count},
+    ]
+
+
 def admin_dashboard_stats(
     start_date: str | date | None = None,
     end_date: str | date | None = None,
 ) -> dict:
     start_d = _coerce_date(start_date)
     end_d = _coerce_date(end_date)
+    pending = pending_counts_payload()
+    queue_colors = ("#00a859", "#f59e0b", "#2d5bff", "#8b5cf6")
+    pie_queue = [
+        {
+            "label": item.get("label", "Pending"),
+            "value": int(item.get("count") or 0),
+            "color": queue_colors[idx % len(queue_colors)],
+        }
+        for idx, item in enumerate(pending)
+        if int(item.get("count") or 0) > 0
+    ]
     return {
-        "pendingCounts": pending_counts_payload(),
+        "pendingCounts": pending,
         "programs": _program_cards_payload(start_date=start_d, end_date=end_d),
         "egaceSummary": _egace_summary_payload(),
         "egaceBatchReport": _egace_batch_report_payload(),
+        "accountsByRole": _admin_accounts_by_role_payload(),
+        "piePortalQueue": pie_queue,
         "filterStart": start_d.isoformat() if start_d else "",
         "filterEnd": end_d.isoformat() if end_d else "",
     }

@@ -1169,9 +1169,45 @@ def student_dashboard_context(request=None):
 
     student_batch_label = schedule_ctx.get("student_batch_label", "")
 
+    def _peso_float(display_str):
+        try:
+            return float(str(display_str or "0").replace("₱", "").replace(",", "").strip() or 0)
+        except ValueError:
+            return 0.0
+
+    paid_val = _peso_float(statement.get("paid_display"))
+    rem_val = float(statement.get("total_remaining") or 0)
+    docs_pct = round((doc_count / doc_total) * 100) if doc_total else 0
+    pay_pct = 100 if statement.get("is_fully_paid") else (50 if paid_val > 0 else 0)
+    progress_bars = [
+        {"month": "Profile", "value": 100 if (profile and profile.profile_step_completed) else 0},
+        {"month": "Docs", "value": docs_pct},
+        {"month": "Payment", "value": pay_pct},
+        {"month": "Hard Copy", "value": 100 if doc_indicators["hardCopy"]["isSubmitted"] else 0},
+    ]
+    if paid_val > 0 or rem_val > 0:
+        pie_breakdown = [
+            {"label": "Paid", "value": round(paid_val, 2), "color": "#00a859"},
+            {"label": "Balance", "value": round(rem_val, 2), "color": "#f59e0b"},
+        ]
+        pie_unit = "peso"
+    else:
+        pie_breakdown = [
+            {"label": "Uploaded", "value": int(doc_count), "color": "#00a859"},
+            {"label": "Pending", "value": max(0, int(doc_total) - int(doc_count)), "color": "#f59e0b"},
+        ]
+        pie_unit = "doc"
+
+    student_chart_stats = {
+        "progressBars": progress_bars,
+        "pieBreakdown": [s for s in pie_breakdown if s["value"] > 0],
+        "pieUnit": pie_unit,
+    }
+
     return {
         **base,
         **schedule_ctx,
+        "student_chart_stats": student_chart_stats,
         "student_batch_label": student_batch_label,
         "batch_label": student_batch_label,
         "is_enrolled": registration_is_enrolled(user) if user else False,
