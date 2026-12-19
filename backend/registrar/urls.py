@@ -21,9 +21,16 @@ from .document_review_api import (
     document_reject,
     document_release,
     hard_copies_update,
+    uli_check,
+    uli_update,
 )
 from .enrollment_detail import enrollment_detail
-from .egace_api import egace_set_certificate, egace_set_employment, egace_set_graduate
+from .egace_api import (
+    egace_set_assessment_result,
+    egace_set_certificate,
+    egace_set_employment,
+    egace_set_graduate,
+)
 from .pending_enrollment import enrollment_approve, enrollment_bulk_approve, enrollment_reject
 from .schedule_api import student_schedule_options
 from .scholarship_api import (
@@ -99,6 +106,16 @@ urlpatterns = [
         name="registrar_enrollment_hard_copies_update",
     ),
     path(
+        "registrar/api/enrollment/uli/check/",
+        uli_check,
+        name="registrar_enrollment_uli_check",
+    ),
+    path(
+        "registrar/api/enrollment/uli/update/",
+        uli_update,
+        name="registrar_enrollment_uli_update",
+    ),
+    path(
         "registrar/api/egace/employment/",
         egace_set_employment,
         name="registrar_egace_set_employment",
@@ -112,6 +129,11 @@ urlpatterns = [
         "registrar/api/egace/graduate/",
         egace_set_graduate,
         name="registrar_egace_set_graduate",
+    ),
+    path(
+        "registrar/api/egace/assessment-result/",
+        egace_set_assessment_result,
+        name="registrar_egace_set_assessment_result",
     ),
     path(
         "registrar/api/assessment-grading/data/",

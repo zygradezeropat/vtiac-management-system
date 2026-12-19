@@ -447,11 +447,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (d.payment_breakdown) {
           const full = d.payment_breakdown.full || {};
           const partial = d.payment_breakdown.partial || {};
-          document.getElementById("admin-cashier-full-count").textContent = String(full.count || 0);
-          document.getElementById("admin-cashier-full-amount").textContent = `${full.amount_display || "₱0.00"} collected`;
-          document.getElementById("admin-cashier-partial-count").textContent = String(partial.count || 0);
-          document.getElementById("admin-cashier-partial-amount").textContent = `${partial.amount_display || "₱0.00"} collected`;
-          document.getElementById("admin-cashier-total-revenue").textContent = d.gross_income_display || "₱0.00";
+          const fullCountEl = document.getElementById("admin-cashier-full-count");
+          const fullAmtEl = document.getElementById("admin-cashier-full-amount");
+          const partialCountEl = document.getElementById("admin-cashier-partial-count");
+          const partialAmtEl = document.getElementById("admin-cashier-partial-amount");
+          const totalRevEl = document.getElementById("admin-cashier-total-revenue");
+          if (fullCountEl) fullCountEl.textContent = String(full.count || 0);
+          if (fullAmtEl) fullAmtEl.textContent = full.amount_display || "₱0.00";
+          if (partialCountEl) partialCountEl.textContent = String(partial.count || 0);
+          if (partialAmtEl) partialAmtEl.textContent = partial.amount_display || "₱0.00";
+          if (totalRevEl) totalRevEl.textContent = d.gross_income_display || "₱0.00";
         }
       }
     } catch (_) {}

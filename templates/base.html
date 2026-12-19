@@ -20,8 +20,9 @@
   {% block body %}{% endblock %}
   {% include "components/shared/logout_confirm_modal.html" %}
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/vtiac-toast.js' %}?v={% now 'U' %}"></script>
   <script src="{% static 'js/logout-confirm.js' %}"></script>
-  <script src="{% static 'js/dashboard-calendar.js' %}"></script>
+  <script src="{% static 'js/dashboard-calendar.js' %}?v={% now 'U' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

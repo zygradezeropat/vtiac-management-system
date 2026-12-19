@@ -24,11 +24,27 @@ def _scholarship_label(scholarship_type: str) -> str:
     return "Scholar"
 
 
+def _format_batch_label(raw_label: str) -> str:
+    label = (raw_label or "").strip()
+    if not label:
+        return "No batch yet"
+    if "·" in label:
+        parts = [p.strip() for p in label.split("·", 1)]
+        first, second = parts[0], parts[1]
+        if first.upper().startswith("AY "):
+            year_part = first[3:].strip().replace("–", "-")
+            return f"{second} · {year_part}" if year_part else second
+    if label.upper().startswith("AY "):
+        return label[3:].strip().replace("–", "-")
+    return label
+
+
 def _serialize_approved_student(
     reg: StudentRegistration,
     profile: StudentEnrollmentProfile | None,
     is_graduate: bool = False,
     grade = None,
+    batch_label: str = "",
 ) -> dict:
     if profile:
         first = profile.first_name
@@ -113,6 +129,7 @@ def _serialize_approved_student(
         "date": date_display,
         "birthDate": bday.strftime("%B %d, %Y") if bday else "—",
         "program": program or "—",
+        "batchLabel": _format_batch_label(batch_label),
         "email": email,
         "referenceId": reg.reference_id,
         "programType": program_type,
@@ -147,8 +164,21 @@ def registrar_students_module_data():
         student_is_graduate,
     )
 
+    from .models import RegistrarScheduleTemplate
+
     sync_unlinked_scholar_grants()
     by_key, by_name_program = _latest_grades_index()
+
+    batch_index: dict[tuple[str, str, str], str] = {}
+    for tpl in RegistrarScheduleTemplate.objects.order_by("-updated_at"):
+        course_key = (tpl.course_name or "").strip().lower()
+        lbl = tpl.batch_label or "Batch 1"
+        for snap in (tpl.students_snapshot or []):
+            sf = (snap.get("firstName") or snap.get("first_name") or "").strip().lower()
+            sl = (snap.get("lastName") or snap.get("last_name") or "").strip().lower()
+            if sf or sl:
+                batch_index.setdefault((course_key, sf, sl), lbl)
+
     training = []
     assessment = []
     graduates = []
@@ -166,7 +196,17 @@ def registrar_students_module_data():
             reg.graduated_at = getattr(grade, "updated_at", None) or timezone.now()
             reg.save(update_fields=["is_graduated", "graduated_at"])
 
-        row = _serialize_approved_student(reg, profile, is_graduate=is_grad, grade=grade)
+        b_label = ""
+        if profile and getattr(profile, "preferred_schedule", None) and profile.preferred_schedule.batch_label:
+            b_label = profile.preferred_schedule.batch_label
+        if not b_label:
+            fn = ((profile.first_name if profile else "") or reg.first_name or "").strip().lower()
+            ln = ((profile.last_name if profile else "") or reg.last_name or "").strip().lower()
+            b_label = batch_index.get(((prog or "").strip().lower(), fn, ln), "No batch yet")
+
+        row = _serialize_approved_student(
+            reg, profile, is_graduate=is_grad, grade=grade, batch_label=b_label
+        )
         if row["program"]:
             programs.add(row["program"])
 

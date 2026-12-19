@@ -80,242 +80,198 @@
 </div>
 {% endif %}
 
-<div class="row g-3">
+<div class="row g-3 align-items-stretch mb-4">
+  <!-- LEFT COLUMN -->
   <div class="col-lg-8 d-flex flex-column gap-3">
-    <section class="student-panel">
-      <div class="student-panel__head">
-        <h2 class="student-panel__title"><i class="bi bi-journal-bookmark" aria-hidden="true"></i>Enrollment Progress</h2>
-      </div>
-      <div class="student-progress-layout">
-        <div class="student-progress-ring" role="img" aria-label="{{ progress_percent }}% complete">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="student-progress-ring__track" cx="60" cy="60" r="54"></circle>
-            <circle
-              class="student-progress-ring__fill{% if progress_percent >= 95 %} student-progress-ring__fill--complete{% else %} student-progress-ring__fill--incomplete{% endif %}"
-              cx="60"
-              cy="60"
-              r="54"
-              stroke-dasharray="{{ progress_ring_circumference }}"
-              stroke-dashoffset="{{ progress_ring_offset }}"
-            ></circle>
-          </svg>
-          <div class="student-progress-ring__label">
-            <span class="student-progress-ring__pct{% if progress_percent >= 95 %} text-success{% else %} text-danger{% endif %}">{{ progress_percent }}%</span>
-            <span class="student-progress-ring__caption{% if progress_percent >= 100 %} text-success{% elif is_enrolled and not hard_copies_submitted %} text-success fw-medium{% elif progress_percent >= 95 %} text-success{% else %} text-danger fw-semibold{% endif %}">{% if progress_percent >= 100 %}Complete{% elif is_enrolled and not hard_copies_submitted %}Pending Hard Copy{% else %}Incomplete{% endif %}</span>
+    <!-- Hero Welcome & Horizontal 5-Step Progress Card -->
+    <section class="student-panel mb-0 border" style="{% if progress_percent >= 81 %}background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 60%, #ffffff 100%); border-color: #bbf7d0 !important;{% elif progress_percent >= 41 %}background: linear-gradient(135deg, #fefce8 0%, #fef9c3 60%, #ffffff 100%); border-color: #fde68a !important;{% else %}background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 60%, #ffffff 100%); border-color: #fecaca !important;{% endif %}">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div class="min-w-0">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h2 class="h4 fw-bold text-dark mb-0">{{ program_name }}</h2>
+            <span class="badge rounded-pill {% if progress_percent >= 81 %}bg-success-subtle text-success border-success-subtle{% elif progress_percent >= 41 %}bg-warning-subtle text-warning-emphasis border-warning-subtle{% else %}bg-danger-subtle text-danger border-danger-subtle{% endif %} border px-2.5 py-1 fw-semibold" style="font-size: 0.72rem;">
+              {{ student_batch_label|default:"Batch 1" }} · {{ program_type_label }}
+            </span>
           </div>
-        </div>
-        <div class="student-progress-details">
-          <p class="student-progress-status-label">
-            Application Status
-            <i class="bi bi-info-circle ms-1" aria-hidden="true" title="Current enrollment application status"></i>
-          </p>
           {% if is_graduated %}
-          <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-            <span class="badge bg-success text-white px-2.5 py-1.5 rounded-pill fw-semibold fs-7 d-inline-flex align-items-center gap-1.5">
-              <i class="bi bi-mortarboard-fill"></i> Officially Graduated
-            </span>
-          </div>
+          <span class="badge rounded-pill bg-success text-white px-3 py-1.5 fw-semibold">
+            <i class="bi bi-mortarboard-fill me-1"></i>Officially Graduated
+          </span>
           {% elif is_enrolled %}
-          <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-            <span class="badge bg-success text-white px-2.5 py-1.5 rounded-pill fw-semibold fs-7 d-inline-flex align-items-center gap-1.5">
-              <i class="bi bi-check-circle-fill"></i> Officially Enrolled
-            </span>
-          </div>
+          <span class="badge rounded-pill bg-success text-white px-3 py-1.5 fw-semibold">
+            <i class="bi bi-check-circle-fill me-1"></i>Officially Enrolled
+          </span>
           {% else %}
-          <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2.5 py-1.5 rounded-pill fw-bold fs-7 d-inline-flex align-items-center gap-1.5">
-              <span class="student-enrollment-badge-dot"></span> Not Yet Enrolled
-            </span>
-            <span class="text-muted small">({{ application_status }})</span>
-          </div>
+          <span class="badge rounded-pill {% if progress_percent >= 81 %}bg-success-subtle text-success border-success-subtle{% elif progress_percent >= 41 %}bg-warning-subtle text-warning-emphasis border-warning-subtle{% else %}bg-danger-subtle text-danger border-danger-subtle{% endif %} border px-3 py-1.5 fw-semibold">
+            {{ application_status|default:"Application In Progress" }}
+          </span>
           {% endif %}
-          <div class="student-program-card">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="student-program-card__label mb-0">Program</span>
-              <span class="badge bg-success text-white rounded-pill px-2.5 py-1 text-2xs fw-bold">
-                <i class="bi bi-people-fill me-1"></i>{{ student_batch_label|default:"Batch 1" }}
-              </span>
-            </div>
-            <p class="student-program-card__name mb-1">{{ program_name }}</p>
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-1 border-top border-light-subtle">
-              <span class="student-program-card__type">{{ program_type_label }}</span>
-              <span class="text-2xs fw-semibold text-secondary">
-                <i class="bi bi-collection me-1 text-success"></i>Batch: <strong class="text-dark">{{ student_batch_label|default:"Batch 1" }}</strong>
-              </span>
+        </div>
+
+        <div class="d-flex flex-column align-items-center flex-shrink-0">
+          <div class="student-progress-ring mb-1" style="width: 88px; height: 88px;" role="img" aria-label="{{ progress_percent }}% complete">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="student-progress-ring__track" cx="60" cy="60" r="54"></circle>
+              <circle
+                class="student-progress-ring__fill"
+                cx="60"
+                cy="60"
+                r="54"
+                style="stroke: {% if progress_percent >= 81 %}#00a859{% elif progress_percent >= 41 %}#f59e0b{% else %}#dc2626{% endif %} !important;"
+                stroke-dasharray="{{ progress_ring_circumference }}"
+                stroke-dashoffset="{{ progress_ring_offset }}"
+              ></circle>
+            </svg>
+            <div class="student-progress-ring__label">
+              <span class="student-progress-ring__pct {% if progress_percent >= 81 %}text-success{% elif progress_percent >= 41 %}text-warning-emphasis{% else %}text-danger{% endif %}" style="font-size: 1.15rem;">{{ progress_percent }}%</span>
+              <span class="student-progress-ring__caption {% if progress_percent >= 81 %}text-success{% elif progress_percent >= 41 %}text-warning-emphasis{% else %}text-danger{% endif %}" style="font-size: 0.65rem;">{% if progress_percent >= 100 %}Complete{% else %}In Progress{% endif %}</span>
             </div>
           </div>
+          <span class="text-muted" style="font-size: 0.72rem;">Step {{ current_step_num }} of {{ total_steps_count }}</span>
+        </div>
+      </div>
+
+      <!-- Horizontal Stepper with Connecting Line -->
+      <div class="pt-3 border-top" style="border-color: {% if progress_percent >= 81 %}#bbf7d0{% elif progress_percent >= 41 %}#fde68a{% else %}#fecaca{% endif %} !important;">
+        <div class="d-flex align-items-start justify-content-between position-relative">
+          {% for step in enrollment_steps %}
+          <div class="flex-fill text-center position-relative px-1">
+            {% if not forloop.first %}
+            <div class="position-absolute top-0 start-0" style="width: 50%; height: 2px; top: 12px !important; transform: translateY(-50%); background-color: {% if step.status == 'done' or step.status == 'current' %}{% if progress_percent >= 81 %}#16a34a{% elif progress_percent >= 41 %}#f59e0b{% else %}#dc2626{% endif %}{% else %}#cbd5e1{% endif %}; z-index: 0;"></div>
+            {% endif %}
+            {% if not forloop.last %}
+            <div class="position-absolute top-0 end-0" style="width: 50%; height: 2px; top: 12px !important; transform: translateY(-50%); background-color: {% if step.status == 'done' %}{% if progress_percent >= 81 %}#16a34a{% elif progress_percent >= 41 %}#f59e0b{% else %}#dc2626{% endif %}{% else %}#cbd5e1{% endif %}; z-index: 0;"></div>
+            {% endif %}
+            <div class="d-flex flex-column align-items-center position-relative" style="z-index: 1;">
+              {% if step.status == "done" %}
+              <span class="rounded-circle text-white d-inline-flex align-items-center justify-content-center mb-1" style="width: 24px; height: 24px; font-size: 0.75rem; background-color: {% if progress_percent >= 81 %}#16a34a{% elif progress_percent >= 41 %}#f59e0b{% else %}#dc2626{% endif %};">
+                <i class="bi bi-check-lg"></i>
+              </span>
+              {% elif step.status == "current" %}
+              <span class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center mb-1" style="width: 24px; height: 24px; border: 2px solid {% if progress_percent >= 81 %}#16a34a{% elif progress_percent >= 41 %}#f59e0b{% else %}#dc2626{% endif %};">
+                <span class="rounded-circle" style="width: 10px; height: 10px; background-color: {% if progress_percent >= 81 %}#16a34a{% elif progress_percent >= 41 %}#f59e0b{% else %}#dc2626{% endif %};"></span>
+              </span>
+              {% else %}
+              <span class="rounded-circle bg-white border text-muted fw-semibold d-inline-flex align-items-center justify-content-center mb-1" style="width: 24px; height: 24px; font-size: 0.7rem;">
+                {{ forloop.counter }}
+              </span>
+              {% endif %}
+              <span class="fw-semibold {% if step.status == 'pending' %}text-muted{% else %}text-dark{% endif %}" style="font-size: 0.75rem; line-height: 1.2;">{{ step.label }}</span>
+              {% if step.status == "current" %}
+              <span class="{% if progress_percent >= 81 %}text-success{% elif progress_percent >= 41 %}text-warning-emphasis{% else %}text-danger{% endif %} fw-medium" style="font-size: 0.68rem;">In Progress</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
         </div>
       </div>
     </section>
 
-    <section class="student-panel">
-      <div class="student-split-panel">
-        <div>
-          <div class="student-panel__head d-flex justify-content-between align-items-center mb-2">
-            <h2 class="student-panel__title mb-0"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Requirements Status</h2>
-            {% if digital_records_uploaded %}
-            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="bi bi-cloud-check-fill me-1"></i>Online: Uploaded</span>
+    <!-- Enrollment Requirements Card -->
+    <section class="student-panel mb-0 flex-grow-1 d-flex flex-column">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <h2 class="student-panel__title mb-0">Enrollment Requirements</h2>
+        {% if digital_records_uploaded %}
+        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1"><i class="bi bi-cloud-check-fill me-1"></i>Online: Uploaded</span>
+        {% else %}
+        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2.5 py-1"><i class="bi bi-cloud-arrow-up me-1"></i>Online: {{ digital_records_label|default:"Incomplete" }}</span>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center small mb-1">
+          <span class="text-muted">{{ documents_uploaded }} of {{ documents_total }} Documents Submitted</span>
+          <span class="fw-semibold text-dark">{{ documents_percent }}%</span>
+        </div>
+        <div class="progress rounded-pill" style="height: 6px; background-color: #e2e8f0;">
+          <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: {{ documents_percent }}%;" aria-valuenow="{{ documents_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+      </div>
+
+      <ul class="list-unstyled mb-3">
+        {% for req in requirements %}
+        <li class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom border-light-subtle">
+          <div class="d-flex align-items-center gap-2">
+            {% if req.done %}
+            <i class="bi bi-check-lg text-success fw-bold" aria-hidden="true"></i>
             {% else %}
-            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1"><i class="bi bi-cloud-arrow-up me-1"></i>Online: {{ digital_records_label|default:"Incomplete" }}</span>
+            <i class="bi bi-circle text-muted" style="font-size: 0.85rem;" aria-hidden="true"></i>
             {% endif %}
+            <span class="small text-dark">{{ req.label }}</span>
           </div>
-
-          <!-- Hard Copies Submission Indicator Banner -->
-          {% if hard_copies_submitted %}
-          <div class="alert alert-success d-flex align-items-center gap-2 py-2 px-3 mb-3 rounded-3" style="font-size: 0.8125rem;">
-            <i class="bi bi-file-earmark-check-fill text-success fs-5 flex-shrink-0"></i>
-            <div>
-              <strong>Hard Copies Received:</strong> Required physical documents submitted to the Registrar Office.
-              {% if hard_copies_submitted_at %}<div class="text-2xs text-muted">Verified on {{ hard_copies_submitted_at }}</div>{% endif %}
-            </div>
-          </div>
+          {% if req.done %}
+          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1" style="font-size: 0.7rem;">Uploaded</span>
           {% else %}
-          <div class="alert alert-warning d-flex align-items-center gap-2 py-2 px-3 mb-3 rounded-3" style="font-size: 0.8125rem;">
-            <i class="bi bi-exclamation-circle-fill text-warning fs-5 flex-shrink-0"></i>
-            <div>
-              <strong>Hard Copies Pending:</strong> Please submit the physical / hard copies of your requirements to the Registrar Office.
-            </div>
-          </div>
+          <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1" style="font-size: 0.7rem;">Pending</span>
           {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
 
-          <ul class="student-checklist">
-            {% for req in requirements %}
-            <li class="student-checklist__item{% if req.optional %} student-checklist__item--optional{% endif %}">
-              <span class="student-checklist__icon {% if req.done %}student-checklist__icon--done{% else %}student-checklist__icon--pending{% endif %}" aria-hidden="true">
-                {% if req.done %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-clock"></i>{% endif %}
-              </span>
-              <span>{{ req.label }}</span>
-            </li>
-            {% endfor %}
-          </ul>
-          {% if show_upload_requirements_button %}
-          <a href="{% url 'student_enrollment_requirements' %}" class="student-upload-btn">
-            <i class="bi bi-upload" aria-hidden="true"></i>
-            Upload Requirements
-          </a>
-          {% endif %}
-          {% if show_my_profile_link %}
-          <div class="student-my-profile-cta mt-3">
-            <a href="{% url 'student_my_profile' %}" class="student-upload-btn student-upload-btn--secondary text-decoration-none">
-              <i class="bi bi-person-vcard" aria-hidden="true"></i>
-              Edit Learner Profile
+      {% if hard_copies_submitted %}
+      <div class="d-flex align-items-center gap-2 py-2 px-3 mb-3 rounded-3 border border-success-subtle bg-success-subtle text-success small">
+        <i class="bi bi-file-earmark-check-fill flex-shrink-0"></i>
+        <span><strong>Hard Copies Received:</strong> Physical documents verified by the Registrar Office{% if hard_copies_submitted_at %} on {{ hard_copies_submitted_at }}{% endif %}.</span>
+      </div>
+      {% else %}
+      <div class="d-flex align-items-center gap-2 py-2 px-3 mb-3 rounded-3 border bg-light text-muted small">
+        <i class="bi bi-info-circle flex-shrink-0"></i>
+        <span>Note: Submit physical/hard copies to the Registrar Office to complete processing.</span>
+      </div>
+      {% endif %}
+
+      <div class="mt-auto d-flex flex-column gap-2">
+        {% if show_upload_requirements_button %}
+        <a href="{% url 'student_enrollment_requirements' %}" class="student-upload-btn text-decoration-none">
+          <i class="bi bi-upload" aria-hidden="true"></i>
+          Upload Requirements
+        </a>
+        {% endif %}
+        {% if show_my_profile_link %}
+        <div class="row g-2">
+          <div class="col-sm-4">
+            <a href="{% url 'student_my_profile' %}" class="btn btn-dark btn-sm w-100 rounded-3 py-2 fw-semibold">
+              <i class="bi bi-person-vcard me-1" aria-hidden="true"></i>Edit Profile
             </a>
-            <a href="{% url 'student_my_profile_requirements' %}" class="student-upload-btn student-upload-btn--outline text-decoration-none mt-2">
-              <i class="bi bi-cloud-upload" aria-hidden="true"></i>
-              Manage Requirements
+          </div>
+          <div class="col-sm-4">
+            <a href="{% url 'student_my_profile_requirements' %}" class="btn btn-outline-success btn-sm w-100 rounded-3 py-2 fw-semibold">
+              <i class="bi bi-cloud-upload me-1" aria-hidden="true"></i>Requirements
             </a>
-            {% if is_enrolled or is_graduated %}
-            <a href="{% url 'student_documents' %}" class="student-upload-btn student-upload-btn--outline text-decoration-none mt-2">
-              <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-              Request & View Documents
+          </div>
+          {% if is_enrolled or is_graduated %}
+          <div class="col-sm-4">
+            <a href="{% url 'student_documents' %}" class="btn btn-outline-secondary btn-sm w-100 rounded-3 py-2 fw-semibold">
+              <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>Documents
             </a>
-            {% endif %}
           </div>
           {% endif %}
         </div>
-        <div>
-          <div class="student-panel__head">
-            <h2 class="student-panel__title"><i class="bi bi-list-check" aria-hidden="true"></i>Enrollment Steps</h2>
-          </div>
-          <ul class="student-checklist student-checklist--pipeline mb-0">
-            {% for step in enrollment_steps %}
-            <li class="student-checklist__item student-checklist__item--{{ step.status }}">
-              <span class="student-checklist__icon student-checklist__icon--{{ step.status }}" aria-hidden="true">
-                {% if step.status == "done" %}
-                <i class="bi bi-check-lg"></i>
-                {% elif step.status == "current" %}
-                <i class="bi {{ step.icon }}"></i>
-                {% else %}
-                <i class="bi bi-circle"></i>
-                {% endif %}
-              </span>
-              <span>
-                {{ step.label }}
-                {% if step.status == "current" %}<span class="student-step-current-badge">In progress</span>{% endif %}
-              </span>
-            </li>
-            {% endfor %}
-          </ul>
-        </div>
+        {% endif %}
       </div>
     </section>
   </div>
 
+  <!-- RIGHT COLUMN -->
   <div class="col-lg-4 d-flex flex-column gap-3">
-    <section class="student-panel student-stat-card student-stat-card--readonly mb-0" style="flex: 0 0 auto;" aria-label="Payment overview (read-only)">
-      <div class="student-stat-card__head">
-        <i class="bi bi-credit-card" aria-hidden="true"></i>
-        <h3>View Payments</h3>
-        {% if is_enrolled %}
-        <span class="student-readonly-tag">Read-only</span>
-        {% else %}
-        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle d-inline-flex align-items-center gap-1 text-2xs fw-semibold">
-          <i class="bi bi-lock-fill" aria-hidden="true"></i> Restricted
-        </span>
-        {% endif %}
-      </div>
-      {% if is_enrolled %}
-      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-        <div>
-          <p class="student-stat-card__value mb-0">{{ payment_status }}</p>
-          <p class="student-stat-card__meta mb-0">{{ payment_balance }} remaining</p>
-        </div>
-        <span class="student-badge {{ payment_badge_class }}">{{ payment_badge }}</span>
-      </div>
-      <div class="border-top pt-2 mt-2 small">
-        <div class="d-flex justify-content-between text-muted py-1">
-          <span>Total Program Fee</span>
-          <span class="fw-semibold text-dark">{{ payment_total }}</span>
-        </div>
-        <div class="d-flex justify-content-between text-muted py-1">
-          <span>Amount Paid</span>
-          <span class="fw-semibold text-success">{{ payment_paid }}</span>
-        </div>
-        <div class="d-flex justify-content-between text-muted py-1">
-          <span>Remaining Balance</span>
-          <span class="fw-semibold text-dark">{{ payment_balance }}</span>
-        </div>
-        {% if payment_fee_lines %}
-        <div class="border-top mt-2 pt-2">
-          <div class="text-2xs text-uppercase fw-bold text-muted mb-1">Fee Breakdown</div>
-          {% for line in payment_fee_lines %}
-          <div class="d-flex justify-content-between text-muted py-0.5" style="font-size: 0.78rem;">
-            <span class="text-truncate pe-2">{{ line.label }}</span>
-            <span class="text-nowrap">{{ line.amount_display }}</span>
-          </div>
-          {% endfor %}
-        </div>
-        {% endif %}
-        <div class="mt-2 pt-2 border-top">
-          <a href="{% url 'student_payments' %}" class="btn btn-sm btn-outline-success w-100">
-            <i class="bi bi-receipt me-1" aria-hidden="true"></i>View Payment Details
-          </a>
-        </div>
-      </div>
-      {% else %}
-      <p class="student-stat-card__value text-muted fs-6 mb-0">
-        <i class="bi bi-lock me-1"></i> Available after enrollment
-      </p>
-      {% endif %}
-    </section>
-
-    <section class="student-panel student-schedule-panel mb-0 d-flex flex-column" style="flex: 1 1 auto;">
-      <div class="student-panel__head">
+    <!-- Class Schedule Card -->
+    <section class="student-panel student-schedule-panel mb-0 flex-grow-1 d-flex flex-column">
+      <div class="student-panel__head mb-2">
         <h2 class="student-panel__title"><i class="bi bi-calendar-week" aria-hidden="true"></i>Class Schedule</h2>
       </div>
 
       {% if not can_view_class_schedule %}
-      <p class="student-schedule-box mb-0">
-        Schedule unlocks once enrolled.
-      </p>
-
+      <div class="rounded-3 bg-light border text-center py-4 px-3 flex-grow-1 d-flex flex-column align-items-center justify-content-center">
+        <i class="bi bi-calendar-x fs-2 text-secondary d-block mb-2" aria-hidden="true"></i>
+        <p class="small text-muted mb-0">Unlocks upon enrollment approval.</p>
+      </div>
       {% elif schedule_selected %}
       <div class="student-schedule-assigned mb-0">
-        <p class="student-schedule-saved mb-3">
+        <p class="student-schedule-saved mb-2">
           <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>
-          <strong>Your class schedule</strong> (assigned by the registrar)
+          <strong>Your class schedule</strong>
         </p>
-        <ul class="list-unstyled student-schedule-assigned__list mb-0">
+        <ul class="list-unstyled student-schedule-assigned__list mb-0 small">
           <li><i class="bi bi-journal-bookmark me-2 text-success" aria-hidden="true"></i><strong>{{ selected_schedule.batch_label|default:"Batch 1" }}</strong> — {{ selected_schedule.course_name|default:program_name }}</li>
           <li><i class="bi bi-clock me-2 text-success" aria-hidden="true"></i>{{ selected_schedule_display }}</li>
           {% if selected_schedule.start_date or selected_schedule.end_date %}
@@ -326,12 +282,8 @@
           {% endif %}
         </ul>
       </div>
-
       {% elif has_schedule_options %}
-      <p class="student-schedule-intro mb-3">
-        Choose your preferred schedule from the options assigned by the registrar.
-      </p>
-
+      <p class="student-schedule-intro mb-2 small">Choose your preferred schedule:</p>
       <form method="post" action="{% url 'student_dashboard' %}" class="student-schedule-form">
         {% csrf_token %}
         <input type="hidden" name="action" value="select_schedule" />
@@ -339,65 +291,62 @@
           <legend class="visually-hidden">Assigned schedule options</legend>
           {% for opt in schedule_options %}
           <label class="student-schedule-option{% if opt.selected %} student-schedule-option--selected{% endif %}">
-            <input
-              type="radio"
-              name="schedule_option_id"
-              value="{{ opt.id }}"
-              class="student-schedule-option__input"
-              {% if opt.selected %}checked{% endif %}
-              required
-            />
+            <input type="radio" name="schedule_option_id" value="{{ opt.id }}" class="student-schedule-option__input" {% if opt.selected %}checked{% endif %} required />
             <span class="student-schedule-option__body">
               <span class="student-schedule-option__label">{{ opt.label }}</span>
               <span class="student-schedule-option__detail">{{ opt.display }}</span>
-              {% if opt.batch_label or opt.trainer %}
-              <span class="student-schedule-option__meta">
-                {% if opt.batch_label %}{{ opt.batch_label }}{% endif %}
-                {% if opt.batch_label and opt.trainer %} · {% endif %}
-                {% if opt.trainer %}Trainer: {{ opt.trainer }}{% endif %}
-              </span>
-              {% endif %}
             </span>
           </label>
           {% endfor %}
         </fieldset>
-        <button type="submit" class="student-schedule-save-btn">
-          Save schedule preference
-        </button>
+        <button type="submit" class="student-schedule-save-btn">Save schedule preference</button>
       </form>
       {% else %}
-      <p class="student-schedule-box mb-0">
-        You haven't been assigned to a class yet. Your class schedule will appear here once the registrar assigns options in Batching &amp; Scheduling.
-      </p>
+      <div class="rounded-3 bg-light border text-center py-4 px-3">
+        <i class="bi bi-clock-history fs-2 text-secondary d-block mb-2" aria-hidden="true"></i>
+        <p class="small text-muted mb-0">Schedule pending registrar batch assignment.</p>
+      </div>
       {% endif %}
-
-      <div class="mt-auto pt-3 border-top small">
-        <div class="d-flex justify-content-between align-items-center text-muted py-1">
-          <span>Reference ID</span>
-          <span class="fw-semibold text-dark">{{ student_reference_id }}</span>
-        </div>
-        <div class="d-flex justify-content-between align-items-center text-muted py-1">
-          <span>Trainer Evaluation</span>
-          {% if trainer_eval_open and is_enrolled %}
-          <a href="{% url 'student_trainer_evaluation' %}" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none">Open · Evaluate</a>
-          {% else %}
-          <span class="badge bg-secondary-subtle text-secondary">Locked</span>
-          {% endif %}
-        </div>
-      </div>
     </section>
-  </div>
-</div>
 
-<!-- Visual Analytics Grid -->
-<div class="row g-3 mt-1 mb-4">
-  <div class="col-12">
-    <section class="student-panel mb-0">
-      <div class="student-panel__head">
-        <h2 class="student-panel__title"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i>Milestone Completion</h2>
+    <!-- Payments Card -->
+    <section class="student-panel student-stat-card student-stat-card--readonly mb-0 flex-grow-1 d-flex flex-column" aria-label="Payment overview">
+      <div class="student-stat-card__head mb-2">
+        <i class="bi bi-credit-card" aria-hidden="true"></i>
+        <h3>Payments</h3>
+        {% if is_enrolled %}
+        <span class="student-readonly-tag">Read-only</span>
+        {% endif %}
       </div>
-      <div id="student-milestone-chart" class="w-100"></div>
-      <p class="registrar-chart__legend mb-0 mt-2"><span class="registrar-chart__dot"></span> Completion (%)</p>
+      {% if is_enrolled %}
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <div>
+          <p class="student-stat-card__value mb-0">{{ payment_status }}</p>
+          <p class="student-stat-card__meta mb-0">{{ payment_balance }} remaining</p>
+        </div>
+        <span class="student-badge {{ payment_badge_class }}">{{ payment_badge }}</span>
+      </div>
+      <div class="border-top pt-2 small flex-grow-1 d-flex flex-column">
+        <div class="d-flex justify-content-between text-muted py-1">
+          <span>Total Program Fee</span>
+          <span class="fw-semibold text-dark">{{ payment_total }}</span>
+        </div>
+        <div class="d-flex justify-content-between text-muted py-1">
+          <span>Amount Paid</span>
+          <span class="fw-semibold text-success">{{ payment_paid }}</span>
+        </div>
+        <div class="mt-auto pt-2">
+          <a href="{% url 'student_payments' %}" class="btn btn-sm btn-outline-success w-100 rounded-3">
+            <i class="bi bi-receipt me-1" aria-hidden="true"></i>View Payment Details
+          </a>
+        </div>
+      </div>
+      {% else %}
+      <div class="rounded-3 bg-light border text-center py-4 px-3 flex-grow-1 d-flex flex-column align-items-center justify-content-center">
+        <i class="bi bi-credit-card-2-back fs-2 text-secondary d-block mb-2" aria-hidden="true"></i>
+        <p class="small text-muted mb-0">Available after enrollment.</p>
+      </div>
+      {% endif %}
     </section>
   </div>
 </div>
@@ -410,24 +359,8 @@
 {% block scripts %}
 <script type="module">
   import { initStaffHeader } from "{% static 'js/staff-common.js' %}";
-  import { renderAreaLineChart } from "{% static 'js/portal-charts.js' %}?v={% now 'U' %}";
 
   initStaffHeader("{{ portal_role_label|default:'Student' }}", "{{ portal_display_name|default:'Student User' }}");
-
-  try {
-    const chartEl = document.getElementById("student-dashboard-stats");
-    const chartData = chartEl?.textContent ? JSON.parse(chartEl.textContent) : null;
-    if (chartData) {
-      renderAreaLineChart({
-        rootEl: document.getElementById("student-milestone-chart"),
-        data: chartData.progressBars || [],
-        valueFormatter: (v) => `${Math.round(v)}%`,
-        metaLabel: "Stage completion",
-      });
-    }
-  } catch (e) {
-    console.error("Failed to render student charts", e);
-  }
 
   const clockEl = document.getElementById("student-clock");
   if (clockEl) {

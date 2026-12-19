@@ -337,6 +337,7 @@ def module_page_context(module, request=None):
                 "employment_url": reverse("registrar_egace_set_employment"),
                 "certificate_url": reverse("registrar_egace_set_certificate"),
                 "graduate_url": reverse("registrar_egace_set_graduate"),
+                "assessment_result_url": reverse("registrar_egace_set_assessment_result"),
             }
         )
     if module == "assessment-grading":
@@ -384,7 +385,7 @@ def module_page_context(module, request=None):
         ).distinct().count()
 
         avg_res = evals.aggregate(avg=Avg("overall_rating"))["avg"]
-        avg_rating_display = f"{avg_res:.1f} ★" if avg_res is not None else "—"
+        avg_rating_display = f"{avg_res:.1f}" if avg_res is not None else "—"
 
         all_templates = list(RegistrarScheduleTemplate.objects.all())
 

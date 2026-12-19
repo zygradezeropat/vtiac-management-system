@@ -390,7 +390,7 @@ def submit_enrollment_requirements(profile):
 
 def enrollment_progress_percent(profile):
     if not profile:
-        return 25
+        return 20
     is_hard_submitted = bool(
         profile.hard_copies_submitted
         or (hasattr(profile, "registration") and profile.registration and profile.registration.hard_copies_submitted)
@@ -410,11 +410,11 @@ def enrollment_progress_percent(profile):
         from .payment_records import profile_has_payment
 
         if profile_has_payment(profile):
-            return 95 if is_hard_submitted else 90
-        return 75
+            return 80
+        return 60
     if profile.profile_step_completed:
-        return 50
-    return 25
+        return 40
+    return 20
 
 
 def student_enrollment_requirements_context(request):

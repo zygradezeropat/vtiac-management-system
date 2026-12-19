@@ -11,7 +11,7 @@ const STEP_ISSUES = {
   4: ["select at least one client classification"],
   5: ["specify disability types when Multiple Disabilities is selected"],
   9: ["agree to the privacy consent"],
-  10: ["upload a 1×1 photo (JPEG or PNG, max 5MB)"],
+  10: ["upload a passport-size photo (JPEG or PNG, max 5MB)"],
 };
 
 /**

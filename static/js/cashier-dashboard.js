@@ -194,10 +194,6 @@ export function initCashierDashboard() {
   refresh();
   window.addEventListener("cashier:transaction-saved", refresh);
 
-  document.getElementById("showFullPaymentsBtn")?.addEventListener("click", () => {
-    document.getElementById("fullPaymentDetails")?.classList.remove("hidden");
-    document.getElementById("partialPaymentDetails")?.classList.add("hidden");
-  });
   document.getElementById("showPartialPaymentsBtn")?.addEventListener("click", () => {
     document.getElementById("partialPaymentDetails")?.classList.remove("hidden");
     document.getElementById("fullPaymentDetails")?.classList.add("hidden");

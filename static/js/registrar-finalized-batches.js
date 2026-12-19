@@ -2532,6 +2532,8 @@ document.addEventListener(
             sendBtn.disabled = true;
             sendBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span>Sending...';
 
+            const controller = new AbortController();
+            const timer = window.setTimeout(() => controller.abort(), 30000);
             try {
               const res = await fetch("/registrar/api/batching/send-assessment-result/", {
                 method: "POST",
@@ -2545,9 +2547,10 @@ document.addEventListener(
                   lastName,
                   status,
                 }),
+                signal: controller.signal,
               });
               const data = await res.json().catch(() => ({}));
-              if (!res.ok || !data.ok) throw new Error(data.error || "Failed to send assessment result.");
+              if (!res.ok || !data.ok) throw new Error(data.error || "Server busy — failed to send assessment result.");
 
               const idx = allBatches.findIndex((b) => String(b.id) === String(templateId));
               if (idx !== -1 && data.batch) {
@@ -2555,11 +2558,26 @@ document.addEventListener(
                 openDetail(data.batch.id);
               }
               render();
-              showToast(data.message || `Assessment result sent to ${firstName} ${lastName}.`, "success");
+              if (window.VtiacToast) {
+                window.VtiacToast.notifyEmail(data, "Assessment Result Updated");
+              } else if (data.emailSent || data.email_sent) {
+                showToast(`Result saved & email sent to ${data.recipient_email || firstName + " " + lastName}.`, "success");
+              } else {
+                showToast(data.email_error || "Result saved, but server is busy — email could not be sent.", "warning");
+              }
             } catch (err) {
-              showToast(err.message || "Failed to send assessment result.", "danger");
+              const msg = err && err.name === "AbortError"
+                ? "Server busy — email request timed out. Please try again."
+                : (err.message || "Server busy — failed to send assessment result.");
+              if (window.VtiacToast) {
+                window.VtiacToast.show("error", "Request Failed", msg);
+              } else {
+                showToast(msg, "danger");
+              }
               sendBtn.disabled = false;
               sendBtn.innerHTML = originalHtml;
+            } finally {
+              window.clearTimeout(timer);
             }
           },
         });

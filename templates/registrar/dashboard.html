@@ -24,7 +24,6 @@
       </div>
       <div class="d-flex align-items-baseline gap-2">
         <h2 class="h3 fw-bold text-dark mb-0">{{ total_enrolled }}</h2>
-        <span class="badge bg-success-subtle text-success text-2xs rounded-pill">Active</span>
       </div>
     </div>
   </div>
@@ -39,7 +38,6 @@
       </div>
       <div class="d-flex align-items-baseline gap-2">
         <h2 class="h3 fw-bold text-dark mb-0">{{ pending_applications }}</h2>
-        <span class="badge bg-warning-subtle text-warning-emphasis text-2xs rounded-pill">Review</span>
       </div>
     </div>
   </div>
@@ -54,7 +52,6 @@
       </div>
       <div class="d-flex align-items-baseline gap-2">
         <h2 class="h3 fw-bold text-dark mb-0">{{ active_batches }}</h2>
-        <span class="badge bg-primary-subtle text-primary text-2xs rounded-pill">In Session</span>
       </div>
     </div>
   </div>
@@ -69,7 +66,6 @@
       </div>
       <div class="d-flex align-items-baseline gap-2">
         <h2 class="h3 fw-bold text-dark mb-0">{{ pending_documents }}</h2>
-        <span class="badge bg-info-subtle text-info-emphasis text-2xs rounded-pill">Pending</span>
       </div>
     </div>
   </div>
@@ -123,10 +119,12 @@
       <div class="registrar-panel__head flex-wrap gap-2 mb-3">
         <h2 class="registrar-panel__title mb-0">Enrollment by Program</h2>
       </div>
-      <div class="registrar-pie-wrap" id="enrollment-pie-chart">
-        <svg class="registrar-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Enrollment by program"></svg>
+      <div class="d-flex flex-column flex-sm-row align-items-center gap-3 py-2">
+        <div class="registrar-pie-wrap registrar-pie-wrap--side flex-shrink-0" id="enrollment-pie-chart">
+          <svg class="registrar-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Enrollment by program"></svg>
+        </div>
+        <ul class="registrar-chart-legend registrar-chart-legend--pie registrar-chart-legend--side list-unstyled mb-0 flex-grow-1" id="enrollment-pie-legend"></ul>
       </div>
-      <ul class="registrar-chart-legend registrar-chart-legend--pie list-unstyled mb-0" id="enrollment-pie-legend"></ul>
       <p id="enrollment-pie-empty" class="text-muted small text-center mb-0 d-none">No enrolled students in selected date range.</p>
     </article>
   </div>

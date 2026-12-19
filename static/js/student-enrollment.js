@@ -163,6 +163,7 @@ function validateAssessmentForm(form) {
 
   if (!hasRadioGroupSelected(form, "assessment_type")) return false;
   if (!hasRadioGroupSelected(form, "assessment_client_type")) return false;
+  if (!hasRadioGroupSelected(form, "employment_status")) return false;
 
   const photo = form.querySelector("#field-photo");
   if (photo) {
@@ -222,7 +223,7 @@ function collectValidationIssues(form) {
   const photo = form.querySelector("#field-photo");
   const hasExistingPhoto = form.dataset.hasPhoto === "1";
   if (photo && !hasExistingPhoto && isEmpty(photo)) {
-    issues.push("upload a 1×1 photo (JPEG or PNG)");
+    issues.push("upload a passport-size photo (JPEG or PNG)");
   } else if (photo?.files?.[0] && !isValidPhotoField(form)) {
     issues.push("use a JPEG or PNG photo no larger than 5MB");
   }
@@ -237,6 +238,9 @@ function collectValidationIssues(form) {
     }
     if (!hasRadioGroupSelected(form, "assessment_client_type")) {
       issues.push("select a client type");
+    }
+    if (!hasRadioGroupSelected(form, "employment_status")) {
+      issues.push("select an employment status");
     }
   }
 
@@ -437,7 +441,7 @@ function collectWizardStepIssues(form, step) {
     const photo = form.querySelector("#field-photo");
     const hasExistingPhoto = form.dataset.hasPhoto === "1";
     if (photo && !hasExistingPhoto && isEmpty(photo)) {
-      issues.push("upload a 1×1 photo (JPEG or PNG)");
+      issues.push("upload a passport-size photo (JPEG or PNG)");
     } else if (photo?.files?.[0] && !isValidPhotoField(form)) {
       issues.push("use a JPEG or PNG photo no larger than 5MB");
     }
@@ -457,7 +461,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (photoInput) {
     createFilePreviewControls(photoInput, {
       existingUrl: photoInput.dataset.previewExistingUrl || "",
-      existingName: photoInput.dataset.previewExistingName || "1×1 Photo",
+      existingName: photoInput.dataset.previewExistingName || "Passport-size Photo",
     });
   }
 
@@ -632,6 +636,61 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     
       alertEl?.classList.add("d-none");
+
+      if (!form.dataset.confirmedSubmit) {
+        e.preventDefault();
+        const isMyProfile = window.location.pathname.includes("my-profile");
+        const title = isMyProfile ? "Confirm Save Changes" : "Confirm Submission";
+        const message = isMyProfile
+          ? "Are you sure you want to save these profile changes?"
+          : "Are you sure you want to submit this form?";
+        const okLabel = isMyProfile ? "Yes, Save Changes" : "Yes, Submit";
+
+        const modalEl = document.createElement("div");
+        modalEl.className = "modal fade";
+        modalEl.tabIndex = -1;
+        modalEl.setAttribute("aria-hidden", "true");
+        modalEl.innerHTML = `
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content student-confirm-modal">
+              <div class="modal-body p-4">
+                <h3 class="h5 fw-bold mb-2">${title}</h3>
+                <p class="text-secondary mb-4">${message}</p>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary flex-grow-1 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                  <button type="button" class="btn btn-success flex-grow-1 fw-bold" style="background:#00a859;border-color:#00a859" data-confirm-ok>
+                    ${okLabel}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        document.body.appendChild(modalEl);
+        if (window.bootstrap?.Modal) {
+          const bsModal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+          let confirmed = false;
+          modalEl.querySelector("[data-confirm-ok]")?.addEventListener("click", () => {
+            confirmed = true;
+            bsModal.hide();
+          });
+          modalEl.addEventListener("hidden.bs.modal", () => {
+            bsModal.dispose();
+            modalEl.remove();
+            if (confirmed) {
+              form.dataset.confirmedSubmit = "1";
+              HTMLFormElement.prototype.submit.call(form);
+            }
+          });
+          bsModal.show();
+        } else {
+          modalEl.remove();
+          if (window.confirm(message)) {
+            form.dataset.confirmedSubmit = "1";
+            HTMLFormElement.prototype.submit.call(form);
+          }
+        }
+      }
     });
 
   form.querySelectorAll("[data-required]").forEach((el) => {

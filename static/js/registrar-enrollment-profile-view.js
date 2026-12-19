@@ -136,53 +136,82 @@ export function renderDocumentSubmissionIndicatorsSection(detail) {
       const isUploaded = Boolean(item.isUploaded);
       const filename = item.filename || "";
       const fileUrl = item.fileUrl || "";
+      const iconClass = item.icon_bi || "bi-file-earmark-text";
+      const canCheckWithoutUpload = item.key === "photo_2x2";
+      const isDisabled = isHardSubmitted || item.received || (!isUploaded && !canCheckWithoutUpload);
 
       let fileLine = "";
       if (isUploaded && fileUrl) {
         fileLine = `
-          <div class="d-flex align-items-center gap-1 mt-1 text-2xs text-muted">
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-1.5 py-0.5">
-              <i class="bi bi-cloud-check-fill me-1"></i>Uploaded
-            </span>
-            <span class="text-truncate" style="max-width: 13rem;" title="${escapeHtml(filename)}">
-              ${escapeHtml(filename)}
-            </span>
+          <div class="d-flex align-items-center justify-content-between gap-2 mt-2 pt-2 border-top border-light-subtle">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1" style="font-size:0.7rem;">
+                <i class="bi bi-cloud-arrow-up-fill me-1"></i>Uploaded
+              </span>
+              <span class="text-muted text-truncate small" style="max-width: 11rem; font-size:0.78rem;" title="${escapeHtml(filename)}">
+                ${escapeHtml(filename)}
+              </span>
+            </div>
             <button
               type="button"
-              class="btn btn-sm btn-link p-0 text-primary file-preview-btn ms-1"
+              class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center text-secondary file-preview-btn flex-shrink-0"
+              style="width:28px;height:28px;"
               data-preview-url="${escapeHtml(fileUrl)}"
               data-preview-name="${escapeHtml(filename || item.title)}"
               title="View uploaded ${escapeHtml(item.title)}"
               aria-label="View ${escapeHtml(item.title)}"
               onclick="event.stopPropagation();"
             >
-              ${FILE_PREVIEW_ICON}
+              <i class="bi bi-eye" aria-hidden="true"></i>
             </button>
           </div>`;
+      } else if (canCheckWithoutUpload) {
+        fileLine = `<div class="text-muted text-2xs mt-2 pt-2 border-top border-light-subtle"><i class="bi bi-image me-1"></i>Physical prints only (online upload not required)</div>`;
       } else if (item.required) {
-        fileLine = `<div class="text-danger text-2xs mt-1"><i class="bi bi-exclamation-triangle me-1"></i>Required document not uploaded by applicant</div>`;
+        fileLine = `<div class="text-danger text-2xs mt-2 pt-2 border-top border-light-subtle"><i class="bi bi-exclamation-triangle me-1"></i>Required document not uploaded by applicant</div>`;
       } else {
-        fileLine = `<div class="text-muted text-2xs mt-1"><i class="bi bi-dash-circle me-1"></i>Not uploaded (optional)</div>`;
+        fileLine = `<div class="text-muted text-2xs mt-2 pt-2 border-top border-light-subtle"><i class="bi bi-dash-circle me-1"></i>Not uploaded (optional)</div>`;
       }
+
+      const isMissingUpload = !isUploaded && !canCheckWithoutUpload && !item.received;
+      const stateBorderClass = item.received
+        ? "border-success"
+        : isMissingUpload
+          ? "border-danger-subtle"
+          : "border-warning-subtle";
+      const stateBgColor = item.received ? "#f0fdf4" : isMissingUpload ? "#fef2f2" : "#fefce8";
+      const stateIconClass = item.received
+        ? "bg-success-subtle text-success"
+        : isMissingUpload
+          ? "bg-danger-subtle text-danger"
+          : "bg-warning-subtle text-warning-emphasis";
+      const stateBadgeClass = item.received
+        ? "bg-success-subtle text-success border border-success-subtle"
+        : isMissingUpload
+          ? "bg-danger-subtle text-danger border border-danger-subtle"
+          : "bg-warning-subtle text-warning-emphasis border border-warning-subtle";
 
       return `
         <div class="col-md-6">
-          <label class="registrar-hard-copies-item form-check d-flex align-items-center justify-content-between p-2 px-3 rounded-2 border mb-0 cursor-pointer ${isUploaded ? 'border-primary-subtle bg-white' : ''}">
-            <div class="d-flex align-items-start gap-2 min-w-0">
-              <input class="form-check-input hard-copy-doc-check flex-shrink-0 mt-1" type="checkbox" data-key="${escapeHtml(item.key)}" ${checked}${isHardSubmitted || item.received ? " disabled" : ""}>
-              <div class="min-w-0">
-                <div class="fw-medium small text-truncate">
-                  ${escapeHtml(item.title)} ${item.required ? '<span class="text-danger">*</span>' : '<span class="text-muted text-2xs">(optional)</span>'}
+          <label class="registrar-hard-copies-item d-flex flex-column justify-content-between p-3 rounded-4 border shadow-sm h-100 mb-0 overflow-hidden ${isDisabled ? "" : "cursor-pointer"} ${stateBorderClass}" style="transition: box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; background-color: ${stateBgColor} !important;">
+            <input class="visually-hidden hard-copy-doc-check" type="checkbox" data-key="${escapeHtml(item.key)}" ${checked}${isDisabled ? " disabled" : ""}>
+            <div class="d-flex align-items-start justify-content-between gap-2 w-100" style="min-width:0;">
+              <div class="d-flex align-items-start gap-2 flex-grow-1" style="min-width:0;">
+                <div class="rounded-3 ${stateIconClass} d-flex align-items-center justify-content-center flex-shrink-0 hard-copy-item-icon" style="width:36px;height:36px;">
+                  <i class="bi ${escapeHtml(iconClass)} fs-5" aria-hidden="true"></i>
                 </div>
-                ${item.hint ? `<div class="text-muted text-2xs text-truncate">${escapeHtml(item.hint)}</div>` : ""}
-                ${fileLine}
+                <div class="flex-grow-1" style="min-width:0;">
+                  <div class="fw-semibold text-dark small" style="word-break:break-word;line-height:1.25;">
+                    ${escapeHtml(item.title)} ${item.required ? '<span class="text-danger">*</span>' : '<span class="text-muted text-2xs">(optional)</span>'}
+                  </div>
+                  ${item.hint ? `<div class="text-muted text-2xs mt-0.5" style="word-break:break-word;line-height:1.3;">${escapeHtml(item.hint)}</div>` : ""}
+                </div>
               </div>
-            </div>
-            <div class="ms-2 flex-shrink-0 text-end">
-              <span class="badge ${item.received ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary'} text-2xs hard-copy-item-badge">
-                ${item.received ? 'Received' : 'Pending'}
+              <span class="badge rounded-pill px-2 py-1 flex-shrink-0 ${stateBadgeClass} text-2xs hard-copy-item-badge">
+                ${item.received ? '<i class="bi bi-check-circle-fill me-1"></i>Received' : isMissingUpload ? '<i class="bi bi-x-circle me-1"></i>Pending' : '<i class="bi bi-clock me-1"></i>Pending'}
               </span>
             </div>
+            ${fileLine}
           </label>
         </div>`;
     })
@@ -193,57 +222,66 @@ export function renderDocumentSubmissionIndicatorsSection(detail) {
     : `<span class="text-muted small"><i class="bi bi-clock me-1"></i>Waiting for student to submit physical copies to the registrar office.</span>`;
 
   return `
-    <section class="tesda-view-section mt-3" data-hard-copies-section>
+    <section class="tesda-view-section mt-3 p-3 p-md-4 rounded-4 bg-white border shadow-sm" data-hard-copies-section>
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h4 class="tesda-view-section__title mb-0">
-          <i class="bi bi-folder-check me-2" aria-hidden="true"></i>Document Submission Indicators
-        </h4>
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width:42px;height:42px;">
+            <i class="bi bi-file-earmark-check-fill fs-5" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h4 class="tesda-view-section__title mb-0">Document Submission Indicators</h4>
+            <p class="text-muted small mb-0" style="font-size:0.78rem;">Track submission status and ensure all required documents are complete.</p>
+          </div>
+        </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
-          <span class="badge registrar-doc-badge ${digitalBadgeClass}">
-            <i class="bi ${isDigitalUploaded ? 'bi-cloud-check-fill' : 'bi-cloud-arrow-up'} me-1"></i>${escapeHtml(digitalLabel)}
+          <span class="badge rounded-pill px-2.5 py-1.5 registrar-doc-badge ${digitalBadgeClass}">
+            <i class="bi ${isDigitalUploaded ? "bi-cloud-check-fill" : "bi-cloud-arrow-up"} me-1"></i>${escapeHtml(digitalLabel)}
           </span>
-          <span class="badge registrar-doc-badge ${hardBadgeClass}">
-            <i class="bi ${isHardSubmitted ? 'bi-file-earmark-check-fill' : 'bi-file-earmark-x'} me-1"></i>${escapeHtml(hardLabel)}
+          <span class="badge rounded-pill px-2.5 py-1.5 registrar-doc-badge ${hardBadgeClass}">
+            <i class="bi ${isHardSubmitted ? "bi-file-earmark-check-fill" : "bi-file-earmark-x"} me-1"></i>${escapeHtml(hardLabel)}
           </span>
         </div>
       </div>
 
-      <div class="registrar-hard-copies-box ${isHardSubmitted ? 'registrar-hard-copies-box--submitted' : 'registrar-hard-copies-box--pending'} mb-3">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-          <div>
-            <div class="fw-bold d-flex align-items-center gap-2">
-              <i class="bi ${isHardSubmitted ? 'bi-check-circle-fill text-success fs-5' : 'bi-exclamation-circle-fill text-warning fs-5'}"></i>
-              <span>${isHardSubmitted ? 'Hard Copies Submitted to Organization' : 'Physical Hard Copies Not Yet Received'}</span>
+      <div class="rounded-4 p-3 mb-3 border ${isHardSubmitted ? "border-success-subtle" : "border-warning-subtle"}" style="${isHardSubmitted ? "background: linear-gradient(90deg, rgba(220,252,231,0.55) 0%, rgba(209,250,229,0.85) 100%);" : "background: linear-gradient(90deg, rgba(254,249,195,0.45) 0%, rgba(254,243,199,0.75) 100%);"}">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 ${isHardSubmitted ? "bg-success text-white" : "bg-warning text-dark"}" style="width:40px;height:40px;">
+              <i class="bi ${isHardSubmitted ? "bi-check-lg fs-5" : "bi-exclamation-lg fs-5"}" aria-hidden="true"></i>
             </div>
-            <div class="mt-1">${receivedMeta}</div>
+            <div>
+              <div class="fw-bold text-dark">${isHardSubmitted ? "Hard Copies Submitted to Organization" : "Physical Hard Copies Not Yet Received"}</div>
+              <div class="mt-0.5">${receivedMeta}</div>
+            </div>
           </div>
           <div class="d-flex gap-2">
             ${isHardSubmitted ? `
-              <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 d-inline-flex align-items-center gap-1">
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1 fw-semibold">
                 <i class="bi bi-lock-fill"></i>Received
               </span>
             ` : `
-              <button type="button" class="btn btn-primary btn-sm hard-copies-toggle-btn" data-action="mark">
+              <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-semibold hard-copies-toggle-btn" data-action="mark">
                 <i class="bi bi-file-earmark-check-fill me-1"></i>Mark All Hard Copies Received
               </button>
             `}
           </div>
         </div>
+      </div>
 
-        <div class="row g-2 mb-3">
-          ${itemsHtml}
-        </div>
+      <div class="row g-3 mb-3">
+        ${itemsHtml}
+      </div>
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
-          <div class="flex-grow-1" style="max-width: 28rem;">
-            <input type="text" class="form-control form-control-sm hard-copies-notes-input" placeholder="Optional notes (e.g. Received by Registrar, 1 PSA + 2 valid IDs)..." value="${escapeHtml(hardCopy?.notes || "")}"${isHardSubmitted ? " readonly" : ""}>
-          </div>
-          ${isHardSubmitted ? "" : `
-          <button type="button" class="btn btn-sm btn-outline-secondary hard-copies-save-checklist-btn">
-            <i class="bi bi-save me-1"></i>Save Checklist & Notes
-          </button>
-          `}
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 px-3 rounded-3 border border-primary-subtle" style="background-color: #f0f7ff;">
+        <div class="d-flex align-items-center gap-2 flex-grow-1">
+          <i class="bi bi-info-circle-fill text-primary flex-shrink-0" aria-hidden="true"></i>
+          <input type="text" class="form-control form-control-sm border-0 bg-transparent shadow-none hard-copies-notes-input" placeholder="Optional notes (e.g. Received by Registrar, 1 PSA + 2 valid IDs)..." value="${escapeHtml(hardCopy?.notes || "")}"${isHardSubmitted ? " readonly" : ""}>
         </div>
+        ${isHardSubmitted ? "" : `
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 hard-copies-save-checklist-btn">
+          <i class="bi bi-save me-1"></i>Save Checklist & Notes
+        </button>
+        `}
       </div>
     </section>`;
 }
@@ -404,7 +442,7 @@ export function renderTrainingLearnerProfile(detail) {
 
   const photoHtml = s10.photoUrl
     ? `<img src="${escapeHtml(s10.photoUrl)}" alt="Learner photo" class="tesda-view-photo__img" />`
-    : `<span class="tesda-view-photo__placeholder text-muted small">1×1 picture<br />taken within the<br />last 6 months</span>`;
+    : `<span class="tesda-view-photo__placeholder text-muted small">Passport-size picture<br />taken within the<br />last 6 months</span>`;
 
   return `
     <div class="tesda-view-form">
@@ -422,7 +460,24 @@ export function renderTrainingLearnerProfile(detail) {
             <h4 class="tesda-view-section__title">1. T2MIS Auto Generated</h4>
             <div class="row g-2">
               ${fieldRow("TSMIS", s1.tsmis, "col-md-4")}
-              ${fieldRow("Unique Learner Identifier (ULI)", s1.uli, "col-md-4")}
+              ${
+                detail?.id && detail?.currentUserPrimaryRole !== "cashier"
+                  ? (() => {
+                      const uliVal = s1.uli && s1.uli !== "—" ? String(s1.uli).trim() : "";
+                      const hasUli = Boolean(uliVal);
+                      return `<div class="col-md-4">
+                        <div class="tesda-view-field">
+                          <span class="tesda-view-field__label">Unique Learner Identifier (ULI)</span>
+                          <div class="input-group input-group-sm mt-1">
+                            <input type="text" class="form-control form-control-sm registrar-uli-input ${hasUli ? "bg-light" : ""}" maxlength="64" placeholder="Enter ULI..." value="${escapeHtml(uliVal)}" aria-label="Unique Learner Identifier"${hasUli ? " readonly" : ""}>
+                            <button type="button" class="btn ${hasUli ? "btn-outline-secondary registrar-uli-edit-btn" : "btn-outline-success registrar-uli-save-btn"} btn-sm" data-profile-id="${escapeHtml(String(detail.id))}">${hasUli ? "Edit" : "Save"}</button>
+                          </div>
+                          <div class="text-danger small mt-1 d-none registrar-uli-error" style="font-size:0.75rem;"></div>
+                        </div>
+                      </div>`;
+                    })()
+                  : fieldRow("Unique Learner Identifier (ULI)", s1.uli, "col-md-4")
+              }
               ${fieldRow("Entry Date (MM/DD/YY)", s1.entryDate, "col-md-4")}
             </div>
           </section>
@@ -555,38 +610,44 @@ function renderLetterBoxes(text, totalBoxes = 30) {
 
 function renderRefBoxes() {
   const groups = [
-    { cls: "tesda-ref-box--y", count: 3, label: "Web appl. code" },
-    { cls: "tesda-ref-box--b", count: 2, label: "TV" },
+    { cls: "tesda-ref-box--y", count: 2, label: "Qual-alpha<br>code" },
+    { cls: "tesda-ref-box--b", count: 2, label: "YY" },
     { cls: "tesda-ref-box--pink", count: 2, label: "Region" },
     { cls: "tesda-ref-box--g", count: 2, label: "Province" },
-    { cls: "tesda-ref-box--o", count: 4, label: "Number Series Assigned in AC" },
-    { cls: "tesda-ref-box--p", count: 4, label: "Number Series" },
+    { cls: "tesda-ref-box--o", count: 4, label: "Number Series<br>Assigned to AC" },
+    { cls: "tesda-ref-box--p", count: 6, label: "Number Series" },
   ];
-  return `<div class="d-inline-flex flex-wrap align-items-start gap-1">` + groups
+  return `<div style="display:flex;flex:1 1 0;min-width:0;flex-wrap:nowrap;align-items:flex-start;gap:0;">` + groups
     .map((grp) => {
       let bHtml = "";
       for (let i = 0; i < grp.count; i++) {
-        bHtml += `<span class="tesda-ref-box ${grp.cls}">&nbsp;</span>`;
+        bHtml += `<span class="tesda-ref-box ${grp.cls}" style="flex:1 1 0;min-width:0;height:18px;font-size:8px;display:inline-block;border:1px solid #000;margin-left:-1px;">&nbsp;</span>`;
       }
-      return `<div class="d-flex flex-column align-items-center">
-        <div class="d-inline-flex gap-0.5">${bHtml}</div>
-        <div class="text-center text-muted tesda-ref-sublabel">${grp.label}</div>
+      return `<div style="display:flex;flex-direction:column;align-items:center;flex:${grp.count} 1 0;min-width:0;">
+        <div style="display:flex;width:100%;flex-wrap:nowrap;">${bHtml}</div>
+        <div class="text-center text-muted tesda-ref-sublabel" style="font-size:6.5px;line-height:1.05;margin-top:1px;padding:0 1px;">${grp.label}</div>
       </div>`;
     })
     .join("") + `</div>`;
 }
 
 function renderUliBoxes() {
-  const groups = [3, 2, 3, 3, 3];
-  return groups
-    .map((count, idx) => {
+  const groups = [
+    { cls: "tesda-ref-box--o", count: 3 },
+    { cls: "tesda-ref-box--g", count: 2 },
+    { cls: "tesda-ref-box--b", count: 3 },
+    { cls: "tesda-ref-box--pink", count: 3 },
+    { cls: "tesda-ref-box--p", count: 3 },
+  ];
+  return `<div style="display:flex;width:100%;flex-wrap:nowrap;align-items:center;gap:0;">` + groups
+    .map((grp, idx) => {
       let bHtml = "";
-      for (let i = 0; i < count; i++) {
-        bHtml += `<span class="tesda-ref-box tesda-ref-box--b">&nbsp;</span>`;
+      for (let i = 0; i < grp.count; i++) {
+        bHtml += `<span class="tesda-ref-box tesda-uli-box ${grp.cls}" style="flex:1 1 0;min-width:0;height:22px;display:inline-block;border:1px solid #000;margin-left:-1px;">&nbsp;</span>`;
       }
-      return `${idx > 0 ? '<span class="fw-bold text-muted px-0.5">-</span>' : ""}<div class="d-inline-flex gap-0.5">${bHtml}</div>`;
+      return `${idx > 0 ? '<span class="tesda-uli-sep fw-bold text-dark d-inline-flex align-items-center justify-content-center" style="flex:0 0 22px;height:22px;border:1px solid #000;margin-left:-1px;font-size:10px;background:#fff;">-</span>' : ""}<div style="display:flex;flex:${grp.count} 1 0;min-width:0;flex-wrap:nowrap;">${bHtml}</div>`;
     })
-    .join("");
+    .join("") + `</div>`;
 }
 
 function renderWorkExperienceRows(rows) {
@@ -695,13 +756,11 @@ export function renderAdmissionSlip(detail, { school, contact, nameObj, assessme
 
         <!-- Reference Number and Photo Box Row -->
         <div class="tesda-flex-row border-bottom border-dark">
-          <div style="flex: 1 1 auto; min-width: 0;" class="border-end border-dark">
+          <div style="flex: 1 1 auto; min-width: 0;" class="border-end border-dark d-flex flex-column">
             <!-- Reference Number -->
-            <div class="p-1 border-bottom border-dark d-flex align-items-center gap-1 flex-wrap">
-              <span class="fw-bold text-uppercase text-2xs" style="white-space: nowrap;">REFERENCE NUMBER :</span>
-              <div class="d-flex flex-wrap align-items-center">
-                ${renderRefBoxes()}
-              </div>
+            <div class="p-1 border-bottom border-dark d-flex align-items-start gap-1 flex-nowrap">
+              <span class="fw-bold text-uppercase text-2xs" style="white-space: nowrap; border: 1px solid #000; padding: 1px 6px; height: 18px; display: inline-flex; align-items: center;">REFERENCE NUMBER :</span>
+              ${renderRefBoxes()}
             </div>
 
             <!-- Name of Applicant & Tel Number -->
@@ -717,29 +776,29 @@ export function renderAdmissionSlip(detail, { school, contact, nameObj, assessme
             </div>
 
             <!-- Assessment Applied for & OR / Date Issued -->
-            <div class="tesda-flex-row">
+            <div class="tesda-flex-row flex-grow-1 align-items-stretch">
               <div style="flex: 0 0 60%; max-width: 60%;" class="p-1 border-end border-dark">
                 <span class="text-2xs fw-bold text-dark">Assessment Applied for:</span>
                 <div class="fw-bold text-dark mt-0.5">${escapeHtml(assessmentTitle)}</div>
               </div>
-              <div style="flex: 0 0 40%; max-width: 40%;" class="p-1">
+              <div style="flex: 0 0 40%; max-width: 40%;" class="p-1 d-flex flex-column justify-content-center gap-1">
                 <div>
                   <span class="text-2xs fw-bold text-dark">Official Receipt Number:</span>
-                  <span class="fw-bold text-dark ms-1">${escapeHtml(orNumber || "—")}</span>
+                  <span class="d-inline-block border-bottom border-dark ms-1" style="min-width: 75px;">&nbsp;</span>
                 </div>
                 <div>
                   <span class="text-2xs fw-bold text-dark">Date Issued:</span>
-                  <span class="fw-bold text-dark ms-1">${escapeHtml(dateIssued || "—")}</span>
+                  <span class="d-inline-block border-bottom border-dark ms-1" style="min-width: 95px;">&nbsp;</span>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Passport Picture Box on Right -->
-          <div class="p-1 d-flex flex-column align-items-center justify-content-center text-center flex-shrink-0" style="width: 100px; background: #fff;">
-            <div class="border border-dark w-100 h-100 d-flex flex-column align-items-center justify-content-center p-1" style="min-height: 68px; max-height: 78px;">
-              <div class="fw-bold text-dark" style="font-size: 0.72rem; letter-spacing: 0.05em;">PICTURE</div>
-              <div class="fst-italic text-muted mt-0.5" style="font-size: 0.58rem; line-height: 1.15;">
+          <div class="p-1 d-flex flex-column align-items-center justify-content-center text-center flex-shrink-0" style="width: 115px; flex: 0 0 115px; background: #fff;">
+            <div class="border border-dark w-100 h-100 d-flex flex-column align-items-center justify-content-center p-1" style="min-height: 115px;">
+              <div class="fw-bold text-dark" style="font-size: 0.8rem; letter-spacing: 0.05em;">PICTURE</div>
+              <div class="fst-italic text-dark mt-1" style="font-size: 0.65rem; line-height: 1.2;">
                 (Passport<br>size)
               </div>
             </div>
@@ -754,7 +813,7 @@ export function renderAdmissionSlip(detail, { school, contact, nameObj, assessme
         <!-- Name of Assessment Center -->
         <div class="p-1 border-bottom border-dark">
           <span class="text-2xs fw-bold text-dark">Name of Assessment Center:</span>
-          <span class="fw-bold text-dark ms-1">${escapeHtml(centerName)}</span>
+          <span class="fw-bold text-dark text-uppercase ms-1">${escapeHtml(String(centerName || "").toUpperCase())}</span>
         </div>
 
         <!-- Check submitted requirements & Remarks -->
@@ -790,13 +849,13 @@ export function renderAdmissionSlip(detail, { school, contact, nameObj, assessme
 
         <!-- Assessment Date & Time -->
         <div class="tesda-flex-row border-bottom border-dark">
-          <div style="flex: 0 0 50%; max-width: 50%;" class="p-1 border-end border-dark">
-            <span class="text-2xs fw-bold text-dark">Assessment Date:</span>
-            <span class="fw-bold text-dark ms-1">${escapeHtml(assessmentDate || "—")}</span>
+          <div style="flex: 0 0 50%; max-width: 50%;" class="p-1 border-end border-dark d-flex align-items-end">
+            <span class="text-2xs fw-bold text-dark text-nowrap">Assessment Date:</span>
+            <span class="border-bottom border-dark ms-1 flex-grow-1" style="min-height: 12px;">${assessmentDate ? escapeHtml(assessmentDate) : "&nbsp;"}</span>
           </div>
-          <div style="flex: 0 0 50%; max-width: 50%;" class="p-1">
-            <span class="text-2xs fw-bold text-dark">Assessment Time:</span>
-            <span class="fw-bold text-dark ms-1">${escapeHtml(assessmentTime || "—")}</span>
+          <div style="flex: 0 0 50%; max-width: 50%;" class="p-1 d-flex align-items-end">
+            <span class="text-2xs fw-bold text-dark text-nowrap">Assessment Time:</span>
+            <span class="border-bottom border-dark ms-1 flex-grow-1" style="min-height: 12px;">${assessmentTime ? escapeHtml(assessmentTime) : "&nbsp;"}</span>
           </div>
         </div>
 
@@ -836,6 +895,541 @@ export function renderAdmissionSlip(detail, { school, contact, nameObj, assessme
   `;
 }
 
+function renderMisCheck(label, isChecked) {
+  return `<div class="d-flex align-items-start gap-1" style="line-height:1.18;">
+    <span class="tesda-box" style="margin-top:1px;flex-shrink:0;">${isChecked ? "✔" : "&nbsp;"}</span>
+    <span class="text-dark" style="font-size:7.2pt;">${escapeHtml(label)}</span>
+  </div>`;
+}
+
+function renderMisUliBoxes(uliStr) {
+  const clean = String(uliStr && uliStr !== "—" ? uliStr : "").replace(/\s+/g, "").split("");
+  // MIS 03-01 has 11 boxes, '-', 3 boxes
+  let html = "";
+  let idx = 0;
+  for (let i = 0; i < 11; i++) {
+    const ch = clean[idx] && clean[idx] !== "-" ? escapeHtml(clean[idx++]) : "&nbsp;";
+    if (clean[idx] === "-") idx++;
+    html += `<span style="flex:1 1 0;min-width:0;height:20px;border:1px solid #000;margin-left:-1px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:8pt;background:#fff;">${ch}</span>`;
+  }
+  html += `<span style="flex:0 0 18px;height:20px;border:1px solid #000;margin-left:-1px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:9pt;background:#fff;">-</span>`;
+  for (let i = 0; i < 3; i++) {
+    const ch = clean[idx] && clean[idx] !== "-" ? escapeHtml(clean[idx++]) : "&nbsp;";
+    html += `<span style="flex:1 1 0;min-width:0;height:20px;border:1px solid #000;margin-left:-1px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:8pt;background:#fff;">${ch}</span>`;
+  }
+  return `<div style="display:flex;flex:1 1 0;min-width:0;flex-wrap:nowrap;">${html}</div>`;
+}
+
+function parseMisBirthdate(birthStr) {
+  const raw = String(birthStr || "").trim();
+  if (!raw || raw === "—") return { month: "", day: "", year: "", age: "" };
+  const d = new Date(raw);
+  if (!Number.isNaN(d.getTime())) {
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const today = new Date();
+    let age = today.getFullYear() - d.getFullYear();
+    const m = today.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+    return {
+      month: months[d.getMonth()],
+      day: String(d.getDate()).padStart(2, "0"),
+      year: String(d.getFullYear()),
+      age: age >= 0 && age < 120 ? String(age) : "",
+    };
+  }
+  return { month: raw, day: "", year: "", age: "" };
+}
+
+export function renderTrainingRegistrationPrintForm(detail) {
+  const s1 = detail?.section1 || {};
+  const s2 = detail?.section2 || {};
+  const s3 = detail?.section3 || {};
+  const s4 = detail?.section4 || {};
+  const s5 = detail?.section5 || {};
+  const s6 = detail?.section6 || {};
+  const s7 = detail?.section7 || {};
+  const s8 = detail?.section8 || {};
+  const s9 = detail?.section9 || {};
+  const s10 = detail?.section10 || {};
+
+  const valOrBlank = (v) => (v && String(v).trim() !== "—" ? escapeHtml(v) : "&nbsp;");
+  const sex = String(s3.sex || "").toLowerCase();
+  const civil = String(s3.civilStatus || "").toLowerCase();
+  const empStatus = String(s3.employmentStatus || "").toLowerCase();
+  const empType = String(s3.employmentType || "").toLowerCase();
+  const edu = String(s3.education || "").toLowerCase();
+  const birth = parseMisBirthdate(s3.birthDate);
+
+  const selectedClients = Array.isArray(s4.selected) ? s4.selected.map((x) => String(x).toLowerCase()) : [];
+  const hasClient = (needle) => selectedClients.some((x) => x.includes(needle));
+  const selectedDisabilities = Array.isArray(s5.selected) ? s5.selected.map((x) => String(x).toLowerCase()) : [];
+  const hasDisability = (needle) => selectedDisabilities.some((x) => x.includes(needle));
+  const selectedCauses = Array.isArray(s6.selected) ? s6.selected.map((x) => String(x).toLowerCase()) : [];
+  const hasCause = (needle) => selectedCauses.some((x) => x.includes(needle));
+
+  const lastNameExt = [s2.lastName, s2.nameExtension].filter((v) => v && v !== "—").join(", ");
+  const idPhotoHtml = `<span class="text-dark fw-semibold" style="font-size:8pt;">ID PICTURE</span>`;
+  const thumbPhotoHtml = `<span class="text-center text-dark" style="font-size:7.2pt;line-height:1.2;">1x1 picture taken<br>within the last 6<br>months</span>`;
+
+  return `
+    <!-- PAGE 1: MIS 03-01 (ver. 2021) -->
+    <div class="tesda-official-form tesda-print-page tesda-print-page--1 tesda-mis03-page">
+      <div class="border border-dark">
+        <!-- Top Agency Header -->
+        <div class="tesda-flex-row border-bottom border-dark" style="display:flex;align-items:stretch;">
+          <div style="flex:0 0 15%;padding:6px 8px;" class="border-end border-dark d-flex align-items-center justify-content-center">
+            <img src="/static/img/TESDA%20Logo%20official.png" alt="TESDA Logo" style="width:48px;height:48px;object-fit:contain;" onerror="this.style.display='none'" />
+          </div>
+          <div style="flex:1 1 0;padding:6px 10px;" class="border-end border-dark d-flex flex-column justify-content-center text-center">
+            <div class="fw-bold text-dark" style="font-size:11pt;line-height:1.25;">Technical Education and Skills Development Authority</div>
+            <div class="text-dark" style="font-size:9.5pt;line-height:1.25;">Pangasiwaan sa Edukasyong Teknikal at Pagpapaunlad ng Kasanayan</div>
+          </div>
+          <div style="flex:0 0 17%;padding:6px 8px;font-size:8.5pt;" class="d-flex flex-column align-items-center justify-content-center text-center fw-bold fst-italic">
+            <div>MIS 03-01</div>
+            <div>(ver. 2021)</div>
+          </div>
+        </div>
+
+        <!-- Registration Form Title -->
+        <div class="border-bottom border-dark text-center fw-bold text-dark" style="font-size:22pt;letter-spacing:0.03em;line-height:1.15;padding:3px 4px;">
+          Registration Form
+        </div>
+
+        <!-- LEARNERS PROFILE FORM + 1x1 inch ID PICTURE -->
+        <div class="tesda-flex-row border-bottom border-dark px-2 py-1" style="display:flex;align-items:center;">
+          <div style="flex:1 1 0;" class="text-center fw-bold text-dark text-uppercase">
+            <span style="font-size:18pt;letter-spacing:0.08em;">LEARNERS PROFILE FORM</span>
+          </div>
+          <div style="flex:0 0 1in;width:1in;height:1in;border:1px solid #000;" class="d-flex align-items-center justify-content-center bg-white">
+            ${idPhotoHtml}
+          </div>
+        </div>
+
+        <!-- 1. T2MIS Auto Generated -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          1. T2MIS Auto Generated
+        </div>
+        <div class="tesda-flex-row border-bottom border-dark px-2 py-1" style="display:flex;align-items:center;gap:8px;">
+          <div class="fw-bold text-dark d-flex align-items-start gap-1" style="font-size:7.5pt;line-height:1.15;flex:0 0 138px;">
+            <span>1.1.</span>
+            <span>Unique Learner<br>Identifier (ULI) Number:</span>
+          </div>
+          ${renderMisUliBoxes("")}
+          <div class="fw-bold text-dark text-nowrap" style="font-size:7.5pt;margin-left:4px;">1.2. Entry Date:</div>
+          <div style="flex:0 0 105px;height:20px;border:1px solid #000;" class="d-flex align-items-center justify-content-center text-dark fw-semibold">
+            ${s1.entryDate && s1.entryDate !== "—" ? escapeHtml(s1.entryDate) : '<span class="text-muted">mm/dd/yy</span>'}
+          </div>
+        </div>
+
+        <!-- 2. Learner/Manpower Profile -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          2. Learner/Manpower Profile
+        </div>
+        <div class="px-2 py-1 border-bottom border-dark">
+          <!-- 2.1 Name -->
+          <div class="tesda-flex-row mb-1" style="display:flex;align-items:flex-start;gap:8px;">
+            <div class="fw-bold text-dark text-nowrap pt-1" style="flex:0 0 95px;font-size:7.5pt;">2.1. &nbsp;Name:</div>
+            <div style="flex:1 1 0;display:flex;gap:8px;">
+              <div style="flex:1.4 1 0;">
+                <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(lastNameExt)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Last Name, Extension Name (Jr., Sr.)</div>
+              </div>
+              <div style="flex:1 1 0;">
+                <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.firstName)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">First</div>
+              </div>
+              <div style="flex:0.85 1 0;">
+                <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.middleName)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Middle</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.2 Complete Permanent Mailing Address -->
+          <div class="tesda-flex-row mb-1" style="display:flex;align-items:flex-start;gap:8px;">
+            <div class="fw-bold text-dark" style="flex:0 0 95px;font-size:7.5pt;line-height:1.25;">
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Complete<br>2.2. Permanent<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Mailing<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Address:
+            </div>
+            <div style="flex:1 1 0;">
+              <div style="display:flex;gap:8px;margin-bottom:4px;">
+                <div style="flex:1.4 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.street)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Number, Street</div>
+                </div>
+                <div style="flex:1 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.barangay)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Barangay</div>
+                </div>
+                <div style="flex:0.85 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.district)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">District</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:4px;">
+                <div style="flex:1.4 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.city)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">City/Municipality</div>
+                </div>
+                <div style="flex:1 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.province)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Province</div>
+                </div>
+                <div style="flex:0.85 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.region)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Region</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <div style="flex:1.4 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.email)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Email Address/Facebook Account:</div>
+                </div>
+                <div style="flex:1 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.contact)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Contact No:</div>
+                </div>
+                <div style="flex:0.85 1 0;">
+                  <div style="border:1px solid #000;height:40px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s2.nationality)}</div>
+                  <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Nationality</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Personal Information -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          3. Personal Information
+        </div>
+        <!-- 3.1, 3.2, 3.3 -->
+        <div class="tesda-flex-row border-bottom border-dark" style="display:flex;align-items:stretch;">
+          <div style="flex:0 0 15%;padding:4px 6px;" class="border-end border-dark">
+            <div class="fw-bold text-dark mb-1" style="font-size:7.5pt;">3.1. Sex</div>
+            <div class="d-flex flex-column gap-1">
+              ${renderMisCheck("Male", sex === "male")}
+              ${renderMisCheck("Female", sex === "female")}
+            </div>
+          </div>
+          <div style="flex:0 0 26%;padding:4px 6px;" class="border-end border-dark">
+            <div class="fw-bold text-dark mb-1" style="font-size:7.5pt;">3.2. Civil Status</div>
+            <div class="d-flex flex-column gap-1">
+              ${renderMisCheck("Single", civil === "single")}
+              ${renderMisCheck("Married", civil === "married")}
+              ${renderMisCheck("Separated/ Divorced/ Annulled", civil.includes("separated") || civil.includes("divorced") || civil.includes("annulled"))}
+              ${renderMisCheck("Widow/er", civil.includes("widow"))}
+              ${renderMisCheck("Common Law/ Live-in", civil.includes("common") || civil.includes("live"))}
+            </div>
+          </div>
+          <div style="flex:1 1 0;padding:4px 6px;">
+            <div class="fw-bold text-dark mb-1" style="font-size:7.5pt;">3.3 Employment (before the training)</div>
+            <div style="display:flex;gap:8px;">
+              <div style="flex:0 0 38%;" class="d-flex flex-column justify-content-between">
+                <div>
+                  <div class="fw-semibold text-dark mb-1" style="font-size:7pt;">Employment Status</div>
+                  <div class="d-flex flex-column gap-1">
+                    ${renderMisCheck("Wage- Employed", empStatus.includes("wage"))}
+                    ${renderMisCheck("Underemployed", empStatus.includes("underemployed"))}
+                  </div>
+                </div>
+                <div class="d-flex flex-column gap-1 mt-2">
+                  ${renderMisCheck("Self-Employed", empStatus.includes("self"))}
+                  ${renderMisCheck("Unemployed", empStatus.includes("unemployed"))}
+                </div>
+              </div>
+              <div style="flex:1 1 0;">
+                <div class="fw-semibold text-dark" style="font-size:7pt;line-height:1.1;">Employment Type</div>
+                <div class="fst-italic text-dark mb-1" style="font-size:6.3pt;">(if Wage-employed or Underemployed)</div>
+                <div style="display:flex;gap:6px;">
+                  <div style="flex:1 1 0;" class="d-flex flex-column gap-1">
+                    ${renderMisCheck("None", empType === "none")}
+                    ${renderMisCheck("Casual", empType.includes("casual"))}
+                    ${renderMisCheck("Probationary", empType.includes("probationary"))}
+                    ${renderMisCheck("Contractual", empType.includes("contractual"))}
+                  </div>
+                  <div style="flex:1 1 0;" class="d-flex flex-column gap-1">
+                    ${renderMisCheck("Regular", empType.includes("regular"))}
+                    ${renderMisCheck("Job Order", empType.includes("job"))}
+                    ${renderMisCheck("Permanent", empType.includes("permanent"))}
+                    ${renderMisCheck("Temporary", empType.includes("temporary"))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.4 Birthdate & 3.5 Birthplace -->
+        <div class="px-2 py-1 border-bottom border-dark">
+          <div class="tesda-flex-row mb-1" style="display:flex;align-items:flex-start;gap:8px;">
+            <div class="fw-bold text-dark text-nowrap pt-1" style="flex:0 0 95px;font-size:7.5pt;">3.4 Birthdate</div>
+            <div style="flex:1 1 0;display:flex;gap:8px;">
+              <div style="flex:1.2 1 0;">
+                <div style="border:1px solid #000;height:30px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center">${valOrBlank(birth.month)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Month of Birth</div>
+              </div>
+              <div style="flex:1 1 0;">
+                <div style="border:1px solid #000;height:30px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center">${valOrBlank(birth.day)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Day of Birth</div>
+              </div>
+              <div style="flex:1 1 0;">
+                <div style="border:1px solid #000;height:30px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center">${valOrBlank(birth.year)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Year of Birth</div>
+              </div>
+              <div style="flex:0.8 1 0;">
+                <div style="border:1px solid #000;height:30px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center">${valOrBlank(birth.age)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Age</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tesda-flex-row" style="display:flex;align-items:flex-start;gap:8px;">
+            <div class="fw-bold text-dark text-nowrap pt-1" style="flex:0 0 95px;font-size:7.5pt;">3.5 Birthplace</div>
+            <div style="flex:1 1 0;display:flex;gap:8px;">
+              <div style="flex:1.4 1 0;">
+                <div style="border:1px solid #000;height:30px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s3.birthplace)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">City/Municipality</div>
+              </div>
+              <div style="flex:1 1 0;">
+                <div style="border:1px solid #000;height:30px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">&nbsp;</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Province</div>
+              </div>
+              <div style="flex:0.85 1 0;">
+                <div style="border:1px solid #000;height:30px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">&nbsp;</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Region</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.6 Educational Attainment Before the Training (Trainee) -->
+        <div class="bg-white border-bottom border-dark fw-bold px-2 py-1 text-dark" style="font-size:7.8pt;">
+          3.6 &nbsp;Educational Attainment Before the Training (Trainee)
+        </div>
+        <div class="px-2 py-1 border-bottom border-dark">
+          <table class="w-100 mb-0" style="border-collapse:collapse;">
+            <tbody>
+              <tr>
+                <td style="width:28%;padding:3.5px 4px;vertical-align:top;">${renderMisCheck("No Grade Completed", edu.includes("no grade"))}</td>
+                <td style="width:42%;padding:3.5px 4px;vertical-align:top;">${renderMisCheck("Junior High (K-12)", edu.includes("junior high"))}</td>
+                <td style="width:30%;padding:3.5px 4px;vertical-align:top;">${renderMisCheck("College Undergraduate", edu.includes("college under") || edu.includes("college level"))}</td>
+              </tr>
+              <tr>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("Elementary Undergraduate", edu.includes("elementary under"))}</td>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("Senior High (K-12)", edu.includes("senior high"))}</td>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("College Graduate", edu.includes("college grad"))}</td>
+              </tr>
+              <tr>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("Elementary Graduate", edu.includes("elementary grad"))}</td>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("Post-Secondary Non-Tertiary/ Technical Vocational Course Undergraduate", edu.includes("post-secondary") && edu.includes("under"))}</td>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("Masteral", edu.includes("master"))}</td>
+              </tr>
+              <tr>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("High School Undergraduate", edu.includes("high school under") || edu.includes("secondary under"))}</td>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("Post-Secondary Non-Tertiary/ Technical Vocational Course Graduate", (edu.includes("post-secondary") || edu.includes("tvet") || edu.includes("vocational")) && edu.includes("grad"))}</td>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("Doctorate", edu.includes("doctor"))}</td>
+              </tr>
+              <tr>
+                <td style="padding:3.5px 4px;vertical-align:top;">${renderMisCheck("High School Graduate", edu === "high school graduate" || (edu.includes("high school grad") && !edu.includes("senior") && !edu.includes("junior")))}</td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.7 Parent/Guardian -->
+        <div class="px-2 py-1">
+          <div class="tesda-flex-row" style="display:flex;align-items:flex-start;gap:8px;">
+            <div class="fw-bold text-dark text-nowrap pt-1" style="flex:0 0 95px;font-size:7.5pt;">3.7 Parent/Guardian</div>
+            <div style="flex:1 1 0;display:flex;gap:8px;">
+              <div style="flex:1 1 0;">
+                <div style="border:1px solid #000;height:44px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s3.guardianName)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Name</div>
+              </div>
+              <div style="flex:1.3 1 0;">
+                <div style="border:1px solid #000;height:44px;padding:1px 4px;" class="fw-semibold text-dark d-flex align-items-center justify-content-center text-center text-truncate">${valOrBlank(s3.guardianAddress)}</div>
+                <div class="text-center fw-bold text-dark" style="font-size:6.8pt;">Complete Permanent Mailing Address</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page 2 separator (screen only) -->
+    <div class="d-flex align-items-center justify-content-between my-2 text-muted text-2xs px-1 no-print">
+      <span class="border-top border-secondary-subtle flex-grow-1 me-2"></span>
+      <span class="fw-bold text-uppercase text-secondary"><i class="bi bi-file-earmark-text me-1"></i>Page 2 — MIS 03-01 Classification, Disability &amp; Signature</span>
+      <span class="border-top border-secondary-subtle flex-grow-1 ms-2"></span>
+    </div>
+
+    <!-- PAGE 2: MIS 03-01 (ver. 2021) — No cut line -->
+    <div class="tesda-official-form tesda-print-page tesda-print-page--2 tesda-mis03-page tesda-mis03-page--2">
+      <div class="border border-dark d-flex flex-column" style="flex:1 1 auto;">
+        <!-- 4. Learner/Trainee/Student (Clients) Classification -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          4. Learner/Trainee/Student (Clients) Classification:
+        </div>
+        <table class="tesda-official-table w-100 mb-0" style="border:none;">
+          <tbody>
+            <tr>
+              <td style="width:33.3%;border-left:none;">${renderMisCheck("4Ps Beneficiary", hasClient("4ps"))}</td>
+              <td style="width:33.3%;">${renderMisCheck("Agrarian Reform Beneficiary", hasClient("agrarian"))}</td>
+              <td style="width:33.4%;border-right:none;">${renderMisCheck("Balik Probinsya", hasClient("balik"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("Displaced Workers", hasClient("displaced"))}</td>
+              <td>${renderMisCheck("Drug Dependents Surrenderees/Surrenderers", hasClient("drug"))}</td>
+              <td style="border-right:none;">${renderMisCheck("Family Members of AFP and PNP Killed-in-Action", hasClient("killed"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("Family Members of AFP and PNP Wounded in-Action", hasClient("wounded in-action") || hasClient("afp and pnp wounded"))}</td>
+              <td>${renderMisCheck("Farmers and Fishermen", hasClient("farmer"))}</td>
+              <td style="border-right:none;">${renderMisCheck("Indigenous People & Cultural Communities", hasClient("indigenous"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("Industry Workers", hasClient("industry"))}</td>
+              <td>${renderMisCheck("Inmates and Detainees", hasClient("inmate"))}</td>
+              <td style="border-right:none;">${renderMisCheck("MILF Beneficiary", hasClient("milf"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("Out-of-School-Youth", hasClient("out-of-school"))}</td>
+              <td>${renderMisCheck("Overseas Filipino Workers (OFW) Dependent", hasClient("dependent"))}</td>
+              <td style="border-right:none;">${renderMisCheck("RCEF-RESP", hasClient("rcef"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("Rebel Returnees/Decommissioned Combatants", hasClient("rebel"))}</td>
+              <td>${renderMisCheck("Returning/Repatriated Overseas Filipino Workers (OFW)", hasClient("returning") || hasClient("repatriated"))}</td>
+              <td style="border-right:none;">${renderMisCheck("Student", selectedClients.includes("student"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("TESDA Alumni", hasClient("alumni"))}</td>
+              <td>${renderMisCheck("TVET Trainers", hasClient("trainer"))}</td>
+              <td style="border-right:none;">${renderMisCheck("Uniformed Personnel", hasClient("uniformed"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("Victim of Natural Disasters and Calamities", hasClient("victim") || hasClient("disaster"))}</td>
+              <td>${renderMisCheck("Wounded-in-Action AFP & PNP Personnel", hasClient("wounded-in-action afp"))}</td>
+              <td style="border-right:none;">${renderMisCheck("Others: " + (hasClient("other") ? escapeHtml(s4.selected.find((x) => String(x).toLowerCase().includes("other")) || "") : "________________"), hasClient("other"))}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 5. Type of Disability -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          5. Type of Disability (for Persons with Disability Only): <span class="fst-italic fw-normal">To be filled up by the TESDA personnel</span>
+        </div>
+        <table class="tesda-official-table w-100 mb-0" style="border:none;">
+          <tbody>
+            <tr>
+              <td style="width:33.3%;border-left:none;">${renderMisCheck("Mental/Intellectual", hasDisability("mental"))}</td>
+              <td style="width:33.3%;">${renderMisCheck("Visual Disability", hasDisability("visual"))}</td>
+              <td style="width:33.4%;border-right:none;">${renderMisCheck("Orthopedic (Musculoskeletal) Disability", hasDisability("orthopedic"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("Hearing Disability", hasDisability("hearing"))}</td>
+              <td>${renderMisCheck("Speech Impairment", hasDisability("speech"))}</td>
+              <td style="border-right:none;">${renderMisCheck("Multiple Disabilities, specify" + (s5.otherSpecify ? ": " + s5.otherSpecify : ""), hasDisability("multiple"))}</td>
+            </tr>
+            <tr>
+              <td style="border-left:none;">${renderMisCheck("Psychosocial Disability", hasDisability("psychosocial"))}</td>
+              <td>${renderMisCheck("Disability Due to Chronic Illness", hasDisability("chronic"))}</td>
+              <td style="border-right:none;">${renderMisCheck("Learning Disability", hasDisability("learning"))}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 6. Causes of Disability -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          6. Causes of Disability (for Persons with Disability Only): <span class="fst-italic fw-normal">To be filled up by the TESDA personnel</span>
+        </div>
+        <div class="tesda-flex-row border-bottom border-dark px-2 py-1" style="display:flex;">
+          <div style="flex:1 1 0;">${renderMisCheck("Congenital/Inborn", hasCause("congenital"))}</div>
+          <div style="flex:1 1 0;">${renderMisCheck("Illness", hasCause("illness"))}</div>
+          <div style="flex:1 1 0;">${renderMisCheck("Injury", hasCause("injury"))}</div>
+        </div>
+
+        <!-- 7. Name of Course/Qualification -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          7. Name of Course/Qualification
+        </div>
+        <div class="border-bottom border-dark px-2 py-1 fw-bold text-dark" style="min-height:24px;">
+          ${valOrBlank(s7.course || detail?.program)}
+        </div>
+
+        <!-- 8. Scholarship Package -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          8. If Scholar, What Type of Scholarship Package (TWSP, PESFA, STEP, others)?
+        </div>
+        <div class="border-bottom border-dark px-2 py-1 fw-semibold text-dark" style="min-height:24px;">
+          ${valOrBlank(s8.scholarship)}
+        </div>
+
+        <!-- 9. Privacy Consent and Disclaimer -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          9. Privacy Consent and Disclaimer
+        </div>
+        <div class="border-bottom border-dark px-2 py-1">
+          <div class="fst-italic fw-bold text-dark" style="font-size:7.2pt;line-height:1.25;">
+            I hereby attest that I have read and understood the Privacy Notice of TESDA through its website (<span class="text-decoration-underline" style="color:#1d4ed8;">https://www.tesda.gov.ph</span>)
+            and thereby giving my consent in the processing of my personal information indicated in this Learners Profile. The
+            processing includes scholarships, employment, survey, and all other related TESDA programs that may be beneficial to my
+            qualifications.
+          </div>
+          <div class="d-flex justify-content-center gap-5 mt-1">
+            ${renderMisCheck("Agree", Boolean(s9.privacyConsent))}
+            ${renderMisCheck("Disagree", s9.privacyConsent === false)}
+          </div>
+        </div>
+
+        <!-- 10. Applicant's Signature -->
+        <div class="tesda-mis-section-bar border-bottom border-dark fw-bold px-2 py-0.5">
+          10. Applicant's Signature
+        </div>
+        <div class="px-3 py-2 flex-grow-1 d-flex flex-column justify-content-between">
+          <div class="text-center fst-italic text-dark" style="font-size:7.5pt;">
+            This is to certify that the information stated above is true and correct.
+          </div>
+          <div class="tesda-flex-row flex-grow-1" style="display:flex;align-items:center;gap:18px;">
+            <div style="flex:1 1 0;padding:8px 8px 4px 4px;" class="d-flex flex-column justify-content-center">
+              <div style="display:flex;gap:20px;align-items:flex-start;margin-top:18px;margin-bottom:20px;">
+                <div style="flex:1.5 1 0;" class="text-center">
+                  <div class="border-bottom border-dark fw-bold text-dark text-uppercase" style="min-height:18px;">${escapeHtml(String((s10.signature && s10.signature !== "—" ? s10.signature : "") || detail?.name || [s2.firstName, s2.middleName, s2.lastName, s2.nameExtension].filter((v) => v && v !== "—").join(" ") || "").toUpperCase())}&nbsp;</div>
+                  <div class="fw-bold text-dark mt-1" style="font-size:7.2pt;">APPLICANT'S SIGNATURE OVER PRINTED NAME</div>
+                </div>
+                <div style="flex:1 1 0;" class="text-center">
+                  <div class="border-bottom border-dark fw-semibold text-dark" style="min-height:18px;">${escapeHtml(s10.dateAccomplished && s10.dateAccomplished !== "—" ? s10.dateAccomplished : "")}&nbsp;</div>
+                  <div class="fw-bold text-dark mt-1" style="font-size:7.2pt;">DATE ACCOMPLISHED</div>
+                </div>
+              </div>
+              <div class="fw-bold text-dark mb-2" style="font-size:7.5pt;">Noted by:</div>
+              <div style="display:flex;gap:20px;align-items:flex-start;margin-top:10px;">
+                <div style="flex:1.5 1 0;" class="text-center">
+                  <div class="border-bottom border-dark fw-semibold text-dark" style="min-height:18px;">${escapeHtml(s10.notedBy && s10.notedBy !== "—" ? s10.notedBy : "")}&nbsp;</div>
+                  <div class="fw-bold text-dark mt-1" style="font-size:7.2pt;line-height:1.2;">REGISTRAR/SCHOOL ADMINISTRATOR<br>(Signature Over Printed Name)</div>
+                </div>
+                <div style="flex:1 1 0;" class="text-center">
+                  <div class="border-bottom border-dark fw-semibold text-dark" style="min-height:18px;">${escapeHtml(s10.dateReceived && s10.dateReceived !== "—" ? s10.dateReceived : "")}&nbsp;</div>
+                  <div class="fw-bold text-dark mt-1" style="font-size:7.2pt;">DATE RECEIVED</div>
+                </div>
+              </div>
+            </div>
+            <div style="flex:0 0 135px;width:135px;" class="d-flex flex-column align-items-center gap-2">
+              <div style="width:1in;height:1in;border:1px solid #000;" class="d-flex align-items-center justify-content-center p-1 bg-white">
+                ${thumbPhotoHtml}
+              </div>
+              <div class="text-center">
+                <div style="width:1in;height:0.85in;border:1px solid #000;" class="bg-white"></div>
+                <div class="fw-bold text-dark mt-1" style="font-size:7.5pt;">Right Thumbmark</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 export function printCandidateAssessmentForm(detail) {
   if (!detail) return;
   let printArea = document.getElementById("registrarPrintArea");
@@ -848,11 +1442,28 @@ export function printCandidateAssessmentForm(detail) {
   }
 
   printArea.classList.remove("d-none");
-  printArea.innerHTML = renderAssessmentApplicationProfile(detail);
+  const isAssessmentOnly = detail.formType === "assessment_only" || Boolean(detail.isAssessmentOnly);
+  printArea.innerHTML = isAssessmentOnly
+    ? renderAssessmentApplicationProfile(detail)
+    : renderTrainingRegistrationPrintForm(detail);
+
+  const rawName =
+    detail.name ||
+    detail.assessmentApplication?.header?.signature ||
+    [detail.section2?.firstName, detail.section2?.middleName, detail.section2?.lastName].filter(Boolean).join(" ") ||
+    "applicant";
+  const nameSlug = String(rawName)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "applicant";
+  const prevTitle = document.title;
+  document.title = `${nameSlug}-vtiac`;
 
   const bodyClass = "registrar-print-candidate";
   const cleanup = () => {
     document.body.classList.remove(bodyClass);
+    document.title = prevTitle;
     if (printArea) {
       printArea.innerHTML = "";
       printArea.classList.add("d-none");
@@ -923,11 +1534,13 @@ export function renderAssessmentApplicationProfile(detail) {
   const assessmentTypes = Array.isArray(school.assessmentTypes) ? school.assessmentTypes : [];
   const clientTypes = Array.isArray(sec1.selected) ? sec1.selected : [];
 
-  const photoHtml = `<div class="border border-dark w-100 h-100 d-flex flex-column align-items-center justify-content-center p-1" style="min-height: 80px; max-height: 90px; background: #fff;">
-    <div class="fw-bold text-dark" style="font-size: 0.72rem; letter-spacing: 0.05em;">PICTURE</div>
-    <div class="fst-italic text-muted mt-0.5 text-center" style="font-size: 0.58rem; line-height: 1.15;">
+  const photoHtml = `<div class="border border-dark w-100 h-100 d-flex flex-column align-items-center justify-content-center p-2" style="min-height: 140px; background: #fff;">
+    <div class="fw-bold text-dark" style="font-size: 0.92rem; letter-spacing: 0.04em;">PICTURE</div>
+    <div class="fst-italic text-dark mt-2 text-center" style="font-size: 0.72rem; line-height: 1.35;">
       colored,<br>
-      passport size,
+      passport size,<br>
+      white<br>
+      background
     </div>
   </div>`;
 
@@ -960,68 +1573,71 @@ export function renderAssessmentApplicationProfile(detail) {
     ${incompleteBanner}
     <div class="tesda-official-form tesda-print-page tesda-print-page--1">
       <!-- Top header line -->
-      <div class="tesda-official-form__top-bar mb-1">
-        <span>TESDA-OP-CO-05-F26</span> &nbsp;&nbsp; <span>Rev. 00 — 03/01/17</span>
+      <div class="tesda-official-form__top-bar mb-1" style="display:flex;justify-content:flex-end;">
+        <div class="text-end fw-bold" style="font-size:8px;line-height:1.15;">
+          <div>TESDA-OP-CO-05-F26</div>
+          <div>Rev. 00 &ndash; 03/01/17</div>
+        </div>
       </div>
 
       <!-- Main agency header -->
-      <header class="tesda-official-form__header mb-1">
-        <img src="/static/img/TESDA%20Logo%20official.png" alt="TESDA Logo" class="tesda-official-form__logo" onerror="this.style.display='none'" />
-        <div class="text-center flex-grow-1">
-          <p class="tesda-official-form__agency-en mb-0">TECHNICAL EDUCATION AND SKILLS DEVELOPMENT AUTHORITY</p>
-          <p class="tesda-official-form__agency-fil mb-0">Pangasiwaan sa Edukasyong Teknikal at Pagpapaunlad ng Kasanayan</p>
-          <h2 class="tesda-official-form__title mb-0">APPLICATION FORM</h2>
+      <header class="tesda-official-form__header mb-0" style="display:flex;align-items:center;gap:12px;border:1px solid #000;border-bottom:2.5px solid #000;padding:6px 10px;">
+        <img src="/static/img/TESDA%20Logo%20official.png" alt="TESDA Logo" class="tesda-official-form__logo" style="width:52px;height:52px;object-fit:contain;flex-shrink:0;" onerror="this.style.display='none'" />
+        <div style="flex:1 1 auto;">
+          <p class="tesda-official-form__agency-en mb-0" style="font-size:10.5px;font-weight:800;letter-spacing:0.01em;">TECHNICAL EDUCATION AND SKILLS DEVELOPMENT AUTHORITY</p>
+          <p class="tesda-official-form__agency-fil mb-0" style="font-size:9px;">Pangasiwaan sa Edukasyong Teknikal at Pagpapaunlad ng Kasanayan</p>
         </div>
       </header>
 
-      <!-- Reference number, ULI, Signature & Photo header box -->
-      <div class="border border-dark mb-0">
-        <div class="tesda-flex-row">
-          <div style="flex: 1 1 auto; min-width: 0;" class="border-end border-dark p-1 d-flex flex-column justify-content-between">
+      <!-- APPLICATION FORM title, Reference number, ULI, Signature & Photo header box -->
+      <div class="border border-dark border-top-0 mb-0">
+        <div class="tesda-flex-row" style="display:flex;flex-wrap:nowrap;align-items:stretch;">
+          <div style="flex: 1 1 0; min-width: 0;" class="p-2 d-flex flex-column justify-content-between">
             <div>
-              <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
-                <span class="fw-bold text-2xs text-uppercase" style="white-space: nowrap;">REFERENCE NUMBER :</span>
-                <div class="d-flex flex-wrap align-items-center">
-                  ${renderRefBoxes()}
-                </div>
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+                <span style="display:inline-block;width:9px;height:9px;border:1.5px solid #1d4ed8;flex-shrink:0;"></span>
+                <h2 class="tesda-official-form__title mb-0" style="font-size:20px;font-weight:800;color:#1d4ed8;line-height:1;">APPLICATION FORM</h2>
               </div>
 
-              <div class="d-flex flex-wrap align-items-center gap-1 mb-0.5">
-                <span class="fw-bold text-2xs text-uppercase" style="white-space: nowrap;">UNIQUE LEARNERS IDENTIFIER (ULI):</span>
-                <div class="d-flex flex-wrap align-items-center">
-                  ${renderUliBoxes()}
-                </div>
+              <div style="display:flex;flex-wrap:nowrap;align-items:flex-start;gap:0;margin-bottom:10px;">
+                <span class="fw-bold text-uppercase" style="font-size:9px;white-space:nowrap;border:1px solid #000;padding:2px 8px;height:18px;display:inline-flex;align-items:center;margin-right:2px;">REFERENCE NUMBER :</span>
+                ${renderRefBoxes()}
               </div>
-              <div class="text-center fst-italic text-muted mb-1" style="font-size: 0.6rem;">to be filled - out by the Processing Officer</div>
+
+              <div style="margin-bottom:4px;">
+                <div class="fw-bold text-uppercase" style="font-size:8.5px;margin-bottom:3px;">UNIQUE LEARNERS IDENTIFIER (ULI):</div>
+                ${renderUliBoxes()}
+              </div>
+              <div class="text-end fst-italic text-dark mb-3" style="font-size: 8px; padding-right: 12px;">to be filled &ndash; out by the Processing Officer</div>
             </div>
 
-            <div class="tesda-flex-row pt-1 border-top border-dark">
-              <div style="flex: 0 0 50%; max-width: 50%;" class="text-center px-2">
-                <div class="border-bottom border-dark pb-0.5 fw-bold small text-dark">${escapeHtml(header.signature || detail.name || "—")}</div>
-                <div class="text-muted mt-0.5" style="font-size: 0.65rem;">Applicant's Signature</div>
+            <div class="tesda-flex-row pt-2" style="display:flex;flex-wrap:nowrap;align-items:flex-end;">
+              <div style="flex: 0 0 50%; max-width: 50%;" class="text-center px-3">
+                <div class="border-bottom border-dark pb-0.5 fw-bold small text-dark" style="min-height: 16px;">&nbsp;</div>
+                <div class="text-dark mt-0.5" style="font-size: 0.72rem;">Applicant's Signature</div>
               </div>
-              <div style="flex: 0 0 50%; max-width: 50%;" class="text-center px-2">
-                <div class="border-bottom border-dark pb-0.5 fw-bold small text-dark">${escapeHtml(header.dateOfApplication || detail.section1?.entryDate || "—")}</div>
-                <div class="text-muted mt-0.5" style="font-size: 0.65rem;">Date of Application</div>
+              <div style="flex: 0 0 50%; max-width: 50%;" class="text-center px-3">
+                <div class="border-bottom border-dark pb-0.5 fw-bold small text-dark" style="min-height: 16px;">${escapeHtml(header.dateOfApplication || detail.section1?.entryDate || "—")}</div>
+                <div class="text-dark mt-0.5" style="font-size: 0.72rem;">Date of Application</div>
               </div>
             </div>
           </div>
 
-          <div class="p-1 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 100px; background: #fff;">
+          <div class="p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 128px; flex: 0 0 128px; background: #fff;">
             ${photoHtml}
           </div>
         </div>
       </div>
 
       <!-- Training Center & Assessment Applied for -->
-      <div class="border border-dark border-top-0 p-1">
-        <div class="mb-0.5"><span class="fw-bold text-primary">Name of School/Training Center/Company:</span> <span class="fw-semibold text-dark ms-1">${escapeHtml(school.name || "Valiant Technical Institute and Assessment Center, Inc.")}</span></div>
-        <div class="mb-0.5"><span class="fw-bold text-primary">Address:</span> <span class="fw-semibold text-dark ms-1">${escapeHtml(school.address || "Bangoy St., Salvacion, Panabo, Philippines, 8105")}</span></div>
-        <div class="mb-0.5"><span class="fw-bold text-primary">Title of Assessment applied for:</span> <span class="fw-bold text-primary ms-1">${escapeHtml(school.assessmentTitle || detail.program || "—")}</span></div>
-        <div class="d-flex flex-wrap align-items-center gap-3 mt-1 pt-0.5 border-top border-secondary-subtle">
-          ${renderCheck("Full Qualification", assessmentTypes.includes("full_qualification"))}
-          ${renderCheck("COC", assessmentTypes.includes("coc"))}
-          ${renderCheck("Renewal", assessmentTypes.includes("renewal"))}
+      <div class="border border-dark border-top-0">
+        <div class="p-1 border-bottom border-dark"><span class="fw-bold text-primary">Name of School/Training Center/Company:</span> <span class="fw-semibold text-dark ms-1">${escapeHtml(school.name || "Valiant Technical Institute and Assessment Center, Inc.")}</span></div>
+        <div class="p-1 border-bottom border-dark"><span class="fw-bold text-primary">Address:</span> <span class="fw-semibold text-dark ms-1">${escapeHtml(school.address || "Bangoy St., Salvacion, Panabo, Philippines, 8105")}</span></div>
+        <div class="p-1 border-bottom border-dark"><span class="fw-bold text-primary">Title of Assessment applied for:</span> <span class="fw-bold text-dark ms-1">${escapeHtml(school.assessmentTitle || detail.program || "—")}</span></div>
+        <div class="tesda-flex-row" style="display:flex;flex-wrap:nowrap;">
+          <div style="flex:1 1 0;" class="p-1 border-end border-dark d-flex justify-content-center">${renderCheck("Full Qualification", assessmentTypes.includes("full_qualification"))}</div>
+          <div style="flex:1 1 0;" class="p-1 border-end border-dark d-flex justify-content-center">${renderCheck("COC", assessmentTypes.includes("coc"))}</div>
+          <div style="flex:1 1 0;" class="p-1 d-flex justify-content-center">${renderCheck("Renewal", assessmentTypes.includes("renewal"))}</div>
         </div>
       </div>
 
@@ -1030,12 +1646,12 @@ export function renderAssessmentApplicationProfile(detail) {
         <div class="bg-light px-2 py-0.5 border-bottom border-dark fw-bold text-primary tesda-section-title">
           1. Client Type
         </div>
-        <div class="p-1 d-flex flex-wrap gap-3 align-items-center">
-          ${renderCheck("TVET Graduating Student", clientTypes.includes("tvet_graduating"))}
-          ${renderCheck("TVET graduate", clientTypes.includes("tvet_graduate"))}
-          ${renderCheck("Industry worker", clientTypes.includes("industry_worker"))}
-          ${renderCheck("K-12", clientTypes.includes("k12"))}
-          ${renderCheck("OFW", clientTypes.includes("ofw"))}
+        <div class="tesda-flex-row" style="display:flex;flex-wrap:nowrap;">
+          <div style="flex:1.4 1 0;white-space:nowrap;" class="p-1 border-end border-dark">${renderCheck("TVET Graduating Student", clientTypes.includes("tvet_graduating"))}</div>
+          <div style="flex:1 1 0;white-space:nowrap;" class="p-1 border-end border-dark">${renderCheck("TVET graduate", clientTypes.includes("tvet_graduate"))}</div>
+          <div style="flex:1.1 1 0;white-space:nowrap;" class="p-1 border-end border-dark">${renderCheck("Industry worker", clientTypes.includes("industry_worker"))}</div>
+          <div style="flex:0.7 1 0;white-space:nowrap;" class="p-1 border-end border-dark">${renderCheck("K-12", clientTypes.includes("k12"))}</div>
+          <div style="flex:0.7 1 0;white-space:nowrap;" class="p-1">${renderCheck("OFW", clientTypes.includes("ofw"))}</div>
         </div>
       </div>
 
@@ -1060,16 +1676,16 @@ export function renderAssessmentApplicationProfile(detail) {
               </tr>
               <tr>
                 <td class="tesda-name-label">MIDDLE NAME</td>
-                <td class="p-0.5">
-                  <div class="d-flex flex-wrap align-items-center gap-1">
-                    ${renderLetterBoxes(nameObj.middleName, 18)}
-                    <div class="d-flex align-items-center gap-0.5 ms-1">
+                <td class="p-0.5" style="overflow: hidden;">
+                  <div class="d-flex flex-nowrap align-items-center gap-1 w-100" style="min-width: 0;">
+                    <div style="flex: 1 1 0; min-width: 0;">${renderLetterBoxes(nameObj.middleName, 18)}</div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
                       <span class="text-2xs text-muted" style="white-space: nowrap;">middle initial:</span>
-                      <span class="tesda-char-box bg-light fw-bold">${escapeHtml(nameObj.middleInitial || (nameObj.middleName ? nameObj.middleName[0] : ""))}</span>
+                      <span class="tesda-char-box bg-light fw-bold" style="width: auto !important; min-width: 18px; padding: 0 2px;">${escapeHtml(nameObj.middleInitial || (nameObj.middleName ? nameObj.middleName[0] : ""))}</span>
                     </div>
-                    <div class="d-flex align-items-center gap-0.5 ms-1">
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
                       <span class="text-2xs text-muted" style="white-space: nowrap;">extension:</span>
-                      <span class="tesda-char-box bg-light fw-bold px-1" style="width: auto; min-width: 1.4rem;">${escapeHtml(nameObj.nameExtension || "")}</span>
+                      <span class="tesda-char-box bg-light fw-bold px-1" style="width: auto !important; min-width: 1.6rem;">${escapeHtml(nameObj.nameExtension || "")}</span>
                     </div>
                   </div>
                 </td>
@@ -1152,14 +1768,14 @@ export function renderAssessmentApplicationProfile(detail) {
           </div>
 
           <!-- 2.7 Contact Number(s) -->
-          <div style="flex: 0 0 28%; max-width: 28%;" class="p-1 border-end border-dark">
-            <span class="text-2xs text-muted d-block mb-0.5 fw-bold">2.7. Contact Number(s)</span>
-            <div class="d-flex flex-column gap-0.5 small">
-              <div><span class="text-muted text-2xs">Tel:</span> <span class="fw-medium">${escapeHtml(contact.tel)}</span></div>
-              <div><span class="text-muted text-2xs">Mobile:</span> <span class="fw-bold">${escapeHtml(contact.mobile)}</span></div>
-              <div class="text-truncate" title="${escapeHtml(contact.email)}"><span class="text-muted text-2xs">E-mail:</span> <span class="fw-medium">${escapeHtml(contact.email)}</span></div>
-              <div><span class="text-muted text-2xs">Fax:</span> <span class="fw-medium">${escapeHtml(contact.fax)}</span></div>
-              <div><span class="text-muted text-2xs">Others:</span> <span class="fw-medium">${escapeHtml(contact.others)}</span></div>
+          <div style="flex: 0 0 28%; max-width: 28%;" class="border-end border-dark d-flex flex-column">
+            <span class="text-2xs text-muted d-block px-1 py-0.5 fw-bold border-bottom border-dark">2.7. Contact Number(s)</span>
+            <div class="d-flex flex-column small flex-grow-1">
+              <div class="px-1 py-0.5 border-bottom border-dark"><span class="text-muted text-2xs">Tel:</span> <span class="fw-medium">${escapeHtml(contact.tel)}</span></div>
+              <div class="px-1 py-0.5 border-bottom border-dark"><span class="text-muted text-2xs">Mobile:</span> <span class="fw-bold">${escapeHtml(contact.mobile)}</span></div>
+              <div class="px-1 py-0.5 border-bottom border-dark text-truncate" title="${escapeHtml(contact.email)}"><span class="text-muted text-2xs">E-mail:</span> <span class="fw-medium">${escapeHtml(contact.email)}</span></div>
+              <div class="px-1 py-0.5 border-bottom border-dark"><span class="text-muted text-2xs">Fax:</span> <span class="fw-medium">${escapeHtml(contact.fax)}</span></div>
+              <div class="px-1 py-0.5"><span class="text-muted text-2xs">Others:</span> <span class="fw-medium">${escapeHtml(contact.others)}</span></div>
             </div>
           </div>
 
@@ -1191,30 +1807,35 @@ export function renderAssessmentApplicationProfile(detail) {
         </div>
 
         <!-- 2.10 - 2.12 Birth Date, Birth Place, Age -->
-        <div class="tesda-flex-row p-1 align-items-center">
-          <div style="flex: 0 0 40%; max-width: 40%;" class="d-flex align-items-center gap-1 border-end border-dark pe-2">
-            <span class="text-2xs text-muted text-nowrap">2.10 Birth date (mm/dd/yy):</span>
-            <div class="d-flex align-items-center gap-0.5">
-              <span class="tesda-char-box bg-light fw-bold">${escapeHtml(birth.mm || "MM")}</span> /
-              <span class="tesda-char-box bg-light fw-bold">${escapeHtml(birth.dd || "DD")}</span> /
-              <span class="tesda-char-box bg-light fw-bold" style="width: auto; min-width: 1.6rem; padding: 0 2px;">${escapeHtml(birth.yy || "YY")}</span>
+        ${(() => {
+          const mm = String(birth.mm || "").padStart(2, "0").slice(-2);
+          const dd = String(birth.dd || "").padStart(2, "0").slice(-2);
+          const yy = String(birth.yy || "").slice(-2).padStart(2, "0");
+          const hasBirth = Boolean(birth.mm || birth.dd || birth.yy);
+          const bChars = hasBirth ? [mm[0], mm[1], dd[0], dd[1], yy[0], yy[1]] : ["M", "M", "D", "D", "Y", "Y"];
+          return `<div class="tesda-flex-row align-items-stretch" style="display:flex;flex-wrap:nowrap;">
+            <div class="px-1 py-0.5 border-end border-dark d-flex align-items-center text-nowrap">
+              <span class="text-2xs text-dark">2.10 &nbsp;Birth date (mm/dd/yy):</span>
             </div>
-          </div>
-          <div style="flex: 0 0 45%; max-width: 45%;" class="d-flex align-items-center gap-1 border-end border-dark px-2">
-            <span class="text-2xs text-muted text-nowrap">2.11 Birth place:</span>
-            <span class="fw-semibold small text-dark text-truncate">${escapeHtml(birth.birthplace)}</span>
-          </div>
-          <div style="flex: 0 0 15%; max-width: 15%;" class="d-flex align-items-center gap-1 ps-2">
-            <span class="text-2xs text-muted text-nowrap">2.12 Age:</span>
-            <span class="fw-bold small text-dark">${escapeHtml(birth.age)}</span>
-          </div>
-        </div>
+            ${bChars.map((ch) => `<div style="flex:0 0 22px;width:22px;" class="border-end border-dark d-flex align-items-center justify-content-center fw-bold small ${hasBirth ? "text-dark" : "text-muted"}">${escapeHtml(ch)}</div>`).join("")}
+            <div class="px-1 py-0.5 border-end border-dark d-flex align-items-center text-nowrap">
+              <span class="text-2xs text-dark">2.11 &nbsp;Birth place:</span>
+            </div>
+            <div style="flex: 1 1 0; min-width: 0;" class="px-1 py-0.5 border-end border-dark d-flex align-items-center">
+              <span class="fw-semibold small text-dark text-truncate">${escapeHtml(birth.birthplace)}</span>
+            </div>
+            <div style="flex: 0 0 14%; max-width: 14%;" class="px-1 py-0.5 d-flex align-items-center gap-1">
+              <span class="text-2xs text-dark text-nowrap">2.12 &nbsp;Age:</span>
+              <span class="fw-bold small text-dark">${escapeHtml(birth.age)}</span>
+            </div>
+          </div>`;
+        })()}
       </div>
 
       <!-- 3. Work Experience -->
       <div class="border border-dark border-top-0 mb-0">
         <div class="bg-light px-2 py-0.5 border-bottom border-dark fw-bold text-primary tesda-section-title">
-          3. Work Experience <span class="fw-normal text-muted" style="font-size: 0.72rem;">(National Qualification-related)</span>
+          3. Work Experience <span class="fw-bold text-primary" style="font-size: 0.85em;">(National Qualification-related)</span>
         </div>
         <div class="table-responsive mb-0">
           <table class="tesda-official-table w-100 mb-0">
@@ -1233,8 +1854,8 @@ export function renderAssessmentApplicationProfile(detail) {
             </tbody>
           </table>
         </div>
-        <div class="px-2 py-0.5 text-muted fst-italic" style="font-size: 0.62rem;">(For more information, please use separate sheet)</div>
       </div>
+      <div class="px-1 pt-0.5 text-dark fst-italic" style="font-size: 0.68rem;">(For more information, please use separate sheet)</div>
     </div>
 
     <!-- Page 2 separator (screen only) -->

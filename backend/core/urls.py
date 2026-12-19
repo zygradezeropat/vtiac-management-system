@@ -25,5 +25,7 @@ urlpatterns = [
     ),
     path("api/notifications/<int:notification_id>/read/", notification_mark_read, name="portal_notification_mark_read"),
     path("api/calendar/events/", views.calendar_events_api, name="calendar_events_api"),
+    path("api/calendar/events/save/", views.calendar_event_save_api, name="calendar_event_save_api"),
+    path("api/calendar/events/delete/", views.calendar_event_delete_api, name="calendar_event_delete_api"),
     path("favicon.ico", RedirectView.as_view(url="/static/img/favicon.ico", permanent=False), name="favicon"),
 ]

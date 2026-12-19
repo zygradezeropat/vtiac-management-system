@@ -121,3 +121,37 @@ class PortalNotification(models.Model):
     @property
     def is_read(self):
         return self.read_at is not None
+
+
+class InstitutionalCalendarEvent(models.Model):
+    """Admin-managed institutional events and announcements shown on portal calendars."""
+
+    class Kind(models.TextChoices):
+        EVENT = "event", "Event"
+        ANNOUNCEMENT = "announcement", "Announcement"
+
+    kind = models.CharField(
+        max_length=20,
+        choices=Kind.choices,
+        default=Kind.EVENT,
+        db_index=True,
+    )
+    title = models.CharField(max_length=160)
+    event_date = models.DateField(db_index=True)
+    time_label = models.CharField(max_length=80, blank=True)
+    details = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_calendar_events",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["event_date", "-created_at"]
+
+    def __str__(self):
+        return f"[{self.get_kind_display()}] {self.title} ({self.event_date})"

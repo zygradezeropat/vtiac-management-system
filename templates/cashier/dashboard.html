@@ -17,7 +17,6 @@
       </div>
       <div class="d-flex align-items-baseline gap-2 flex-wrap">
         <h2 class="h4 fw-bold text-dark mb-0" id="totalCollections">₱0</h2>
-        <span class="badge bg-success-subtle text-success text-2xs rounded-pill cashier-stat-label">Collected</span>
       </div>
     </a>
   </div>
@@ -31,12 +30,11 @@
       </div>
       <div class="d-flex align-items-baseline gap-2 flex-wrap">
         <h2 class="h4 fw-bold text-dark mb-0" id="todayTransactions">0</h2>
-        <span class="badge bg-primary-subtle text-primary text-2xs rounded-pill cashier-stat-label">Today</span>
       </div>
     </a>
   </div>
   <div class="col">
-    <button type="button" id="showFullPaymentsBtn" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-start w-100 cashier-stat-card">
+    <a href="{% url 'cashier_module' module='students' %}" id="showFullPaymentsBtn" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-start w-100 text-decoration-none d-block cashier-stat-card">
       <div class="d-flex align-items-center justify-content-between mb-2 w-100">
         <span class="text-xs text-uppercase fw-bold text-muted">Full Payments</span>
         <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
@@ -45,9 +43,8 @@
       </div>
       <div class="d-flex align-items-baseline gap-2 flex-wrap">
         <h2 class="h4 fw-bold text-dark mb-0" id="fullPaymentCount">0</h2>
-        <span class="badge bg-success-subtle text-success text-2xs rounded-pill" id="fullPaymentAmount">₱0</span>
       </div>
-    </button>
+    </a>
   </div>
   <div class="col">
     <button type="button" id="showPartialPaymentsBtn" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-start w-100 cashier-stat-card">
@@ -59,7 +56,6 @@
       </div>
       <div class="d-flex align-items-baseline gap-2 flex-wrap">
         <h2 class="h4 fw-bold text-dark mb-0" id="partialPaymentCount">0</h2>
-        <span class="badge bg-warning-subtle text-warning-emphasis text-2xs rounded-pill" id="partialPaymentAmount">₱0</span>
       </div>
     </button>
   </div>
@@ -73,7 +69,6 @@
       </div>
       <div class="d-flex align-items-baseline gap-2 flex-wrap">
         <h2 class="h4 fw-bold text-dark mb-0" id="weeklyTotal">₱0</h2>
-        <span class="badge bg-info-subtle text-info-emphasis text-2xs rounded-pill cashier-stat-label">Weekly</span>
       </div>
     </a>
   </div>
@@ -119,22 +114,37 @@
   </div>
 </section>
 
-<section class="cashier-quick-actions mb-4" aria-label="Quick actions">
-  <button type="button" class="cashier-action-card" id="newPaymentBtn">
-    <div class="cashier-action-icon cashier-action-icon--emerald"><i class="bi bi-plus-lg" aria-hidden="true"></i></div>
-    <h3>New Payment</h3>
-    <p>Process student payment</p>
-  </button>
-  <a href="{% url 'cashier_module' module='reports' %}" class="cashier-action-card">
-    <div class="cashier-action-icon cashier-action-icon--blue"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></div>
-    <h3>Generate Report</h3>
-    <p>View collection reports</p>
-  </a>
-  <a href="{% url 'cashier_module' module='history' %}" class="cashier-action-card">
-    <div class="cashier-action-icon cashier-action-icon--purple"><i class="bi bi-printer" aria-hidden="true"></i></div>
-    <h3>Print Receipt</h3>
-    <p>Reprint official receipts</p>
-  </a>
+<section class="row g-3 mb-4" aria-label="Quick actions">
+  <div class="col-md-4">
+    <button type="button" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-start w-100 cashier-stat-card" id="newPaymentBtn">
+      <div class="d-flex align-items-center justify-content-between w-100">
+        <span class="h6 fw-bold text-dark mb-0">New Payment</span>
+        <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+          <i class="bi bi-plus-lg fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+    </button>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'cashier_module' module='reports' %}" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-decoration-none d-flex justify-content-center cashier-stat-card">
+      <div class="d-flex align-items-center justify-content-between w-100">
+        <span class="h6 fw-bold text-dark mb-0">Generate Report</span>
+        <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+          <i class="bi bi-file-earmark-text fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'cashier_module' module='history' %}" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-decoration-none d-flex justify-content-center cashier-stat-card">
+      <div class="d-flex align-items-center justify-content-between w-100">
+        <span class="h6 fw-bold text-dark mb-0">Print Receipt</span>
+        <div class="rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background: #f3e8ff; color: #7e22ce;">
+          <i class="bi bi-printer fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+    </a>
+  </div>
 </section>
 
 <!-- Visual Analytics Grid -->

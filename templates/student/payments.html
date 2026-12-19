@@ -19,86 +19,122 @@
 </div>
 {% endif %}
 
-<div class="student-enroll-list student-payments-panel">
-  <section class="student-panel student-enroll-card">
-    <div class="student-pay-card__head">
-      <span class="student-req-card__icon"><i class="bi bi-credit-card" aria-hidden="true"></i></span>
-      <div>
+<div class="d-flex flex-column gap-3">
+  <section class="student-panel student-enroll-card p-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <span class="student-req-card__icon"><i class="bi bi-credit-card" aria-hidden="true"></i></span>
         <h2 class="student-pay-card__title mb-0">Statement of Account</h2>
-        <p class="student-pay-card__subtitle mb-0">Your enrollment fees and payment summary</p>
       </div>
-    </div>
-
-    <h3 class="student-pay-section-label">Total Fees</h3>
-    <ul class="student-pay-fee-list list-unstyled mb-0">
-      {% for line in fee_lines %}
-      <li class="student-pay-fee-list__item">
-        <span>{{ line.label }}</span>
-        <span class="student-pay-fee-list__amount">
-          {{ line.amount_display }}
-          {% if line.paid_display %}
-          <span class="student-pay-fee-list__meta d-block small text-muted">
-            Paid {{ line.paid_display }} · Balance {{ line.balance_display }}
-          </span>
-          {% endif %}
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        {% if is_fully_paid %}
+        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-semibold" style="font-size: 0.72rem;">
+          <i class="bi bi-check-circle-fill me-1"></i>PAID IN FULL
         </span>
-      </li>
-      {% endfor %}
-    </ul>
-
-    {% if has_cashier_payments %}
-    <p class="student-pay-section-label mt-3 mb-1">Amount paid (cashier)</p>
-    <p class="mb-2 text-muted small">{{ paid_display }} recorded at the VTIAC cashier.</p>
-    {% endif %}
-
-    <div class="student-pay-balance">
-      <span class="student-pay-balance__label">Remaining Balance</span>
-      <span class="student-pay-balance__amount">{{ balance_display }}</span>
-    </div>
-  </section>
-
-  {% if cashier_payments %}
-  <section class="student-panel student-enroll-card" id="cashier-payments-section">
-    <div class="student-pay-card__head">
-      <span class="student-req-card__icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
-      <div>
-        <h2 class="student-pay-card__title mb-0">Cashier payments</h2>
-        <p class="student-pay-card__subtitle mb-0">Payments recorded by the cashier office</p>
+        {% else %}
+        <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1 fw-semibold" style="font-size: 0.72rem;">
+          <i class="bi bi-clock me-1"></i>BALANCE DUE
+        </span>
+        {% endif %}
+        {% if reference_id %}
+        <span class="text-muted small">Ref: {{ reference_id }}</span>
+        {% endif %}
       </div>
     </div>
-    <ul class="student-pay-proof-list list-unstyled mb-0">
-      {% for row in cashier_payments %}
-      <li class="student-pay-proof-list__item">
-        <div class="student-pay-proof-list__info">
-          <i class="bi bi-receipt-cutoff text-success me-2" aria-hidden="true"></i>
-          <div>
-            <p class="student-pay-proof-list__name mb-0">{{ row.control_number }}{% if row.or_number %} · OR {{ row.or_number }}{% endif %}</p>
-            <p class="student-pay-proof-list__meta mb-0">
-              {{ row.recorded_display }} · {{ row.particulars_summary }} · {{ row.status }}
-            </p>
-            <p class="student-pay-proof-list__meta mb-0">
-              Paid {{ row.paid_display }} of {{ row.total_display }}
-              {% if row.balance_display != "₱0.00" %} · Balance {{ row.balance_display }}{% endif %}
-            </p>
+
+    <div class="row g-4">
+      <!-- Left: Itemized Fees -->
+      <div class="col-md-6 pe-md-4 border-md-end">
+        <h3 class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.72rem; letter-spacing: 0.04em;">Itemized Fees</h3>
+        <ul class="list-unstyled mb-0">
+          {% for line in fee_lines %}
+          <li class="d-flex align-items-center justify-content-between py-2 border-bottom">
+            <span class="text-dark small">{{ line.label }}</span>
+            <span class="fw-semibold text-dark small">{{ line.amount_display }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="d-flex align-items-center justify-content-between pt-3">
+          <span class="fw-bold text-dark">Total Fees Due</span>
+          <span class="fw-bold text-dark fs-5">{{ total_display }}</span>
+        </div>
+      </div>
+
+      <!-- Right: Payments & Balance -->
+      <div class="col-md-6 ps-md-4 d-flex flex-column justify-content-between">
+        <div>
+          <h3 class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.72rem; letter-spacing: 0.04em;">Payments &amp; Balance</h3>
+          <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+            <span class="text-dark small">Total Amount Due</span>
+            <span class="fw-semibold text-dark small">{{ total_display }}</span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+            <span class="text-dark small">Amount Paid (Cashier)</span>
+            {% if has_cashier_payments %}
+            <span class="fw-semibold text-success small"><i class="bi bi-check-circle me-1"></i>-{{ paid_display }}</span>
+            {% else %}
+            <span class="fw-semibold text-muted small">{{ paid_display }}</span>
+            {% endif %}
           </div>
         </div>
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
 
-  <section class="student-panel student-enroll-card" id="enrollment-form-section">
-    <div class="student-pay-card__head">
-      <span class="student-req-card__icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
-      <div>
-        <h2 class="student-pay-card__title mb-0">Enrollment Form</h2>
-        <p class="student-pay-card__subtitle mb-0">Learner's Profile Form (TESDA) — required before payment proof</p>
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 mt-3 rounded-3 border {% if is_fully_paid %}bg-success-subtle border-success-subtle{% else %}bg-warning-subtle border-warning-subtle{% endif %}">
+          <span class="fw-bold text-dark">Remaining Balance</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="fw-bold fs-5 {% if is_fully_paid %}text-success{% else %}text-danger{% endif %}">{{ balance_display }}</span>
+            {% if is_fully_paid %}
+            <span class="badge rounded-pill bg-white text-success border border-success-subtle px-2.5 py-1 fw-medium" style="font-size: 0.72rem;">
+              <i class="bi bi-check-circle me-1"></i>Fully Paid &bull; No Balance Due
+            </span>
+            {% endif %}
+          </div>
+        </div>
       </div>
-      <span class="student-pay-status-badge student-pay-status-badge--{{ enrollment_form_status_class }}">
-        {{ enrollment_form_status_label }}
-      </span>
     </div>
+  </section>
+
+  <div class="row g-3 align-items-stretch">
+    <div class="col-lg-6 d-flex flex-column gap-3">
+      {% if cashier_payments %}
+      <section class="student-panel student-enroll-card mb-0" id="cashier-payments-section">
+        <div class="student-pay-card__head align-items-center">
+          <span class="student-req-card__icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+          <div>
+            <h2 class="student-pay-card__title mb-0">Cashier Payments</h2>
+          </div>
+        </div>
+        <ul class="student-pay-proof-list list-unstyled mb-0">
+          {% for row in cashier_payments %}
+          <li class="student-pay-proof-list__item">
+            <div class="student-pay-proof-list__info">
+              <i class="bi bi-receipt-cutoff text-success me-2" aria-hidden="true"></i>
+              <div>
+                <p class="student-pay-proof-list__name mb-0">{{ row.control_number }}{% if row.or_number %} &middot; OR {{ row.or_number }}{% endif %}</p>
+                <p class="student-pay-proof-list__meta mb-0">
+                  {{ row.recorded_display }} &middot; {{ row.particulars_summary }} &middot; {{ row.status }}
+                </p>
+                <p class="student-pay-proof-list__meta mb-0">
+                  Paid {{ row.paid_display }} of {{ row.total_display }}
+                  {% if row.balance_display != "₱0.00" %} &middot; Balance {{ row.balance_display }}{% endif %}
+                </p>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      <section class="student-panel student-enroll-card flex-grow-1 mb-0" id="enrollment-form-section">
+        <div class="student-pay-card__head align-items-center">
+          <span class="student-req-card__icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+          <div>
+            <h2 class="student-pay-card__title mb-0">Enrollment Form</h2>
+          </div>
+          <span class="student-pay-status-badge student-pay-status-badge--{{ enrollment_form_status_class }}">
+            {{ enrollment_form_status_label }}
+          </span>
+        </div>
 
     {% if enrollment_form_complete %}
     <div class="student-pay-enroll-summary">
@@ -117,9 +153,11 @@
       <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
     </a>
     {% endif %}
-  </section>
+      </section>
+    </div>
 
-  <section class="student-panel student-enroll-card" id="proof-of-payment-section">
+    {% comment %}
+    <section class="student-panel student-enroll-card" id="proof-of-payment-section">
     <div class="student-pay-card__head">
       <span class="student-req-card__icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
       <div>
@@ -215,15 +253,16 @@
     {% endif %}
     {% endif %}
   </section>
+    {% endcomment %}
 
-  <section class="student-panel student-enroll-card">
-    <div class="student-pay-card__head">
-      <span class="student-req-card__icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
-      <div>
-        <h2 class="student-pay-card__title mb-0">Payment Instructions</h2>
-        <p class="student-pay-card__subtitle mb-0">Complete your payment physically and save your receipt</p>
-      </div>
-    </div>
+    <div class="col-lg-6">
+      <section class="student-panel student-enroll-card h-100 mb-0">
+        <div class="student-pay-card__head align-items-center">
+          <span class="student-req-card__icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+          <div>
+            <h2 class="student-pay-card__title mb-0">Payment Instructions</h2>
+          </div>
+        </div>
 
     <div class="student-pay-info-banner">
       <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
@@ -239,7 +278,7 @@
       <p class="fw-bold mb-2">Your Responsibilities:</p>
       <ul class="mb-0">
         <li>Keep a copy of your payment receipt</li>
-        <li>Upload your receipt or screenshot in the Proof of Payment section above</li>
+        {# <li>Upload your receipt or screenshot in the Proof of Payment section above</li> #}
         <li>Present your receipt during onsite or manual verification</li>
         <li>Ensure all payment details are accurate and legible</li>
       </ul>
@@ -248,7 +287,9 @@
     <p class="student-pay-disclaimer mb-0">
       This system provides payment guidance only. All payments must be processed physically at the cashier office.
     </p>
-  </section>
+      </section>
+    </div>
+  </div>
 </div>
 
 {% include "components/student/layout_end.html" %}

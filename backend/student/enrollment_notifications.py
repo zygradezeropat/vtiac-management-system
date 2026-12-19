@@ -28,6 +28,73 @@ def _resolve_recipient_email(profile=None, reg=None, user=None) -> str:
     return (email or "").strip()
 
 
+def send_registrar_action_email(
+    recipient_email: str,
+    *,
+    subject: str,
+    student_name: str,
+    badge_label: str,
+    body_text: str,
+    reason_text: str = "",
+    is_rejected: bool = False,
+    action_url: str = f"{PORTAL_BASE_URL}/",
+    action_label: str = "Open VTIAC Portal",
+) -> tuple[bool, str]:
+    """Send a registrar approval/rejection email synchronously and return (sent, error)."""
+    import logging
+    from django.conf import settings
+    from django.core.mail import send_mail
+    from django.template.loader import render_to_string
+
+    recipient_email = (recipient_email or "").strip()
+    if not recipient_email:
+        return False, "No email address on file for this student."
+
+    plain_parts = [f"Dear {student_name},", "", body_text]
+    if reason_text:
+        plain_parts.extend(["", f"{'Reason / Required Action' if is_rejected else 'Details'}: {reason_text}"])
+    plain_parts.extend(
+        [
+            "",
+            f"Portal Link: {action_url}",
+            f"Website: {PORTAL_BASE_URL}/",
+            "",
+            "— Office of the Registrar",
+            "Valiant Technical Institute and Assessment Center, Inc.",
+        ]
+    )
+    plain_message = "\n".join(plain_parts)
+    context = {
+        "email_subject": subject,
+        "student_name": student_name,
+        "badge_label": badge_label,
+        "body_text": body_text,
+        "reason_text": reason_text,
+        "is_rejected": is_rejected,
+        "action_url": action_url,
+        "action_label": action_label,
+    }
+    try:
+        html_message = render_to_string("emails/registrar_action_notice.html", context)
+        send_mail(
+            subject=subject,
+            message=plain_message,
+            html_message=html_message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[recipient_email],
+            fail_silently=False,
+        )
+        return True, ""
+    except Exception as exc:
+        logging.getLogger(__name__).error(
+            "[EMAIL FAILED] Could not send registrar action email to %s: %s",
+            recipient_email,
+            exc,
+            exc_info=True,
+        )
+        return False, "Server busy — email could not be sent."
+
+
 def send_registrar_action_email_in_background(
     recipient_email: str,
     *,
@@ -43,58 +110,25 @@ def send_registrar_action_email_in_background(
     """Send a registrar approval/rejection email asynchronously without blocking HTTP response."""
     recipient_email = (recipient_email or "").strip()
     if not recipient_email:
-        return
+        return False, "No email address on file for this student."
 
     import threading
-    import logging
 
     def _worker():
         from django.db import close_old_connections
-        from django.conf import settings
-        from django.core.mail import send_mail
-        from django.template.loader import render_to_string
 
         close_old_connections()
-        plain_parts = [f"Dear {student_name},", "", body_text]
-        if reason_text:
-            plain_parts.extend(["", f"{'Reason / Required Action' if is_rejected else 'Details'}: {reason_text}"])
-        plain_parts.extend(
-            [
-                "",
-                f"Portal Link: {action_url}",
-                f"Website: {PORTAL_BASE_URL}/",
-                "",
-                "— Office of the Registrar",
-                "Valiant Technical Institute and Assessment Center, Inc.",
-            ]
-        )
-        plain_message = "\n".join(plain_parts)
-        context = {
-            "email_subject": subject,
-            "student_name": student_name,
-            "badge_label": badge_label,
-            "body_text": body_text,
-            "reason_text": reason_text,
-            "is_rejected": is_rejected,
-            "action_url": action_url,
-            "action_label": action_label,
-        }
         try:
-            html_message = render_to_string("emails/registrar_action_notice.html", context)
-            send_mail(
-                subject=subject,
-                message=plain_message,
-                html_message=html_message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[recipient_email],
-                fail_silently=False,
-            )
-        except Exception as exc:
-            logging.getLogger(__name__).error(
-                "[EMAIL FAILED] Could not send registrar action email to %s: %s",
+            send_registrar_action_email(
                 recipient_email,
-                exc,
-                exc_info=True,
+                subject=subject,
+                student_name=student_name,
+                badge_label=badge_label,
+                body_text=body_text,
+                reason_text=reason_text,
+                is_rejected=is_rejected,
+                action_url=action_url,
+                action_label=action_label,
             )
         finally:
             close_old_connections()
@@ -109,7 +143,7 @@ def _student_name(profile: StudentEnrollmentProfile) -> str:
 
 def _document_title(document_key: str) -> str:
     if document_key == "profile_photo":
-        return "1×1 Photo (Learner Profile)"
+        return "Passport-size Photo (Learner Profile)"
     for spec in REQUIREMENT_SPECS:
         if spec["key"] == document_key:
             return spec["title"]
@@ -298,7 +332,7 @@ def send_payment_notice_email(profile: StudentEnrollmentProfile):
         recipient_email = profile.registration.email
 
     if not recipient_email:
-        return
+        return False, "No email address on file for this student."
 
     name = _student_name(profile)
     reg = getattr(profile, "registration", None)
@@ -363,6 +397,7 @@ def send_payment_notice_email(profile: StudentEnrollmentProfile):
             recipient_list=[recipient_email],
             fail_silently=False,
         )
+        return True, ""
     except Exception as exc:
         import logging
         logging.getLogger(__name__).error(
@@ -371,6 +406,7 @@ def send_payment_notice_email(profile: StudentEnrollmentProfile):
             exc,
             exc_info=True,
         )
+        return False, "Server busy — email could not be sent."
 
 
 def send_enrollment_approved_email(profile: StudentEnrollmentProfile | None, reg=None):
@@ -382,7 +418,7 @@ def send_enrollment_approved_email(profile: StudentEnrollmentProfile | None, reg
         recipient_email = reg.user.email
 
     if not recipient_email:
-        return
+        return False, "No email address on file for this student."
 
     name = (f"{reg.first_name} {reg.last_name}").strip() if reg else (_student_name(profile) if profile else "Student")
     program = (reg.selected_program if reg else "") or (profile.selected_program if profile else "") or "Training Program"
@@ -416,6 +452,7 @@ def send_enrollment_approved_email(profile: StudentEnrollmentProfile | None, reg
             recipient_list=[recipient_email],
             fail_silently=False,
         )
+        return True, ""
     except Exception as exc:
         import logging
         logging.getLogger(__name__).error(
@@ -424,6 +461,7 @@ def send_enrollment_approved_email(profile: StudentEnrollmentProfile | None, reg
             exc,
             exc_info=True,
         )
+        return False, "Server busy — email could not be sent."
 
 
 def notify_enrollment_approved(profile: StudentEnrollmentProfile | None, reg=None, force: bool = False):
@@ -460,7 +498,7 @@ def notify_enrollment_approved(profile: StudentEnrollmentProfile | None, reg=Non
     )
 
     # 3. Send official email notification to student
-    send_enrollment_approved_email(profile, reg)
+    return send_enrollment_approved_email(profile, reg)
 
 
 def send_approval_notifications_in_background(profile: StudentEnrollmentProfile | None, reg=None, force: bool = False):
@@ -485,7 +523,7 @@ def send_approval_notifications_in_background(profile: StudentEnrollmentProfile 
     threading.Thread(target=_worker, daemon=True).start()
 
 
-def notify_enrollment_rejected(profile: StudentEnrollmentProfile | None, reg=None):
+def notify_enrollment_rejected(profile: StudentEnrollmentProfile | None, reg=None, sync: bool = False):
     """Notify student and registrar when an enrollment application is rejected."""
     name = (f"{reg.first_name} {reg.last_name}").strip() if reg else (_student_name(profile) if profile else "Student")
     program = (reg.selected_program if reg else "") or (profile.selected_program if profile else "") or "Training Program"
@@ -513,9 +551,9 @@ def notify_enrollment_rejected(profile: StudentEnrollmentProfile | None, reg=Non
     )
 
     # 3. Email Student about enrollment rejection
-    send_registrar_action_email_in_background(
-        _resolve_recipient_email(profile, reg),
-        subject=f"Enrollment Application Update — VTIAC",
+    recipient = _resolve_recipient_email(profile, reg)
+    email_kwargs = dict(
+        subject="Enrollment Application Update — VTIAC",
         student_name=name,
         badge_label="Enrollment Application Not Approved",
         body_text=(
@@ -526,3 +564,8 @@ def notify_enrollment_rejected(profile: StudentEnrollmentProfile | None, reg=Non
         action_url=f"{PORTAL_BASE_URL}/",
         action_label="Open VTIAC Portal",
     )
+    if sync:
+        sent, err = send_registrar_action_email(recipient, **email_kwargs)
+        return sent, recipient, err
+    send_registrar_action_email_in_background(recipient, **email_kwargs)
+    return True, recipient, ""

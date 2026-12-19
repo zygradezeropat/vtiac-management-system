@@ -12,7 +12,7 @@
           <label class="student-enroll-label fw-bold text-dark" for="field-uli">
             <i class="bi bi-info-circle-fill text-warning me-1"></i> Unique Learner Identifier
           </label>
-          <input id="field-uli" name="uli" type="text" class="student-enroll-input bg-white" placeholder="Enter ULI if available" value="{{ fi.uli|default:'' }}" />
+          <input id="field-uli" name="uli" type="text" class="student-enroll-input" placeholder="To be filled in by the registrar" value="{{ fi.uli|default:'' }}" readonly />
           <div class="form-text text-danger fw-semibold mt-1" style="font-size: 0.8rem;">
             * To be filled in by the registrar
           </div>

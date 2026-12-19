@@ -1,5 +1,10 @@
+from datetime import date
+from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+from .models import InstitutionalCalendarEvent
 from .services import landing_context
 from .calendar_services import get_calendar_events_for_user
 
@@ -69,3 +74,84 @@ def calendar_events_api(request):
         "programs": programs,
         "events": events,
     })
+
+
+def _is_admin_calendar_editor(request) -> bool:
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated:
+        return False
+    if user.is_superuser:
+        return True
+    from backend.accounts.services import require_portal_access
+    return require_portal_access(request, "admin") is None
+
+
+@login_required(login_url="/")
+@require_http_methods(["POST"])
+def calendar_event_save_api(request):
+    if not _is_admin_calendar_editor(request):
+        return JsonResponse({"error": "Only Admin users can create or edit calendar events."}, status=403)
+
+    custom_id = (request.POST.get("custom_id") or "").strip()
+    kind = (request.POST.get("kind") or "event").strip().lower()
+    if kind not in (InstitutionalCalendarEvent.Kind.EVENT, InstitutionalCalendarEvent.Kind.ANNOUNCEMENT):
+        kind = InstitutionalCalendarEvent.Kind.EVENT
+
+    title = (request.POST.get("title") or "").strip()[:160]
+    date_str = (request.POST.get("event_date") or "").strip()
+    time_label = (request.POST.get("time_label") or "").strip()[:80]
+    details = (request.POST.get("details") or "").strip()
+
+    if not title:
+        return JsonResponse({"error": "Title is required."}, status=400)
+    try:
+        parsed_date = date.fromisoformat(date_str)
+    except ValueError:
+        return JsonResponse({"error": "Please enter a valid date (YYYY-MM-DD)."}, status=400)
+
+    if parsed_date < timezone.localdate():
+        return JsonResponse(
+            {"error": "Cannot create or schedule an event/announcement in the past. Please choose today or a future date."},
+            status=400,
+        )
+
+    if custom_id:
+        try:
+            ev = InstitutionalCalendarEvent.objects.get(pk=int(custom_id))
+        except (InstitutionalCalendarEvent.DoesNotExist, ValueError):
+            return JsonResponse({"error": "Calendar item not found."}, status=404)
+        ev.kind = kind
+        ev.title = title
+        ev.event_date = parsed_date
+        ev.time_label = time_label
+        ev.details = details
+        ev.save(update_fields=["kind", "title", "event_date", "time_label", "details", "updated_at"])
+    else:
+        ev = InstitutionalCalendarEvent.objects.create(
+            kind=kind,
+            title=title,
+            event_date=parsed_date,
+            time_label=time_label,
+            details=details,
+            created_by=request.user,
+        )
+
+    return JsonResponse({"ok": True, "custom_id": ev.pk})
+
+
+@login_required(login_url="/")
+@require_http_methods(["POST"])
+def calendar_event_delete_api(request):
+    if not _is_admin_calendar_editor(request):
+        return JsonResponse({"error": "Only Admin users can delete calendar events."}, status=403)
+
+    custom_id = (request.POST.get("custom_id") or "").strip()
+    if not custom_id:
+        return JsonResponse({"error": "custom_id is required."}, status=400)
+    try:
+        ev = InstitutionalCalendarEvent.objects.get(pk=int(custom_id))
+    except (InstitutionalCalendarEvent.DoesNotExist, ValueError):
+        return JsonResponse({"error": "Calendar item not found."}, status=404)
+
+    ev.delete()
+    return JsonResponse({"ok": True})

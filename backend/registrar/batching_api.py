@@ -2302,6 +2302,7 @@ def batching_send_assessment_result(request):
 
     # 2. Email Notification
     email_sent = False
+    email_error = ""
     if recipient_email:
         subject = f"Official Assessment Exam Result — {template.course_name} ({status.upper()})"
         msg_body = (
@@ -2330,17 +2331,23 @@ def batching_send_assessment_result(request):
                 message=msg_body,
                 from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@vtiac.online"),
                 recipient_list=[recipient_email],
-                fail_silently=True,
+                fail_silently=False,
             )
             email_sent = True
         except Exception:
-            pass
+            email_sent = False
+            email_error = "Server busy — email could not be sent."
+    else:
+        email_error = "No email address on file for this student."
 
     return JsonResponse(
         {
             "ok": True,
-            "message": f"Assessment result ({status}) successfully sent to {first_name} {last_name}.",
+            "message": f"Assessment result ({status}) successfully saved for {first_name} {last_name}.",
             "emailSent": email_sent,
+            "email_sent": email_sent,
+            "recipient_email": recipient_email,
+            "email_error": email_error,
             "batch": _serialize_batch_card(template),
         }
     )

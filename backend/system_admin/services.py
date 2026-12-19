@@ -15,7 +15,7 @@ ADMIN_MODULES = {
     "dashboard": {
         "label": "Dashboard",
         "icon_bi": "bi-house-door-fill",
-        "title": "Dashboard",
+        "title": "Admin Dashboard",
         "subtitle": "",
         "template": "admin/dashboard.html",
         "route": "/dashboard/admin/",

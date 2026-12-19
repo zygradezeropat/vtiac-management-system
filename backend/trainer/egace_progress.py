@@ -379,6 +379,8 @@ def build_registrar_egace_rows() -> list[dict]:
             assessment_course = program or "—"
 
         snap_graduate = False
+        snap_assessment = None
+        snap_assessment_result = ""
         snap_certificate = False
         snap_employment = False
         if assessment_tmpl:
@@ -396,11 +398,35 @@ def build_registrar_egace_rows() -> list[dict]:
                 if (sid and sid == reg_id_str) or (reg_ref and ref == reg_ref):
                     if "graduate" in s:
                         snap_graduate = bool(s.get("graduate"))
+                    if "assessment" in s:
+                        snap_assessment = bool(s.get("assessment"))
+                    raw_res = (
+                        s.get("assessment_result")
+                        or s.get("competencyStatus")
+                        or s.get("competency_status")
+                        or ""
+                    )
+                    if str(raw_res).strip():
+                        low_res = str(raw_res).strip().lower()
+                        if low_res in {"competent", "passed"}:
+                            snap_assessment_result = "Competent"
+                        elif low_res in {"not yet competent", "incompetent", "failed", "nyc"}:
+                            snap_assessment_result = "Not Yet Competent"
                     if "certificate" in s:
                         snap_certificate = bool(s.get("certificate"))
                     if "employment" in s:
                         snap_employment = bool(s.get("employment"))
                     break
+
+        payload_assessment = student_is_assessment_competent(payload)
+        is_assessment_passed = bool(snap_assessment) if snap_assessment is not None else payload_assessment
+        if not snap_assessment_result:
+            na = (payload.get("national_assessment") or {}) if isinstance(payload, dict) else {}
+            na_res = str(na.get("result") or "").strip().lower()
+            if na_res in {"competent", "passed"} or is_assessment_passed:
+                snap_assessment_result = "Competent"
+            elif na_res in {"not yet competent", "incompetent", "failed", "nyc"}:
+                snap_assessment_result = "Not Yet Competent"
 
         rows.append(
             {
@@ -422,7 +448,8 @@ def build_registrar_egace_rows() -> list[dict]:
                 "year": reg.created_at.year if reg.created_at else 2026,
                 "month": reg.created_at.month if reg.created_at else 11,
                 "graduate": snap_graduate or bool(reg.is_graduated) or student_is_graduate(payload, program),
-                "assessment": student_is_assessment_competent(payload),
+                "assessment": is_assessment_passed,
+                "assessmentResult": snap_assessment_result,
                 "certificate": snap_certificate or bool(reg.egace_certificate) or student_is_certified(payload, program),
                 "employment": snap_employment or bool(reg.egace_employment),
             }
@@ -487,6 +514,16 @@ def build_registrar_egace_rows() -> list[dict]:
                     "month": 11,
                     "graduate": bool(s.get("graduate", False)),
                     "assessment": bool(s.get("assessment", False)),
+                    "assessmentResult": (
+                        "Competent"
+                        if str(s.get("assessment_result") or s.get("competencyStatus") or "").strip().lower() in {"competent", "passed"}
+                        or bool(s.get("assessment", False))
+                        else (
+                            "Not Yet Competent"
+                            if str(s.get("assessment_result") or s.get("competencyStatus") or "").strip().lower() in {"not yet competent", "incompetent", "failed", "nyc"}
+                            else ""
+                        )
+                    ),
                     "certificate": bool(s.get("certificate", False)),
                     "employment": bool(s.get("employment", False)),
                 }

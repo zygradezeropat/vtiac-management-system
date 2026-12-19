@@ -8,9 +8,9 @@ import {
   renderDocumentSubmissionIndicatorsSection,
   printCandidateAssessmentForm,
   confirmHardCopyLock,
-} from "./registrar-enrollment-profile-view.js?v=20261218b";
+} from "./registrar-enrollment-profile-view.js?v=20261219ap";
 import { initFilePreviewTriggers } from "./file-upload-preview.js";
-import { initEnrollmentDocReview } from "./registrar-enrollment-doc-review.js";
+import { initEnrollmentDocReview } from "./registrar-enrollment-doc-review.js?v=20261219e";
 
 const FALLBACK_PROGRAMS = [
   "Automotive Servicing (Engine Repair) NC II",
@@ -97,6 +97,7 @@ function initRegistrarStudents() {
   }
   let activeTab = "training";
   const filters = { training: "All Programs", assessment: "All Programs", graduates: "All Programs" };
+  const batchFilters = { training: "all", assessment: "all", graduates: "all" };
   const scholarFilters = { training: "all", assessment: "all", graduates: "all" };
   const docFilters = { training: "all", assessment: "all", graduates: "all" };
   const sortOrders = { training: "name_asc", assessment: "name_asc", graduates: "name_asc" };
@@ -108,6 +109,7 @@ function initRegistrarStudents() {
   const badgeEl = document.getElementById("module-badge");
   const searchEl = document.getElementById("student-search");
   const filterEl = document.getElementById("program-filter");
+  const batchFilterEl = document.getElementById("batch-filter");
   const scholarFilterEl = document.getElementById("scholar-filter");
   const docFilterEl = document.getElementById("doc-status-filter");
   const sortEl = document.getElementById("student-sort");
@@ -177,13 +179,22 @@ function initRegistrarStudents() {
   function updateHardCopyBadgeUI(cb) {
     const label = cb.closest(".registrar-hard-copies-item");
     const badge = label?.querySelector(".hard-copy-item-badge");
+    const iconBox = label?.querySelector(".hard-copy-item-icon");
+    if (label) {
+      label.classList.toggle("border-success", cb.checked);
+      label.classList.toggle("border-warning-subtle", !cb.checked);
+      label.style.setProperty("background-color", cb.checked ? "#f0fdf4" : "#fefce8", "important");
+    }
+    if (iconBox) {
+      iconBox.className = `rounded-3 ${cb.checked ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning-emphasis"} d-flex align-items-center justify-content-center flex-shrink-0 hard-copy-item-icon`;
+    }
     if (!badge) return;
     if (cb.checked) {
-      badge.className = "badge bg-success-subtle text-success border border-success-subtle text-2xs ms-2 hard-copy-item-badge";
-      badge.textContent = "Received";
+      badge.className = "badge rounded-pill px-2 py-1 flex-shrink-0 bg-success-subtle text-success border border-success-subtle text-2xs hard-copy-item-badge";
+      badge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Received';
     } else {
-      badge.className = "badge bg-secondary-subtle text-secondary text-2xs ms-2 hard-copy-item-badge";
-      badge.textContent = "Pending";
+      badge.className = "badge rounded-pill px-2 py-1 flex-shrink-0 bg-warning-subtle text-warning-emphasis border border-warning-subtle text-2xs hard-copy-item-badge";
+      badge.innerHTML = '<i class="bi bi-clock me-1"></i>Pending';
     }
   }
 
@@ -214,7 +225,7 @@ function initRegistrarStudents() {
         { name: detail.name || student.name, status: student.status, metaHtml },
         renderLearnerProfileModalBody(detail)
       );
-      docReview.applyDetail(detail);
+      docReview.onDetailLoaded?.(detail);
     } catch (err) {
       if (viewBodyEl) {
         viewBodyEl.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(err.message || "Failed to load profile.")}</div>`;
@@ -445,15 +456,19 @@ function initRegistrarStudents() {
       students: [],
     };
     const selectedProgram = filters[key] || "All Programs";
+    const selectedBatch = batchFilters[key] || "all";
     const selectedScholarFilter = scholarFilters[key] || "all";
     const selectedDocFilter = docFilters[key] || "all";
     const query = (searchQueries[key] || "").trim().toLowerCase();
     const students = (mod.students || []).filter((s) => {
       const matchesProgram = selectedProgram === "All Programs" || s.program === selectedProgram;
+      const studentBatch = s.batchLabel || "No batch yet";
+      const matchesBatch = selectedBatch === "all" || studentBatch === selectedBatch;
       const matchesQuery =
         query === "" ||
         s.name.toLowerCase().includes(query) ||
         s.program.toLowerCase().includes(query) ||
+        (s.batchLabel || "").toLowerCase().includes(query) ||
         s.status.toLowerCase().includes(query) ||
         (s.email && s.email.toLowerCase().includes(query));
 
@@ -477,7 +492,7 @@ function initRegistrarStudents() {
         matchesDoc = Boolean(s.isDigitalUploaded);
       }
 
-      return matchesProgram && matchesQuery && matchesScholar && matchesDoc;
+      return matchesProgram && matchesBatch && matchesQuery && matchesScholar && matchesDoc;
     });
 
     const sortOrder = sortOrders[key] || "name_asc";
@@ -525,6 +540,34 @@ function initRegistrarStudents() {
       filterEl.appendChild(o);
     });
     filterEl.value = filters[activeTab];
+    if (batchFilterEl) {
+      const mod = MODULE_DATA.find((m) => m.key === activeTab) || { students: [] };
+      const selectedProgram = filters[activeTab] || "All Programs";
+      const batchSet = new Set();
+      (mod.students || []).forEach((s) => {
+        if (selectedProgram === "All Programs" || s.program === selectedProgram) {
+          batchSet.add(s.batchLabel || "No batch yet");
+        }
+      });
+      const hasNoBatch = batchSet.delete("No batch yet");
+      const sortedBatches = Array.from(batchSet).sort((a, b) =>
+        a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
+      );
+      if (hasNoBatch) sortedBatches.push("No batch yet");
+
+      batchFilterEl.innerHTML = '<option value="all">All Batches</option>';
+      sortedBatches.forEach((b) => {
+        const o = document.createElement("option");
+        o.value = b;
+        o.textContent = b;
+        batchFilterEl.appendChild(o);
+      });
+      const curBatch = batchFilters[activeTab] || "all";
+      if (curBatch !== "all" && !sortedBatches.includes(curBatch)) {
+        batchFilters[activeTab] = "all";
+      }
+      batchFilterEl.value = batchFilters[activeTab] || "all";
+    }
     if (scholarFilterEl) scholarFilterEl.value = scholarFilters[activeTab] || "all";
     if (docFilterEl) docFilterEl.value = docFilters[activeTab] || "all";
   }
@@ -631,6 +674,7 @@ function initRegistrarStudents() {
           <div>${scholarBadge}</div>
         </td>
         <td class="text-secondary">${escapeHtml(s.program)}</td>
+        <td class="text-nowrap"><span class="badge ${s.batchLabel && s.batchLabel !== "No batch yet" && s.batchLabel !== "N/A" ? "bg-success-subtle text-success border border-success-subtle" : "bg-secondary-subtle text-secondary"} rounded-pill">${escapeHtml(s.batchLabel || "No batch yet")}</span></td>
         <td>${statusBadge}</td>
         <td>
           <div class="d-flex flex-column gap-1 align-items-start">
@@ -671,6 +715,7 @@ function initRegistrarStudents() {
                 Name <i class="bi ${currentSort === 'name_desc' ? 'bi-arrow-down text-primary' : (currentSort === 'name_asc' ? 'bi-arrow-up text-primary' : 'bi-arrow-down-up text-muted')} ms-1"></i>
               </th>
               <th>Program</th>
+              <th>Batch</th>
               <th>Status</th>
               <th>Document Submissions</th>
               <th class="th-sortable" id="th-sort-date" style="cursor: pointer; user-select: none;">
@@ -775,6 +820,13 @@ function initRegistrarStudents() {
 
   filterEl?.addEventListener("change", (e) => {
     filters[activeTab] = e.target.value;
+    pages[activeTab] = 1;
+    renderFilterOptions();
+    renderTable();
+  });
+
+  batchFilterEl?.addEventListener("change", (e) => {
+    batchFilters[activeTab] = e.target.value;
     pages[activeTab] = 1;
     renderTable();
   });

@@ -25,6 +25,11 @@ urlpatterns = [
         views.grading_records_api,
         name="trainer_grading_records_api",
     ),
+    path(
+        "trainer/api/sheets/export-excel/",
+        views.sheet_excel_export_api,
+        name="trainer_sheet_excel_export_api",
+    ),
     path("trainer/<str:module>/", views.module_page, name="trainer_module"),
     path(
         "dashboard/trainer/evaluations/",

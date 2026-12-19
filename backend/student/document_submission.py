@@ -224,10 +224,12 @@ def get_document_submission_indicators(
 
         if key in saved_doc_map:
             received = bool(saved_doc_map[key])
+        elif doc and getattr(doc, "hard_copy_received", False):
+            received = True
         elif is_hard_submitted:
-            received = is_uploaded or spec["required"]
+            received = bool(spec["required"])
         else:
-            received = is_uploaded
+            received = False
 
         hard_copy_items.append(
             {

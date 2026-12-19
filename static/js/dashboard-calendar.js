@@ -249,9 +249,22 @@ document.addEventListener("DOMContentLoaded", () => {
             td.appendChild(eventsWrap);
           }
 
+          const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+          const isPastDate = formattedDate < todayIso;
+          if (isPastDate) {
+            td.classList.add("other-month");
+          }
+          if (role === "admin" && !isPastDate) {
+            td.style.cursor = "pointer";
+            td.title = `Click to add event or announcement on ${formattedDate}`;
+          }
+
           td.addEventListener("click", () => {
             selectedDateStr = formattedDate;
             renderAgendaList(formattedDate);
+            if (role === "admin" && !isPastDate) {
+              openAdminEventMaker(null, formattedDate);
+            }
           });
 
           dayCount++;
@@ -387,6 +400,20 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    const editEventBtn = document.getElementById("vtiacEventModalEditBtn");
+    if (editEventBtn) {
+      if (role === "admin" && ev.is_custom && ev.custom_id) {
+        editEventBtn.classList.remove("d-none");
+        editEventBtn.onclick = () => {
+          eventModal?.hide();
+          openAdminEventMaker(ev);
+        };
+      } else {
+        editEventBtn.classList.add("d-none");
+        editEventBtn.onclick = null;
+      }
+    }
+
     if (eventModal) {
       eventModal.show();
     } else if (eventModalEl && window.bootstrap && window.bootstrap.Modal) {
@@ -412,6 +439,134 @@ document.addEventListener("DOMContentLoaded", () => {
     if (filterProgram) filterProgram.value = "all";
     if (filterType) filterType.value = "all";
     renderCalendar();
+  });
+
+  // Admin Event / Announcement Maker
+  const addEventBtn = document.getElementById("cal-add-event-btn");
+  const adminEventModalEl = document.getElementById("vtiacAdminEventModal");
+  const adminEventForm = document.getElementById("vtiacAdminEventForm");
+  const adminEventModal =
+    adminEventModalEl && window.bootstrap && window.bootstrap.Modal
+      ? window.bootstrap.Modal.getOrCreateInstance(adminEventModalEl)
+      : null;
+
+  function getCalCsrfToken() {
+    const input = adminEventForm?.querySelector("[name=csrfmiddlewaretoken]") || document.querySelector("[name=csrfmiddlewaretoken]");
+    if (input?.value) return input.value;
+    const match = document.cookie.match(/csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  function openAdminEventMaker(ev = null, dateOverride = null) {
+    if (!adminEventForm) return;
+    const titleHeader = document.getElementById("vtiacAdminEventModalTitle");
+    const customIdEl = document.getElementById("admin-cal-custom-id");
+    const kindEl = document.getElementById("admin-cal-kind");
+    const titleEl = document.getElementById("admin-cal-title");
+    const dateEl = document.getElementById("admin-cal-date");
+    const timeEl = document.getElementById("admin-cal-time");
+    const detailsEl = document.getElementById("admin-cal-details");
+    const errEl = document.getElementById("admin-cal-error");
+    const deleteBtn = document.getElementById("admin-cal-delete-btn");
+
+    if (errEl) {
+      errEl.textContent = "";
+      errEl.classList.add("d-none");
+    }
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    if (dateEl) dateEl.min = todayIso;
+    if (ev && ev.custom_id) {
+      if (titleHeader) titleHeader.innerHTML = '<i class="bi bi-pencil-square me-2"></i>Edit Event / Announcement';
+      if (customIdEl) customIdEl.value = String(ev.custom_id);
+      if (kindEl) kindEl.value = ev.kind || "event";
+      if (titleEl) titleEl.value = ev.title || "";
+      if (dateEl) dateEl.value = ev.date || "";
+      if (timeEl) timeEl.value = ev.time && ev.time !== "All Day" ? ev.time : "";
+      if (detailsEl) detailsEl.value = ev.details || "";
+      deleteBtn?.classList.remove("d-none");
+    } else {
+      if (titleHeader) titleHeader.innerHTML = '<i class="bi bi-calendar-plus me-2"></i>Add Event / Announcement';
+      if (customIdEl) customIdEl.value = "";
+      if (kindEl) kindEl.value = "event";
+      if (titleEl) titleEl.value = "";
+      const defaultDate = dateOverride && dateOverride >= todayIso ? dateOverride : todayIso;
+      if (dateEl) dateEl.value = defaultDate;
+      if (timeEl) timeEl.value = "";
+      if (detailsEl) detailsEl.value = "";
+      deleteBtn?.classList.add("d-none");
+    }
+    adminEventModal?.show();
+  }
+
+  addEventBtn?.addEventListener("click", () => openAdminEventMaker(null));
+
+  adminEventForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const saveBtn = document.getElementById("admin-cal-save-btn");
+    const errEl = document.getElementById("admin-cal-error");
+    const body = new URLSearchParams({
+      custom_id: document.getElementById("admin-cal-custom-id")?.value || "",
+      kind: document.getElementById("admin-cal-kind")?.value || "event",
+      title: document.getElementById("admin-cal-title")?.value.trim() || "",
+      event_date: document.getElementById("admin-cal-date")?.value || "",
+      time_label: document.getElementById("admin-cal-time")?.value.trim() || "",
+      details: document.getElementById("admin-cal-details")?.value.trim() || "",
+    });
+    if (saveBtn) saveBtn.disabled = true;
+    try {
+      const res = await fetch("/api/calendar/events/save/", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCalCsrfToken(),
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        credentials: "same-origin",
+        body: body.toString(),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not save calendar item.");
+      adminEventModal?.hide();
+      await fetchEvents();
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message || "Could not save calendar item.";
+        errEl.classList.remove("d-none");
+      }
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("admin-cal-delete-btn")?.addEventListener("click", async () => {
+    const customId = document.getElementById("admin-cal-custom-id")?.value || "";
+    if (!customId || !window.confirm("Delete this event / announcement from the calendar?")) return;
+    const delBtn = document.getElementById("admin-cal-delete-btn");
+    const errEl = document.getElementById("admin-cal-error");
+    if (delBtn) delBtn.disabled = true;
+    try {
+      const res = await fetch("/api/calendar/events/delete/", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCalCsrfToken(),
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        credentials: "same-origin",
+        body: new URLSearchParams({ custom_id: customId }).toString(),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not delete item.");
+      adminEventModal?.hide();
+      await fetchEvents();
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message || "Could not delete item.";
+        errEl.classList.remove("d-none");
+      }
+    } finally {
+      if (delBtn) delBtn.disabled = false;
+    }
   });
 
   // Calendar Navigation

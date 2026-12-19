@@ -116,6 +116,22 @@ def _batch_student_count(template: RegistrarScheduleTemplate) -> int:
     return profiles_for_finalized_course(template.course_name).count()
 
 
+def _format_trainer_batch_label(raw_label: str) -> str:
+    label = (raw_label or "").strip()
+    if not label:
+        return "Batch 1"
+    if "·" in label:
+        parts = [p.strip() for p in label.split("·", 1)]
+        first = parts[0]
+        second = parts[1]
+        if first.upper().startswith("AY "):
+            year_part = first[3:].strip().replace("–", "-")
+            return f"{second} - {year_part}" if year_part else second
+    if label.upper().startswith("AY "):
+        return label[3:].strip().replace("–", "-")
+    return label
+
+
 def batch_to_dashboard_dict(template: RegistrarScheduleTemplate) -> dict:
     days = template.days if isinstance(template.days, list) else []
     day_display = _schedule_display(days, template.schedule_type)
@@ -127,7 +143,7 @@ def batch_to_dashboard_dict(template: RegistrarScheduleTemplate) -> dict:
     return {
         "id": template.pk,
         "course_name": template.course_name,
-        "batch_label": template.batch_label or "Batch 1",
+        "batch_label": _format_trainer_batch_label(template.batch_label),
         "name": template.name or "",
         "label": _template_option_label(template),
         "day_display": day_display,
@@ -396,7 +412,7 @@ def _student_row(entry: dict, template: RegistrarScheduleTemplate, schedule_disp
         "initials": _student_initials(name),
         "program": program,
         "schedule": schedule_display,
-        "batch_label": template.batch_label or "Batch 1",
+        "batch_label": _format_trainer_batch_label(template.batch_label),
         "batch_id": str(template.pk),
         "reference_id": registration.reference_id if registration else "",
         "enrolled_date": registration.created_at.strftime("%Y-%m-%d") if registration and registration.created_at else (template.available_from.strftime("%Y-%m-%d") if template.available_from else ""),

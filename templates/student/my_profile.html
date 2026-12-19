@@ -105,7 +105,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="{% static 'js/student-enrollment.js' %}"></script>
+<script type="module" src="{% static 'js/student-enrollment.js' %}?v={% now 'U' %}"></script>
 <script type="module">
   import { initStaffHeader } from "{% static 'js/staff-common.js' %}";
 

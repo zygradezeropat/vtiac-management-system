@@ -6,39 +6,52 @@
 {% include "components/cashier/layout_start.html" %}
 {% include "components/cashier/page_header.html" %}
 
-<article class="cashier-panel">
-  <div class="cashier-panel__head cashier-panel__head--stack">
-    <h2 class="cashier-panel__title mb-0">Gross Income Reports</h2>
-  </div>
-  <div class="cashier-panel__body">
-    <div class="cashier-income-grid">
-      <div class="cashier-income-card">
-        <div class="cashier-income-icon cashier-action-icon--emerald"><i class="bi bi-calendar3" aria-hidden="true"></i></div>
-        <p class="cashier-income-label">Monthly Gross Income</p>
-        <p class="cashier-income-value" id="monthlyIncome">₱0.00</p>
-        <p class="cashier-income-period">Current Month</p>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Monthly Gross Income</span>
+        <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+          <i class="bi bi-calendar3 fs-6" aria-hidden="true"></i>
+        </div>
       </div>
-      <div class="cashier-income-card">
-        <div class="cashier-income-icon cashier-action-icon--blue"><i class="bi bi-calendar-week" aria-hidden="true"></i></div>
-        <p class="cashier-income-label">Weekly Gross Income</p>
-        <p class="cashier-income-value" id="weeklyIncome">₱0.00</p>
-        <p class="cashier-income-period">Current Week</p>
-      </div>
-      <div class="cashier-income-card">
-        <div class="cashier-income-icon cashier-action-icon--purple"><i class="bi bi-calendar-range" aria-hidden="true"></i></div>
-        <p class="cashier-income-label">Annual Gross Income</p>
-        <p class="cashier-income-value" id="annualIncome">₱0.00</p>
-        <p class="cashier-income-period">Current Year</p>
-      </div>
-      <div class="cashier-income-card">
-        <div class="cashier-income-icon" style="background:#fef3c7;color:#d97706;"><i class="bi bi-currency-dollar" aria-hidden="true"></i></div>
-        <p class="cashier-income-label">Total Gross Income</p>
-        <p class="cashier-income-value" id="totalIncome">₱0.00</p>
-        <p class="cashier-income-period">All Time</p>
-      </div>
+      <h2 class="h4 fw-bold text-dark mb-0" id="monthlyIncome">₱0.00</h2>
     </div>
   </div>
-</article>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Weekly Gross Income</span>
+        <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+          <i class="bi bi-calendar-week fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h2 class="h4 fw-bold text-dark mb-0" id="weeklyIncome">₱0.00</h2>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Annual Gross Income</span>
+        <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: #f3e8ff; color: #7e22ce;">
+          <i class="bi bi-calendar-range fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h2 class="h4 fw-bold text-dark mb-0" id="annualIncome">₱0.00</h2>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Total Gross Income</span>
+        <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+          <i class="bi bi-currency-dollar fs-6" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h2 class="h4 fw-bold text-dark mb-0" id="totalIncome">₱0.00</h2>
+    </div>
+  </div>
+</div>
 
 <article class="cashier-panel">
   <div class="cashier-panel__head cashier-panel__head--stack">

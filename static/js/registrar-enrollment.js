@@ -3,11 +3,11 @@
  */
 
 import { escapeHtml, initStudentViewModal } from "./registrar-student-detail.js";
-import { initEnrollmentDocReview } from "./registrar-enrollment-doc-review.js";
+import { initEnrollmentDocReview } from "./registrar-enrollment-doc-review.js?v=20261219e";
 import {
   renderLearnerProfileModalBody,
   updateEnrollmentDocReviewFooter,
-} from "./registrar-enrollment-profile-view.js?v=20261218b";
+} from "./registrar-enrollment-profile-view.js?v=20261219ap";
 import { initFilePreviewTriggers } from "./file-upload-preview.js";
 
 const ENROLLMENT_TABS = [

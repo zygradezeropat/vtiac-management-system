@@ -780,10 +780,10 @@ function renderRecordSheetTable(state, filters) {
       <table class="table trainer-table trainer-record-sheet-table trainer-record-sheet-table--excel mb-0" id="record-sheet-table">
         <thead>
           <tr>
-            <th rowspan="3" class="text-center trainer-record-sticky trainer-record-sticky--no">No.</th>
-            <th rowspan="3" class="trainer-record-sticky trainer-record-sticky--last">Last Name</th>
-            <th rowspan="3" class="trainer-record-sticky trainer-record-sticky--first">First Name</th>
-            <th rowspan="3" class="trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
+            <th rowspan="3" class="text-center align-middle trainer-record-sticky trainer-record-sticky--no">#</th>
+            <th rowspan="3" class="text-center align-middle trainer-record-sticky trainer-record-sticky--last">Last Name</th>
+            <th rowspan="3" class="text-center align-middle trainer-record-sticky trainer-record-sticky--first">First Name</th>
+            <th rowspan="3" class="text-center align-middle trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
             ${categoryHeaderCells}
             <th rowspan="3" class="text-center">Average</th>
             <th rowspan="3" class="text-center">Result</th>
@@ -850,10 +850,10 @@ function renderSimpleRecordSheetTable(filtered, gradeStore, config) {
       <table class="table trainer-table trainer-record-sheet-table mb-0" id="record-sheet-table">
         <thead>
           <tr>
-            <th rowspan="2" class="text-center trainer-record-sticky trainer-record-sticky--no">No.</th>
-            <th rowspan="2" class="trainer-record-sticky trainer-record-sticky--last">Last Name</th>
-            <th rowspan="2" class="trainer-record-sticky trainer-record-sticky--first">First Name</th>
-            <th rowspan="2" class="trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
+            <th rowspan="2" class="text-center align-middle trainer-record-sticky trainer-record-sticky--no">#</th>
+            <th rowspan="2" class="text-center align-middle trainer-record-sticky trainer-record-sticky--last">Last Name</th>
+            <th rowspan="2" class="text-center align-middle trainer-record-sticky trainer-record-sticky--first">First Name</th>
+            <th rowspan="2" class="text-center align-middle trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
             <th colspan="3" class="text-center trainer-record-assessment-head">Institutional Assessment</th>
             <th rowspan="2" class="text-center">Average</th>
             <th rowspan="2" class="text-center">Result</th>
@@ -1012,10 +1012,10 @@ function renderEncodableSheet(state, filters) {
       <table class="table trainer-table trainer-encodable-sheet-table mb-0">
         <thead>
           <tr>
-            <th rowspan="3" class="text-center trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--no">No.</th>
-            <th rowspan="3" class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--last">Last Name</th>
-            <th rowspan="3" class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--first">First Name</th>
-            <th rowspan="3" class="trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
+            <th rowspan="3" class="text-center align-middle trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--no">#</th>
+            <th rowspan="3" class="text-center align-middle trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--last">Last Name</th>
+            <th rowspan="3" class="text-center align-middle trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--first">First Name</th>
+            <th rowspan="3" class="text-center align-middle trainer-encodable-name-col trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
             ${categoryHeaderCells}
           </tr>
           <tr>${unitHeaderCells}</tr>
@@ -1214,10 +1214,10 @@ function renderNonEncodableSheet(state, filters) {
       <table class="table trainer-table trainer-non-encodable-sheet-table mb-0">
         <thead>
           <tr>
-            <th rowspan="2" class="text-center trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--no">No.</th>
-            <th rowspan="2" class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--last">Last Name</th>
-            <th rowspan="2" class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--first">First Name</th>
-            <th rowspan="2" class="trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
+            <th rowspan="2" class="text-center align-middle trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--no">#</th>
+            <th rowspan="2" class="text-center align-middle trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--last">Last Name</th>
+            <th rowspan="2" class="text-center align-middle trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--first">First Name</th>
+            <th rowspan="2" class="text-center align-middle trainer-non-encodable-name-col trainer-record-sticky trainer-record-sticky--middle">Middle Name</th>
             ${categoryHeaderCells}
             <th rowspan="2" class="trainer-non-encodable-na-head text-center border-start border-2 border-primary-subtle">National Assessment Result</th>
           </tr>
@@ -1526,11 +1526,77 @@ function initSheetsPage() {
     el?.addEventListener("input", renderAll);
     el?.addEventListener("change", renderAll);
   });
-  document.getElementById("record-sheet-print")?.addEventListener("click", () => {
-    printRecordSheetTableOnly();
+  async function exportSheetTableToExcel(containerEl, title, filename, btnEl) {
+    const table = containerEl?.querySelector("table");
+    if (!table) {
+      window.alert("No table data available to export.");
+      return;
+    }
+
+    const headerRows = Array.from(table.querySelectorAll("thead tr")).map((tr) =>
+      Array.from(tr.children).map((th) => ({
+        text: (th.textContent || "").replace(/\s+/g, " ").trim(),
+        rowspan: Number(th.getAttribute("rowspan") || 1),
+        colspan: Number(th.getAttribute("colspan") || 1),
+      }))
+    );
+
+    const bodyRows = Array.from(table.querySelectorAll("tbody tr"))
+      .filter((tr) => !tr.classList.contains("d-none") && tr.style.display !== "none")
+      .map((tr) =>
+        Array.from(tr.children).map((td) => {
+          const inp = td.querySelector("input, select, textarea");
+          if (inp) return String(inp.value ?? "").trim();
+          return (td.textContent || "").replace(/\s+/g, " ").trim();
+        })
+      );
+
+    const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]")?.value || getCsrfToken() || "";
+    const origHtml = btnEl ? btnEl.innerHTML : "";
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Exporting...';
+    }
+
+    try {
+      const res = await fetch("/trainer/api/sheets/export-excel/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfToken,
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({ title, filename, header_rows: headerRows, body_rows: bodyRows }),
+      });
+      if (!res.ok) throw new Error("Failed to export Excel file.");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${filename}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      window.alert(err.message || "Failed to export Excel file.");
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origHtml;
+      }
+    }
+  }
+
+  document.getElementById("record-sheet-print")?.addEventListener("click", (e) => {
+    exportSheetTableToExcel(recordContent, "Trainer's Record Sheet", "trainers-record-sheet", e.currentTarget);
   });
-  document.getElementById("encodable-sheet-print")?.addEventListener("click", () => window.print());
-  document.getElementById("non-encodable-print")?.addEventListener("click", () => window.print());
+  document.getElementById("encodable-sheet-print")?.addEventListener("click", (e) => {
+    exportSheetTableToExcel(encodableContent, "Record Sheet with LO's", "record-sheet-with-los", e.currentTarget);
+  });
+  document.getElementById("non-encodable-print")?.addEventListener("click", (e) => {
+    exportSheetTableToExcel(nonEncodableContent, "Overall Results", "overall-results", e.currentTarget);
+  });
 
   loadRecords();
 }

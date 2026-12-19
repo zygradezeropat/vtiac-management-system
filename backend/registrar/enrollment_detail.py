@@ -116,7 +116,11 @@ def _doc_review_fields(profile: StudentEnrollmentProfile, document_key: str) -> 
     return {"reviewStatus": status, "rejectionReason": rejection, "reviewable": True}
 
 
-def _build_review_documents(profile: StudentEnrollmentProfile | None) -> list:
+def _build_review_documents(
+    profile: StudentEnrollmentProfile | None,
+    *,
+    is_enrolled: bool = False,
+) -> list:
     """Enrollment requirement files registrar reviews.
 
     Only the 5 student profile requirement documents are listed (1x1 photo is
@@ -139,6 +143,9 @@ def _build_review_documents(profile: StudentEnrollmentProfile | None) -> list:
 
         if profile and has_file:
             review_info = _doc_review_fields(profile, key)
+            review_status = review_info["reviewStatus"]
+            if is_enrolled and review_status == "pending":
+                review_status = "approved"
             items.append(
                 {
                     "key": key,
@@ -150,9 +157,9 @@ def _build_review_documents(profile: StudentEnrollmentProfile | None) -> list:
                     "required": spec["required"],
                     "uploaded": True,
                     "isMissing": False,
-                    "reviewStatus": review_info["reviewStatus"],
+                    "reviewStatus": review_status,
                     "rejectionReason": review_info["rejectionReason"],
-                    "reviewable": True,
+                    "reviewable": not is_enrolled,
                 }
             )
         elif spec["required"]:
@@ -442,6 +449,7 @@ def build_learner_profile_detail(profile: StudentEnrollmentProfile | None, reg: 
     }
 
     return {
+        "id": profile.pk if profile else None,
         "source": source,
         "formType": "training" if is_training else "assessment_only",
         "referenceId": reg.reference_id if reg else initial.get("reference_id", ""),
@@ -514,10 +522,20 @@ def build_learner_profile_detail(profile: StudentEnrollmentProfile | None, reg: 
             "dateReceived": date_received,
             "photoUrl": photo_url,
         },
-        "uploadedDocuments": _build_review_documents(profile),
+        "uploadedDocuments": _build_review_documents(
+            profile,
+            is_enrolled=bool(reg and reg.status == StudentRegistration.Status.APPROVED),
+        ),
         "paymentDocuments": _build_payment_documents(profile),
-        "allDocumentsApproved": all_reviewable_documents_approved(profile) if profile else False,
-        "documentsReviewReleased": bool(profile and profile.documents_review_released),
+        "allDocumentsApproved": (
+            True
+            if (reg and reg.status == StudentRegistration.Status.APPROVED)
+            else (all_reviewable_documents_approved(profile) if profile else False)
+        ),
+        "documentsReviewReleased": bool(
+            (profile and profile.documents_review_released)
+            or (reg and reg.status == StudentRegistration.Status.APPROVED)
+        ),
         "docIndicators": get_document_submission_indicators(profile, reg),
         "assessmentApplication": assessment_payload,
         "registrarStaffTouched": bool(

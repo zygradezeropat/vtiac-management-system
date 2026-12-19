@@ -125,6 +125,48 @@ function isTrainingRow(row) {
   return pType !== "assessment_only";
 }
 
+function assessmentResultCell(row) {
+  const res = String(row.assessmentResult || "").trim().toLowerCase();
+  const isPassed = res === "competent" || res === "passed" || (row.assessment === true && res !== "not yet competent");
+  const isFailed = res === "not yet competent" || res === "incompetent" || res === "failed";
+  const rowId = escapeHtml(String(row.id));
+
+  const passClass = isPassed
+    ? "registrar-egace-milestone registrar-egace-milestone--clickable registrar-egace-milestone--yes"
+    : "registrar-egace-milestone registrar-egace-milestone--clickable";
+  const failClass = isFailed
+    ? "registrar-egace-milestone registrar-egace-milestone--clickable registrar-egace-milestone--no"
+    : "registrar-egace-milestone registrar-egace-milestone--clickable";
+
+  return `
+    <td class="text-center">
+      <div class="d-inline-flex align-items-center gap-1" role="group" aria-label="Assessment result">
+        <button
+          type="button"
+          class="${passClass}"
+          data-assessment-action="${isPassed ? "pending" : "competent"}"
+          data-row-id="${rowId}"
+          title="${isPassed ? "Marked Passed (click to reset)" : "Mark Passed & send email"}"
+          style="${!isPassed ? "background:#f8fafc;color:#64748b;border:1px solid #cbd5e1;" : ""}"
+        >
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+          <span>Passed</span>
+        </button>
+        <button
+          type="button"
+          class="${failClass}"
+          data-assessment-action="${isFailed ? "pending" : "not_yet_competent"}"
+          data-row-id="${rowId}"
+          title="${isFailed ? "Marked Failed (click to reset)" : "Mark Failed (Not Yet Competent) & send email"}"
+          style="${!isFailed ? "background:#f8fafc;color:#64748b;border:1px solid #cbd5e1;" : ""}"
+        >
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+          <span>Failed</span>
+        </button>
+      </div>
+    </td>`;
+}
+
 function renderRow(row, activeTab = "training") {
   const initials = row.initials || initialsFromName(row.studentName);
   if (activeTab === "assessment") {
@@ -139,6 +181,7 @@ function renderRow(row, activeTab = "training") {
             </div>
           </div>
         </td>
+        ${assessmentResultCell(row)}
         ${manualMilestoneCell(row, "certificate", "Certificate")}
         ${manualMilestoneCell(row, "employment", "Employment")}
       </tr>`;
@@ -280,6 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
       theadEl.innerHTML = `
         <tr>
           <th scope="col">Student Name</th>
+          <th scope="col" class="text-center">Assessment</th>
           <th scope="col" class="text-center">Certificate</th>
           <th scope="col" class="text-center">Employment</th>
         </tr>
@@ -388,6 +432,94 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function showEgaceToast(type, title, message) {
+    let container = document.getElementById("egace-toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "egace-toast-container";
+      container.style.cssText =
+        "position:fixed;bottom:1.25rem;right:1.25rem;z-index:1090;display:flex;flex-direction:column;gap:0.5rem;max-width:380px;";
+      document.body.appendChild(container);
+    }
+
+    const palette = {
+      success: { bg: "#ecfdf5", border: "#10b981", text: "#065f46", icon: "bi-check-circle-fill" },
+      warning: { bg: "#fffbeb", border: "#f59e0b", text: "#92400e", icon: "bi-exclamation-triangle-fill" },
+      error: { bg: "#fef2f2", border: "#ef4444", text: "#991b1b", icon: "bi-x-octagon-fill" },
+      info: { bg: "#eff6ff", border: "#3b82f6", text: "#1e40af", icon: "bi-hourglass-split" },
+    };
+    const style = palette[type] || palette.info;
+
+    const toast = document.createElement("div");
+    toast.setAttribute("role", "status");
+    toast.style.cssText = `background:${style.bg};border:1px solid ${style.border};color:${style.text};border-radius:0.75rem;padding:0.75rem 1rem;box-shadow:0 10px 25px rgba(0,0,0,0.12);display:flex;align-items:flex-start;gap:0.65rem;font-size:0.85rem;line-height:1.35;`;
+    toast.innerHTML = `
+      <i class="bi ${style.icon} mt-1" aria-hidden="true"></i>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;">${escapeHtml(title)}</div>
+        <div style="word-break:break-word;">${escapeHtml(message)}</div>
+      </div>
+      <button type="button" aria-label="Close" style="background:none;border:0;color:inherit;opacity:0.7;cursor:pointer;font-size:1rem;line-height:1;">&times;</button>
+    `;
+    toast.querySelector("button")?.addEventListener("click", () => toast.remove());
+    container.appendChild(toast);
+
+    const ttl = type === "info" ? 3000 : 6000;
+    window.setTimeout(() => {
+      toast.remove();
+    }, ttl);
+    return toast;
+  }
+
+  async function postWithTimeout(url, bodyParams, timeoutMs = 30000) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "X-CSRFToken": getCsrfToken(),
+        },
+        body: bodyParams.toString(),
+        credentials: "same-origin",
+        signal: controller.signal,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || `Server error (${response.status}).`);
+      }
+      return data;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("Server busy — email request timed out. Please try again.");
+      }
+      throw err;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  function notifyEmailOutcome(data, fallbackTitle = "Status Updated") {
+    if (data.email_attempted) {
+      if (data.email_sent) {
+        showEgaceToast(
+          "success",
+          "Email Sent Successfully",
+          `${data.message || fallbackTitle} Email sent to ${data.recipient_email}.`
+        );
+      } else {
+        showEgaceToast(
+          "warning",
+          "Server Busy — Email Not Sent",
+          data.email_error || "Status was saved, but server is busy and email could not be sent."
+        );
+      }
+    } else {
+      showEgaceToast("success", fallbackTitle, data.message || "Saved successfully.");
+    }
+  }
+
   async function saveManualMilestone(field, rowId, nextValue) {
     let url = "";
     if (field === "employment") {
@@ -406,21 +538,16 @@ document.addEventListener("DOMContentLoaded", () => {
     body.set("registration_id", rowId);
     body.set(field, nextValue ? "true" : "false");
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "X-CSRFToken": getCsrfToken(),
-      },
-      body: body.toString(),
-      credentials: "same-origin",
-    });
+    const data = await postWithTimeout(url, body);
+    return { value: Boolean(data[field]), data };
+  }
 
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) {
-      throw new Error(data.message || `Could not save ${field} status.`);
-    }
-    return Boolean(data[field]);
+  async function saveAssessmentResult(rowId, resultValue) {
+    const url = egaceConfig.assessment_result_url || "/registrar/api/egace/assessment-result/";
+    const body = new URLSearchParams();
+    body.set("registration_id", rowId);
+    body.set("result", resultValue);
+    return await postWithTimeout(url, body);
   }
 
   function bindManualMilestoneToggles() {
@@ -433,17 +560,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const current = btn.dataset.value === "1";
         const next = !current;
+        const originalHtml = btn.innerHTML;
         savingEmployment = true;
         btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>${field === "certificate" && next ? "Sending..." : "Saving..."}</span>`;
 
         try {
-          const saved = await saveManualMilestone(field, rowId, next);
+          const { value: saved, data } = await saveManualMilestone(field, rowId, next);
           patchEgaceRow(rowId, { [field]: saved });
           render();
+          notifyEmailOutcome(data, "Status Updated");
         } catch (error) {
           const message =
             error instanceof Error ? error.message : "Could not save status.";
-          window.alert(message);
+          showEgaceToast("error", "Request Failed", message);
+          btn.innerHTML = originalHtml;
+          btn.disabled = false;
+        } finally {
+          savingEmployment = false;
+        }
+      });
+    });
+
+    tbody.querySelectorAll("[data-assessment-action]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (savingEmployment || btn.disabled) return;
+        const rowId = btn.dataset.rowId;
+        const action = btn.dataset.assessmentAction;
+        if (!rowId || !action) return;
+
+        const originalHtml = btn.innerHTML;
+        savingEmployment = true;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>${action === "pending" ? "Saving..." : "Sending..."}</span>`;
+
+        try {
+          const data = await saveAssessmentResult(rowId, action);
+          patchEgaceRow(rowId, {
+            assessment: Boolean(data.assessment),
+            assessmentResult: data.assessmentResult || "",
+          });
+          render();
+          notifyEmailOutcome(data, "Assessment Result Updated");
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : "Could not update assessment result.";
+          showEgaceToast("error", "Request Failed", message);
+          btn.innerHTML = originalHtml;
           btn.disabled = false;
         } finally {
           savingEmployment = false;
@@ -501,9 +664,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const noun = categoryRows.length === 1 ? "candidate" : "candidates";
         footerCaptionEl.innerHTML = `
           <span id="egace-row-count">${countStr}</span> ${noun} ·
+          <strong>A</strong>ssessment,
           <strong>C</strong>ertificate,
           <strong>E</strong>mployment.
-          Click <strong>Certificate</strong> or <strong>Employment</strong> to set Yes or No manually.
+          Click <strong>Passed</strong> / <strong>Failed</strong> or <strong>Certificate (Yes)</strong> to update status and send email notification.
         `;
       } else {
         const noun = categoryRows.length === 1 ? "student" : "students";

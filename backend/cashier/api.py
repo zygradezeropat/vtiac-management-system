@@ -153,15 +153,20 @@ def send_payment_notice(request):
     if not recipient and hasattr(profile, "registration") and profile.registration:
         recipient = profile.registration.email
 
-    try:
-        send_payment_notice_email(profile)
+    sent, email_error = send_payment_notice_email(profile)
+    if sent:
         return JsonResponse({
             "success": True,
+            "email_sent": True,
             "message": f"Payment notice sent to {recipient or 'student'}.",
             "recipient": recipient,
         })
-    except Exception as exc:
-        return JsonResponse({"error": f"Failed to send email: {exc}"}, status=500)
+    return JsonResponse({
+        "success": False,
+        "email_sent": False,
+        "error": email_error or "Server busy — email could not be sent.",
+        "recipient": recipient,
+    }, status=503)
 
 
 @login_required(login_url="/")

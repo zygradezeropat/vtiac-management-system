@@ -1,11 +1,13 @@
 <header class="admin-page-header{% if show_clock %} admin-page-header--with-clock{% endif %}">
-  <div class="admin-page-header__left">
+  <div class="admin-page-header__left d-flex align-items-center flex-wrap gap-3">
     <h1 class="admin-page-title mb-0">{{ page_title }}</h1>
     {% if show_fiscal_year %}
-    <div class="admin-page-meta">
+    <div class="admin-page-meta mb-0">
       <span class="admin-fiscal-year-badge">Fiscal Year: {{ fiscal_year_label }}</span>
+      {% if show_clock %}
       <span class="admin-meta-divider" aria-hidden="true">|</span>
       <p class="admin-current-date mb-0" id="currentDate"></p>
+      {% endif %}
     </div>
     {% endif %}
   </div>

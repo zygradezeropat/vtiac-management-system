@@ -492,11 +492,10 @@ function renderTable(filteredStudents, page) {
           <!-- Student Name & Contact -->
           <td>
             <div class="cashier-student-meta">
-              <div class="d-flex align-items-center gap-1 flex-wrap">
+              <div class="d-flex flex-column align-items-start gap-1">
                 <span class="cashier-student-meta__name">${name}</span>
                 ${clientBadge}
               </div>
-              <span class="cashier-student-meta__sub">${email}</span>
             </div>
           </td>
 
@@ -757,6 +756,8 @@ Valiant Technical Institute and Assessment Center, Inc.`;
       sendEmailBtn.disabled = true;
       sendEmailBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status"></span><span>Sending...</span>`;
 
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 30000);
       try {
         const body = new URLSearchParams();
         if (student.registrationId) body.set("registration_id", String(student.registrationId));
@@ -771,13 +772,20 @@ Valiant Technical Institute and Assessment Center, Inc.`;
           },
           credentials: "same-origin",
           body: body.toString(),
+          signal: controller.signal,
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Failed to send email notice.");
+        if (!res.ok || data.email_sent === false) {
+          throw new Error(data.error || "Server busy — email could not be sent.");
+        }
 
         sendEmailBtn.className = "btn btn-sm btn-success d-inline-flex align-items-center gap-1";
         sendEmailBtn.innerHTML = `<i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Email Sent!</span>`;
-        showToast(data.message || `Payment notice sent to ${student.email || student.name}`);
+        if (window.VtiacToast) {
+          window.VtiacToast.notifyEmail(data, "Email Sent Successfully");
+        } else {
+          showToast(data.message || `Payment notice sent to ${student.email || student.name}`);
+        }
 
         setTimeout(() => {
           if (sendEmailBtn) {
@@ -787,10 +795,19 @@ Valiant Technical Institute and Assessment Center, Inc.`;
           }
         }, 3000);
       } catch (err) {
-        window.alert(err.message || "Could not send payment notice email.");
+        const msg = err && err.name === "AbortError"
+          ? "Server busy — email request timed out. Please try again."
+          : (err.message || "Server busy — email could not be sent.");
+        if (window.VtiacToast) {
+          window.VtiacToast.show("error", "Server Busy — Email Not Sent", msg);
+        } else {
+          showToast(msg, "error");
+        }
         sendEmailBtn.disabled = false;
         sendEmailBtn.className = "btn btn-sm cashier-btn-outline d-inline-flex align-items-center gap-1";
         sendEmailBtn.innerHTML = `<i class="bi bi-send-fill" aria-hidden="true"></i><span>Send Email</span>`;
+      } finally {
+        window.clearTimeout(timer);
       }
     };
   }

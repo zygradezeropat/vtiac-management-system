@@ -86,6 +86,10 @@ def update_document_request_status(request):
             doc_req.save()
 
             # 1. Create notification for student end
+            email_attempted = False
+            email_sent = False
+            recipient_email = ""
+            email_error = ""
             if doc_req.user:
                 note_str = f" Note: {doc_req.remarks}" if doc_req.remarks else ""
                 if new_status in ("ready", "completed"):
@@ -101,12 +105,14 @@ def update_document_request_status(request):
                     from backend.student.enrollment_notifications import (
                         PORTAL_BASE_URL,
                         _resolve_recipient_email,
-                        send_registrar_action_email_in_background,
+                        send_registrar_action_email,
                     )
 
                     student_name = doc_req.user.get_full_name() or doc_req.user.email or "Student"
-                    send_registrar_action_email_in_background(
-                        _resolve_recipient_email(doc_req.profile, user=doc_req.user),
+                    recipient_email = _resolve_recipient_email(doc_req.profile, user=doc_req.user)
+                    email_attempted = True
+                    email_sent, email_error = send_registrar_action_email(
+                        recipient_email,
                         subject=f"Document Ready for Pick-Up: {doc_req.document_name} — VTIAC",
                         student_name=student_name,
                         badge_label="Document Ready",
@@ -140,12 +146,14 @@ def update_document_request_status(request):
                     from backend.student.enrollment_notifications import (
                         PORTAL_BASE_URL,
                         _resolve_recipient_email,
-                        send_registrar_action_email_in_background,
+                        send_registrar_action_email,
                     )
 
                     student_name = doc_req.user.get_full_name() or doc_req.user.email or "Student"
-                    send_registrar_action_email_in_background(
-                        _resolve_recipient_email(doc_req.profile, user=doc_req.user),
+                    recipient_email = _resolve_recipient_email(doc_req.profile, user=doc_req.user)
+                    email_attempted = True
+                    email_sent, email_error = send_registrar_action_email(
+                        recipient_email,
                         subject=f"Document Request Rejected: {doc_req.document_name} — VTIAC",
                         student_name=student_name,
                         badge_label="Document Request Rejected",
@@ -190,6 +198,10 @@ def update_document_request_status(request):
                 "status": doc_req.status,
                 "status_display": doc_req.get_status_display(),
                 "release_date": doc_req.release_date.strftime("%B %d, %Y") if doc_req.release_date else "",
+                "email_attempted": email_attempted,
+                "email_sent": email_sent,
+                "recipient_email": recipient_email,
+                "email_error": email_error,
             })
         else:
             return JsonResponse({"ok": False, "error": "Invalid status option."}, status=400)

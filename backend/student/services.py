@@ -801,7 +801,7 @@ def validate_training_enrollment_data(data, *, require_photo=True):
 
     photo = data.get("photo")
     if require_photo and not photo:
-        errors.append("1x1 photo is required.")
+        errors.append("Passport-size photo is required.")
     elif photo:
         if photo.size > 50 * 1024 * 1024:
             errors.append("Photo must be 50MB or smaller.")
@@ -905,8 +905,7 @@ def save_enrollment_profile(user, data, *, is_draft=False):
         profile.registration = reg
 
     profile.tsmis = tsmis
-    if "uli" in data:
-        profile.uli = data["uli"]
+    # ULI is assigned/managed by the registrar; do not overwrite from student form POSTs.
     profile.last_name = data["last_name"]
     profile.first_name = data["first_name"]
     profile.middle_name = data.get("middle_name", "")
@@ -936,10 +935,23 @@ def save_enrollment_profile(user, data, *, is_draft=False):
     profile.selected_program = selected_program
     profile.program_type = program_type
     profile.scholarship_type = data.get("scholarship_type", "")
-    if reg and not is_assessment_only_program(program_type):
-        if reg.selected_program != selected_program:
+    if reg:
+        reg_update_fields = []
+        for field_name, val in (
+            ("region_code", profile.region_code),
+            ("province_code", profile.province_code),
+            ("city_code", profile.city_code),
+            ("barangay_code", profile.barangay_code),
+            ("street_house", profile.street_house),
+        ):
+            if getattr(reg, field_name) != val:
+                setattr(reg, field_name, val)
+                reg_update_fields.append(field_name)
+        if not is_assessment_only_program(program_type) and reg.selected_program != selected_program:
             reg.selected_program = selected_program
-            reg.save(update_fields=["selected_program"])
+            reg_update_fields.append("selected_program")
+        if reg_update_fields:
+            reg.save(update_fields=reg_update_fields)
     if is_assessment_only_program(program_type):
         profile.assessment_application_data = merge_assessment_application_data(
             data.get("assessment_application")
@@ -963,7 +975,7 @@ def save_enrollment_profile(user, data, *, is_draft=False):
 
     # reset_document_reviews queries profile.documents — requires pk (existing profile only)
     if photo and not created:
-        if reg and reg.status == StudentRegistration.Status.ENROLLED:
+        if reg and reg.status == StudentRegistration.Status.APPROVED:
             profile.photo_registrar_status = StudentEnrollmentProfile.PhotoRegistrarStatus.PENDING
             profile.photo_rejection_reason = ""
             profile.save(update_fields=["photo_registrar_status", "photo_rejection_reason", "updated_at"])
@@ -1206,11 +1218,33 @@ def student_dashboard_context(request=None):
 
     from backend.system_admin.program_config import trainer_evaluation_is_open
 
+    current_step_num = 1
+    for idx, st in enumerate(enrollment_steps, start=1):
+        if st.get("status") == "current":
+            current_step_num = idx
+            break
+        if st.get("status") == "done":
+            current_step_num = idx
+
+    documents_uploaded = sum(1 for r in requirements if r.get("done"))
+    documents_total = len(requirements)
+    documents_percent = round((documents_uploaded / documents_total) * 100) if documents_total else 0
+    digital_records_uploaded = all(r.get("done") for r in requirements if not r.get("optional"))
+    digital_records_label = "Uploaded" if digital_records_uploaded else "Incomplete"
+
     return {
         **base,
+        "documents_uploaded": documents_uploaded,
+        "documents_total": documents_total,
+        "documents_percent": documents_percent,
+        "digital_records_uploaded": digital_records_uploaded,
+        "digital_records_label": digital_records_label,
         **schedule_ctx,
         "student_reference_id": (registration.reference_id if registration else (profile.tsmis if profile else "—")) or "—",
         "trainer_eval_open": bool(trainer_evaluation_is_open()),
+        "documents_percent": docs_pct,
+        "current_step_num": current_step_num,
+        "total_steps_count": len(enrollment_steps) or 5,
         "student_chart_stats": student_chart_stats,
         "student_batch_label": student_batch_label,
         "batch_label": student_batch_label,
@@ -1269,11 +1303,23 @@ def candidate_dashboard_context(request):
         batch.examiner_name if (batch and batch.examiner_name) else "To be assigned by Registrar"
     )
     assessment_venue = "VTIAC Assessment Center - Room 302"
-    assessment_date_str = (
-        batch.assessment_at.strftime("%B %d, %Y at %I:%M %p")
-        if (batch and getattr(batch, "assessment_at", None))
-        else "Schedule will be posted by Registrar upon document clearance"
+    has_batch_assignment = bool(
+        batch
+        and (
+            getattr(batch, "assessment_at", None)
+            or (getattr(batch, "examiner_name", "") or "").strip()
+            or getattr(batch, "available_from", None)
+        )
     )
+    if batch and getattr(batch, "assessment_at", None):
+        assessment_date_str = batch.assessment_at.strftime("%B %d, %Y at %I:%M %p")
+    elif batch and getattr(batch, "available_from", None):
+        time_part = f" ({batch.time_from} – {batch.time_to})" if (batch.time_from and batch.time_to) else ""
+        assessment_date_str = f"{batch.available_from.strftime('%B %d, %Y')}{time_part}"
+    elif has_batch_assignment:
+        assessment_date_str = f"{batch.batch_label} · Examiner assigned — exact assessment time to be announced"
+    else:
+        assessment_date_str = "Schedule will be posted by Registrar upon document clearance"
 
     uploaded_doc_types = (
         set(profile.documents.filter(file__isnull=False).exclude(file="").values_list("document_type", flat=True))
@@ -1325,7 +1371,7 @@ def candidate_dashboard_context(request):
         {
             "title": "Assessment Batch Assignment",
             "desc": "Schedule & Examiner allocation",
-            "status": "current" if (reg and reg.status == "approved" and not (batch and batch.assessment_at)) else ("done" if (batch and batch.assessment_at) else "pending"),
+            "status": "done" if (reg and reg.status == "approved" and has_batch_assignment) else ("current" if (reg and reg.status == "approved") else "pending"),
         },
         {
             "title": "Competency Assessment",
@@ -1359,32 +1405,57 @@ def candidate_dashboard_context(request):
         page_subtitle="View your National Assessment schedule, venue, and examiner assignment.",
     )
 
-    progress_percent = 75 if (reg and reg.status == "approved") else 35
-    ring_circ = round(2 * math.pi * 54, 2)
-    ring_offset = round(ring_circ * (1 - progress_percent / 100), 2)
-
     if base.get("is_graduated"):
         for step in candidate_steps:
-            if step["title"] in ("Competency Assessment", "NC Certificate Issuance"):
-                step["status"] = "done"
+            step["status"] = "done"
+        progress_percent = 100
+        current_step_num = 5
         candidate_status_label = "Competent"
         application_status = "Competent"
     elif reg and reg.status == "approved":
+        if has_batch_assignment:
+            progress_percent = 80
+            current_step_num = 4
+            candidate_steps[3]["status"] = "current"
+        else:
+            progress_percent = 60
+            current_step_num = 3
         candidate_status_label = "Assessment Scheduled"
         application_status = "Scheduled"
     elif reg and reg.status == "rejected":
+        progress_percent = 40
+        current_step_num = 2
         candidate_status_label = "Application Needs Attention"
         application_status = "Rejected"
     elif profile and profile.requirements_submitted:
+        progress_percent = 40
+        current_step_num = 2
         candidate_status_label = "Pending Verification"
         application_status = "Under Review"
     else:
+        progress_percent = 20
+        current_step_num = 2
         candidate_status_label = "Application Incomplete"
         application_status = "In Progress"
 
+    ring_circ = round(2 * math.pi * 54, 2)
+    ring_offset = round(ring_circ * (1 - progress_percent / 100), 2)
+
     candidate_batch = (batch.batch_label if (batch and batch.batch_label) else "") or "Batch 1"
 
+    documents_uploaded = sum(1 for r in requirements if r.get("done"))
+    documents_total = len(requirements)
+    documents_percent = round((documents_uploaded / documents_total) * 100) if documents_total else 0
+    digital_records_uploaded = all(r.get("done") for r in requirements if not r.get("optional"))
+    digital_records_label = "Uploaded" if digital_records_uploaded else "Incomplete"
+
     return {
+        **base,
+        "documents_uploaded": documents_uploaded,
+        "documents_total": documents_total,
+        "documents_percent": documents_percent,
+        "digital_records_uploaded": digital_records_uploaded,
+        "digital_records_label": digital_records_label,
         "is_enrolled": bool(reg and reg.status == "approved"),
         "candidate_name": f"{reg.first_name} {reg.last_name}" if reg else (user.get_full_name() if user else "Candidate"),
         "reference_id": reg.reference_id if reg else "N/A",
@@ -1407,11 +1478,12 @@ def candidate_dashboard_context(request):
         "progress_ring_circumference": ring_circ,
         "progress_ring_offset": ring_offset,
         "progress_percent": progress_percent,
+        "current_step_num": current_step_num,
+        "total_steps_count": 5,
         "is_assessment_only": True,
         "available_programs": list(enrollment_program_options()),
         "available_assessments": list(enrollment_assessment_options()),
         "available_schedules": [choice[1] for choice in StudentRegistration.PreferredSchedule.choices],
-        **base,
     }
 
 def save_student_trainer_evaluation(student_user, post_data):
@@ -1673,11 +1745,15 @@ def send_registration_confirmation_email(registration):
     # 2. Rich branded HTML version
     html_message = render_to_string("emails/registration_success.html", context)
 
-    send_mail(
-        subject=subject,
-        message=message,
-        html_message=html_message,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[registration.email],
-        fail_silently=True,
-    )
+    try:
+        send_mail(
+            subject=subject,
+            message=message,
+            html_message=html_message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[registration.email],
+            fail_silently=False,
+        )
+        return True, ""
+    except Exception:
+        return False, "Server busy — email could not be sent."

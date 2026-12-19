@@ -7,6 +7,10 @@
 {% include "components/admin/page_header.html" with show_clock=False show_fiscal_year=False %}
 {{ admin_dashboard_stats|json_script:"admin-dashboard-stats" }}
 
+<section class="admin-pending-summary mb-4" aria-label="System pending counts">
+  <div class="row g-3" id="pendingCountsGrid"></div>
+</section>
+
 <section class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white" aria-label="Date range filter">
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
     <div class="d-flex align-items-center gap-2">
@@ -30,13 +34,6 @@
       </button>
     </div>
   </div>
-</section>
-
-<section class="admin-pending-summary" aria-label="System pending counts">
-  <div class="admin-section-header">
-    <h2 class="admin-section-title">Needs Attention</h2>
-  </div>
-  <div class="row g-3" id="pendingCountsGrid"></div>
 </section>
 
 <!-- Visual Analytics Grid -->

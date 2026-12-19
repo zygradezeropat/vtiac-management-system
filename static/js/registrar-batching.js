@@ -2938,19 +2938,31 @@ document.addEventListener(
 
       const activeDifferentGroups = differentGroups.filter((g) => g.count > 0);
       if (!activeDifferentGroups.length) {
-        diffHtml += `
-          <div class="card p-4 text-center border-dashed rounded-3 bg-light text-muted">
-            <i class="bi bi-check2-all fs-4 text-success mb-1"></i>
-            <div class="small fw-semibold">${differentGroups.length ? "All alternative students moved to other batches" : "No alternative schedules requested"}</div>
-            <div class="small" style="font-size: 0.75rem;">All students enrolled in the majority schedule track.</div>
-          </div>
-        `;
+        differentColEl.innerHTML = "";
+        differentColEl.className = "d-none";
+        if (majorityGroup) {
+          majorityColEl.className = "col-12";
+          majorityColEl.style.cursor = "";
+        }
+        document.getElementById("batching-focus-bar")?.classList.add("d-none");
       } else {
+        if (!differentColEl.classList.contains("d-none") && !majorityColEl.classList.contains("d-none")) {
+          majorityColEl.className = "col-12 col-xl-6";
+          differentColEl.className = "col-12 col-xl-6";
+          majorityColEl.style.cursor = "pointer";
+          differentColEl.style.cursor = "pointer";
+        } else if (differentColEl.classList.contains("d-none") && majorityColEl.className === "col-12") {
+          // Was auto-expanded from 0 different students; restore split view now that alternatives exist
+          majorityColEl.className = "col-12 col-xl-6";
+          differentColEl.className = "col-12 col-xl-6";
+          majorityColEl.style.cursor = "pointer";
+          differentColEl.style.cursor = "pointer";
+        }
         diffHtml += activeDifferentGroups
           .map((g) => renderScheduleCardHtml(g, course, qualified))
           .join("");
+        differentColEl.innerHTML = diffHtml;
       }
-      differentColEl.innerHTML = diffHtml;
 
       updateGroupedBottomBar();
       bindGroupedCardEvents(course);

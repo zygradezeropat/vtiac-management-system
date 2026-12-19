@@ -99,15 +99,24 @@
     <div class="tab-content trainer-sheet-tab-content" id="trainerSheetTabContent">
       <div class="tab-pane fade show active" id="record-sheet" role="tabpanel" aria-labelledby="record-tab">
         <section class="trainer-sheets-panel">
-          <div class="trainer-sheets-panel__head">
+          <div class="trainer-sheets-panel__head d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-              <h2 class="trainer-sheets-panel__title">Trainer's Record Sheet</h2>
-              <p class="trainer-sheets-panel__subtitle mb-0" id="record-sheet-program-label">
-                Institutional Assessment — Written Score / Demonstration / Interview
-              </p>
+              <h2 class="trainer-sheets-panel__title mb-1">Trainer's Record Sheet</h2>
+              <span id="record-sheet-program-label" class="d-none"></span>
+              <div class="trainer-sheets-legend mb-0 p-0 border-0 bg-transparent" aria-label="Score legend">
+                <span><span class="trainer-sheets-legend__dot trainer-sheets-legend__dot--written"></span> Written — exam score</span>
+                <span><span class="trainer-sheets-legend__dot trainer-sheets-legend__dot--demo"></span> Demo — practical</span>
+                <span><span class="trainer-sheets-legend__dot trainer-sheets-legend__dot--interview"></span> Interview — oral</span>
+                <span class="trainer-sheets-legend__thresholds">
+                  <strong>Thresholds:</strong>
+                  <span class="trainer-result-badge trainer-result-badge--competent">≥ 75</span> Competent
+                  <span class="trainer-result-badge trainer-result-badge--failed">1–74</span> Failed
+                  <span class="trainer-result-badge trainer-result-badge--incomplete">0</span> Incomplete
+                </span>
+              </div>
             </div>
-            <div class="trainer-header-actions trainer-sheets-toolbar">
-              <label class="trainer-search-wrap">
+            <div class="trainer-header-actions trainer-sheets-toolbar d-flex align-items-center flex-nowrap gap-2 flex-shrink-0">
+              <label class="trainer-search-wrap mb-0" style="min-width: 150px;">
                 <i class="bi bi-search" aria-hidden="true"></i>
                 <input
                   type="search"
@@ -117,30 +126,19 @@
                   aria-label="Search record sheet"
                 />
               </label>
-              <select class="form-select trainer-filter-select" id="record-sheet-status" aria-label="Filter by status">
+              <select class="form-select trainer-filter-select w-auto" id="record-sheet-status" aria-label="Filter by status">
                 <option value="">All Status</option>
                 <option value="competent">Competent</option>
                 <option value="failed">Failed</option>
                 <option value="incomplete">Incomplete</option>
               </select>
-              <button type="button" class="btn trainer-btn-sheet-action" id="record-sheet-print">
-                <i class="bi bi-printer" aria-hidden="true"></i>
-                Print
+              <button type="button" class="btn trainer-btn-sheet-action flex-shrink-0 text-nowrap" id="record-sheet-print">
+                <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
+                Export Excel
               </button>
             </div>
           </div>
           <div class="trainer-sheets-panel__body">
-            <div class="trainer-sheets-legend" aria-label="Score legend">
-              <span><span class="trainer-sheets-legend__dot trainer-sheets-legend__dot--written"></span> Written — exam score</span>
-              <span><span class="trainer-sheets-legend__dot trainer-sheets-legend__dot--demo"></span> Demo — practical</span>
-              <span><span class="trainer-sheets-legend__dot trainer-sheets-legend__dot--interview"></span> Interview — oral</span>
-              <span class="trainer-sheets-legend__thresholds">
-                <strong>Thresholds:</strong>
-                <span class="trainer-result-badge trainer-result-badge--competent">≥ 75</span> Competent
-                <span class="trainer-result-badge trainer-result-badge--failed">1–74</span> Failed
-                <span class="trainer-result-badge trainer-result-badge--incomplete">0</span> Incomplete
-              </span>
-            </div>
             <div id="record-sheet-content"></div>
             <p class="trainer-sheets-save-hint text-muted small mb-0 mt-2" id="record-sheet-save-hint" hidden>
               Scores save automatically when you leave a field.
@@ -151,15 +149,12 @@
 
       <div class="tab-pane fade" id="encodable-sheet" role="tabpanel" aria-labelledby="encodable-tab">
         <section class="trainer-sheets-panel">
-          <div class="trainer-sheets-panel__head">
+          <div class="trainer-sheets-panel__head d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-              <h2 class="trainer-sheets-panel__title">Record Sheet with LO's</h2>
-              <p class="trainer-sheets-panel__subtitle mb-0">
-                TESDA encoding format — Competent / Incompetent per learning outcome, auto-connected from Rating Sheet module overall results.
-              </p>
+              <h2 class="trainer-sheets-panel__title mb-0">Record Sheet with LO's</h2>
             </div>
-            <div class="trainer-header-actions trainer-sheets-toolbar">
-              <label class="trainer-search-wrap">
+            <div class="trainer-header-actions trainer-sheets-toolbar d-flex align-items-center flex-nowrap gap-2 flex-shrink-0">
+              <label class="trainer-search-wrap mb-0" style="min-width: 150px;">
                 <i class="bi bi-search" aria-hidden="true"></i>
                 <input
                   type="search"
@@ -169,26 +164,19 @@
                   aria-label="Search encodable sheet"
                 />
               </label>
-              <select class="form-select trainer-filter-select" id="encodable-sheet-status" aria-label="Filter by status">
+              <select class="form-select trainer-filter-select w-auto" id="encodable-sheet-status" aria-label="Filter by status">
                 <option value="">All Status</option>
                 <option value="complete">All Competent</option>
                 <option value="incompetent">Has Incompetent</option>
                 <option value="incomplete">Incomplete</option>
               </select>
-              <button type="button" class="btn trainer-btn-sheet-action" id="encodable-sheet-print">
-                <i class="bi bi-printer" aria-hidden="true"></i>
-                Print
+              <button type="button" class="btn trainer-btn-sheet-action flex-shrink-0 text-nowrap" id="encodable-sheet-print">
+                <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
+                Export Excel
               </button>
             </div>
           </div>
           <div class="trainer-sheets-panel__body">
-            <div class="trainer-encodable-alert" role="note">
-              <i class="bi bi-info-circle" aria-hidden="true"></i>
-              <span>
-                Module overall results are automatically reflected from saved scores in the
-                <strong>Trainer's Record Sheet (Rating Sheet)</strong>. This view is read-only.
-              </span>
-            </div>
             <div id="encodable-sheet-content"></div>
           </div>
         </section>
@@ -196,15 +184,12 @@
 
       <div class="tab-pane fade" id="non-encodable-sheet" role="tabpanel" aria-labelledby="non-encodable-tab">
         <section class="trainer-sheets-panel">
-          <div class="trainer-sheets-panel__head">
+          <div class="trainer-sheets-panel__head d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-              <h2 class="trainer-sheets-panel__title">Overall Results</h2>
-              <p class="trainer-sheets-panel__subtitle mb-0">
-                Competency results — auto-reflected from saved Record Sheet scores
-              </p>
+              <h2 class="trainer-sheets-panel__title mb-0">Overall Results</h2>
             </div>
-            <div class="trainer-header-actions trainer-sheets-toolbar">
-              <label class="trainer-search-wrap">
+            <div class="trainer-header-actions trainer-sheets-toolbar d-flex align-items-center flex-nowrap gap-2 flex-shrink-0">
+              <label class="trainer-search-wrap mb-0" style="min-width: 150px;">
                 <i class="bi bi-search" aria-hidden="true"></i>
                 <input
                   type="search"
@@ -214,26 +199,19 @@
                   aria-label="Search non-encodable sheet"
                 />
               </label>
-              <select class="form-select trainer-filter-select" id="non-encodable-status" aria-label="Filter by status">
+              <select class="form-select trainer-filter-select w-auto" id="non-encodable-status" aria-label="Filter by status">
                 <option value="">All Status</option>
                 <option value="competent">Competent</option>
                 <option value="incompetent">Incompetent</option>
                 <option value="incomplete">Incomplete</option>
               </select>
-              <button type="button" class="btn trainer-btn-sheet-action" id="non-encodable-print">
-                <i class="bi bi-printer" aria-hidden="true"></i>
-                Print
+              <button type="button" class="btn trainer-btn-sheet-action flex-shrink-0 text-nowrap" id="non-encodable-print">
+                <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
+                Export Excel
               </button>
             </div>
           </div>
           <div class="trainer-sheets-panel__body">
-            <div class="trainer-non-encodable-alert" role="note">
-              <i class="bi bi-info-circle" aria-hidden="true"></i>
-              <span>
-                Module overall results are automatically reflected from saved scores in the
-                <strong>Trainer's Record Sheet (Rating Sheet)</strong>. This view is read-only.
-              </span>
-            </div>
             <div id="non-encodable-sheet-content"></div>
           </div>
         </section>

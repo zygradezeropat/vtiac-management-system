@@ -28,238 +28,247 @@
 </header>
 
 {% if is_graduated %}
-<div class="alert alert-success border border-success shadow-sm rounded-4 p-3 d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4" role="alert">
-  <div class="d-flex align-items-center gap-3">
-    <div class="bg-success text-white rounded-circle p-2.5 d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 48px; height: 48px;">
-      <i class="bi bi-patch-check-fill fs-3"></i>
-    </div>
+<section class="student-panel mb-4 border rounded-4 p-4" style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 65%, #ffffff 100%); border-color: #bbf7d0 !important;" role="alert">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
     <div>
-      <div class="d-flex align-items-center gap-2 mb-1">
-        <span class="badge bg-success text-white rounded-pill fs-9 fw-bold text-uppercase px-2 py-0.5">National Assessment Passed</span>
-        <h6 class="fw-bold text-dark mb-0 fs-6">Congratulations! You are Assessed Competent</h6>
-      </div>
-      <p class="fs-7 text-secondary mb-0">
-        You have successfully passed the National Competency Assessment for <strong class="text-dark">{{ program_name }}</strong>{% if graduation_date %} on <strong>{{ graduation_date }}</strong>{% endif %}. Your assessment result is officially certified as Competent.
+      <h2 class="h3 fw-bold mb-1" style="color: #14532d;">Congratulations!</h2>
+      <p class="small text-secondary mb-1">
+        You successfully passed the National Competency Assessment for <strong class="text-dark">{{ program_name }}</strong>.
       </p>
+      <p class="text-muted mb-3" style="font-size: 0.78rem;">
+        {% if graduation_date %}Assessment Date: {{ graduation_date }} &middot; {% endif %}Result: Competent
+      </p>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge rounded-pill bg-success text-white px-3 py-1.5 fw-semibold">
+          <i class="bi bi-check-lg me-1"></i>National Assessment Passed
+        </span>
+        {% if retention_days_remaining is not None %}
+        <span class="badge rounded-pill bg-white text-secondary border px-3 py-1.5 fw-medium">
+          <i class="bi bi-hourglass-split me-1"></i>{{ retention_days_remaining }} Days Remaining
+        </span>
+        {% endif %}
+      </div>
     </div>
-  </div>
-  <div class="d-flex flex-column align-items-end gap-1">
-    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-1.5 fw-semibold">
-      <i class="bi bi-award-fill me-1"></i>Competent
-    </span>
-    {% if retention_days_remaining is not None %}
-    <span class="badge rounded-pill {% if retention_days_remaining <= 30 %}bg-danger text-white{% elif retention_days_remaining <= 90 %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% else %}bg-info-subtle text-info-emphasis border border-info-subtle{% endif %} px-3 py-1 text-xs fw-semibold d-inline-flex align-items-center gap-1 shadow-xs">
-      <i class="bi bi-clock-history"></i> {{ retention_days_remaining }} day{{ retention_days_remaining|pluralize }} remaining before account deactivation
-    </span>
-    {% endif %}
-    <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1 mt-1 shadow-xs" data-bs-toggle="modal" data-bs-target="#enrollAnotherProgramModal">
-      <i class="bi bi-arrow-repeat"></i> Apply for Another Program
+    <button type="button" class="btn btn-success rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#enrollAnotherProgramModal">
+      <i class="bi bi-arrow-repeat"></i>Apply for Another Program
     </button>
   </div>
-</div>
+</section>
 {% endif %}
 
-<div class="row g-3">
-  <!-- Left Main Column -->
-  <div class="col-lg-8 d-flex flex-column gap-3">
-    
-    <!-- Candidate Identity & Status Banner -->
-    <section class="student-panel shadow-sm border-0 rounded-4 p-4 bg-white">
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-3 border-bottom mb-3">
-        <div>
-          <span class="text-uppercase tracking-wider text-muted fs-8 fw-bold">Candidate Identity</span>
-          <h2 class="h4 fw-bold text-dark mb-0 mt-1">{{ candidate_name }}</h2>
-          <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
-            <span class="badge bg-light text-secondary border px-2 py-1 font-monospace">Ref ID: {{ reference_id }}</span>
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">{{ program_name }}</span>
-            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold"><i class="bi bi-people-fill me-1"></i>Batch: {{ batch_label|default:"Batch 1" }}</span>
-          </div>
-        </div>
-        <div class="text-end">
-          <span class="text-muted fs-8 fw-semibold d-block">Status</span>
-          {% if is_enrolled %}
-          <span class="badge bg-success text-white fs-6 px-3 py-2 mt-1 rounded-3">
-            <i class="bi bi-check-circle-fill me-1"></i>{{ candidate_status_label|default:"Assessment Scheduled" }}
-          </span>
-          <span class="d-block text-xs text-muted mt-1">({% if is_graduated %}Competent{% else %}Scheduled{% endif %})</span>
-          {% else %}
-          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning fs-6 px-3 py-2 mt-1 rounded-3 d-inline-flex align-items-center gap-1.5">
-            <span class="student-enrollment-badge-dot"></span>{{ candidate_status_label|default:"Application Incomplete" }}
-          </span>
-          <span class="d-block text-xs text-muted mt-1">({{ application_status }})</span>
-          {% endif %}
-        </div>
+<!-- Full-Width Assessment Progress & 5-Step Stepper Card (No Name) -->
+<section class="student-panel mb-3 border rounded-4 p-4" style="{% if progress_percent >= 61 %}background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 60%, #ffffff 100%); border-color: #bbf7d0 !important;{% elif progress_percent >= 21 %}background: linear-gradient(135deg, #fefce8 0%, #fef9c3 60%, #ffffff 100%); border-color: #fde68a !important;{% else %}background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 60%, #ffffff 100%); border-color: #fecaca !important;{% endif %}">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <span class="badge rounded-pill bg-white text-secondary border px-2.5 py-1 fw-medium" style="font-size: 0.72rem;">
+          {{ batch_label|default:"Batch 1" }}
+        </span>
+        {% if is_graduated %}
+        <span class="badge rounded-pill bg-success text-white px-3 py-1 fw-semibold" style="font-size: 0.75rem;">
+          <i class="bi bi-check-circle-fill me-1"></i>Assessed Competent
+        </span>
+        {% elif is_enrolled %}
+        <span class="badge rounded-pill {% if progress_percent >= 61 %}bg-success-subtle text-success border-success-subtle{% else %}bg-warning-subtle text-warning-emphasis border-warning-subtle{% endif %} border px-3 py-1 fw-semibold" style="font-size: 0.75rem;">
+          <i class="bi bi-calendar-check me-1"></i>{{ candidate_status_label|default:"Assessment Scheduled" }}
+        </span>
+        {% else %}
+        <span class="badge rounded-pill {% if progress_percent >= 61 %}bg-success-subtle text-success border-success-subtle{% elif progress_percent >= 21 %}bg-warning-subtle text-warning-emphasis border-warning-subtle{% else %}bg-danger-subtle text-danger border-danger-subtle{% endif %} border px-3 py-1 fw-semibold" style="font-size: 0.75rem;">
+          {{ candidate_status_label|default:"Application Incomplete" }}
+        </span>
+        {% endif %}
       </div>
 
-      <!-- Assessment Center & Assessor Box -->
-      <div class="bg-light rounded-4 p-3 border">
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
-            <i class="bi bi-person-badge fs-5"></i>
-          </div>
-          <div>
-            <h3 class="h6 mb-0 fw-bold text-dark">Assessor & Venue Assignment</h3>
-            <span class="fs-8 text-muted">Assigned Competency Assessor and Assessment Center</span>
-          </div>
-        </div>
+      <h2 class="h4 fw-bold text-dark mb-1">{{ program_name }}</h2>
+      <p class="small text-muted mb-3">
+        Assessment Progress &middot; <strong class="text-dark">{{ progress_percent }}% Complete</strong>
+      </p>
 
-        <div class="row g-3">
-          <div class="col-sm-6">
-            <div class="p-3 bg-white rounded-3 border">
-              <span class="fs-8 text-uppercase text-muted fw-bold d-block mb-1">Competency Assessor</span>
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-person-check fs-4 text-primary"></i>
-                <div>
-                  <span class="fw-bold text-dark d-block text-truncate">{{ examiner_name }}</span>
-                  <span class="fs-8 text-muted">TESDA Certified Examiner</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-sm-6">
-            <div class="p-3 bg-white rounded-3 border">
-              <span class="fs-8 text-uppercase text-muted fw-bold d-block mb-1">Assessment Venue</span>
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-geo-alt fs-4 text-danger"></i>
-                <div>
-                  <span class="fw-bold text-dark d-block text-truncate">{{ assessment_venue }}</span>
-                  <span class="fs-8 text-muted">Practical Assessment Lab</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12">
-            <div class="p-3 bg-white rounded-3 border d-flex align-items-center justify-content-between flex-wrap gap-2">
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-calendar-event fs-4 text-warning"></i>
-                <div>
-                  <span class="fs-8 text-uppercase text-muted fw-bold d-block">Assessment Date & Schedule</span>
-                  <span class="fw-bold text-dark fs-6">{{ assessment_date }}</span>
-                </div>
-              </div>
-              <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 rounded-pill">
-                <i class="bi bi-clock-history me-1"></i>National Assessment
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Assessment Pipeline Steps -->
-    <section class="student-panel shadow-sm border-0 rounded-4 p-4 bg-white">
-      <div class="student-panel__head mb-3">
-        <h2 class="student-panel__title h5 fw-bold text-dark mb-0">
-          <i class="bi bi-diagram-3 me-2 text-primary"></i>Assessment Candidate Journey
-        </h2>
-      </div>
-      
-      <div class="list-group list-group-flush border-0">
-        {% for step in candidate_steps %}
-        <div class="list-group-item d-flex align-items-start gap-3 border-0 px-0 py-2">
-          <div class="mt-1">
-            {% if step.status == "done" %}
-              <span class="badge bg-success rounded-circle p-2"><i class="bi bi-check-lg fs-6"></i></span>
-            {% elif step.status == "current" %}
-              <span class="badge bg-primary rounded-circle p-2"><i class="bi bi-arrow-right-short fs-6"></i></span>
-            {% else %}
-              <span class="badge bg-light text-muted border rounded-circle p-2"><i class="bi bi-circle fs-6"></i></span>
+      <!-- Horizontal 5-Step Stepper -->
+      <div class="pt-2">
+        <div class="d-flex align-items-start justify-content-between position-relative">
+          {% for step in candidate_steps %}
+          <div class="flex-fill text-center position-relative px-1">
+            {% if not forloop.first %}
+            <div class="position-absolute top-0 start-0" style="width: 50%; height: 2px; top: 12px !important; transform: translateY(-50%); background-color: {% if step.status == 'done' or step.status == 'current' %}{% if progress_percent >= 61 %}#16a34a{% elif progress_percent >= 21 %}#f59e0b{% else %}#dc2626{% endif %}{% else %}#cbd5e1{% endif %}; z-index: 0;"></div>
             {% endif %}
-          </div>
-          <div class="flex-grow-1 border-bottom pb-2">
-            <div class="d-flex align-items-center justify-content-between">
-              <h3 class="h6 mb-0 fw-bold text-dark">{{ step.title }}</h3>
+            {% if not forloop.last %}
+            <div class="position-absolute top-0 end-0" style="width: 50%; height: 2px; top: 12px !important; transform: translateY(-50%); background-color: {% if step.status == 'done' %}{% if progress_percent >= 61 %}#16a34a{% elif progress_percent >= 21 %}#f59e0b{% else %}#dc2626{% endif %}{% else %}#cbd5e1{% endif %}; z-index: 0;"></div>
+            {% endif %}
+            <div class="d-flex flex-column align-items-center position-relative" style="z-index: 1;">
               {% if step.status == "done" %}
-                <span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span>
+              <span class="rounded-circle text-white d-inline-flex align-items-center justify-content-center mb-1" style="width: 24px; height: 24px; font-size: 0.75rem; background-color: {% if progress_percent >= 61 %}#16a34a{% elif progress_percent >= 21 %}#f59e0b{% else %}#dc2626{% endif %};">
+                <i class="bi bi-check-lg"></i>
+              </span>
               {% elif step.status == "current" %}
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">In Progress</span>
+              <span class="rounded-circle bg-white fw-bold d-inline-flex align-items-center justify-content-center mb-1 {% if progress_percent >= 61 %}text-success{% elif progress_percent >= 21 %}text-warning-emphasis{% else %}text-danger{% endif %}" style="width: 24px; height: 24px; font-size: 0.72rem; border: 2px solid {% if progress_percent >= 61 %}#16a34a{% elif progress_percent >= 21 %}#f59e0b{% else %}#dc2626{% endif %};">
+                {{ forloop.counter }}
+              </span>
               {% else %}
-                <span class="badge bg-light text-muted border">Upcoming</span>
+              <span class="rounded-circle bg-white border text-muted fw-semibold d-inline-flex align-items-center justify-content-center mb-1" style="width: 24px; height: 24px; font-size: 0.7rem;">
+                {{ forloop.counter }}
+              </span>
+              {% endif %}
+              <span class="fw-semibold {% if step.status == 'pending' %}text-muted{% else %}text-dark{% endif %}" style="font-size: 0.74rem; line-height: 1.2;">{{ step.title }}</span>
+              {% if step.status == "current" %}
+              <span class="{% if progress_percent >= 61 %}text-success{% elif progress_percent >= 21 %}text-warning-emphasis{% else %}text-danger{% endif %} fw-medium" style="font-size: 0.66rem;">&#9679; In Progress</span>
+              {% elif step.status == "pending" %}
+              <span class="text-muted" style="font-size: 0.66rem;">&#9675; Locked</span>
               {% endif %}
             </div>
-            <p class="fs-8 text-muted mb-0 mt-1">{{ step.desc }}</p>
           </div>
-        </div>
-        {% endfor %}
-      </div>
-    </section>
-
-    {% if is_graduated %}
-    <!-- Suggestion to Enroll or Assess in Another Program -->
-    <section class="card border-primary border-opacity-25 bg-primary bg-opacity-10 shadow-sm rounded-4 p-4 mt-1">
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <div class="bg-primary text-white rounded-circle p-2.5 d-flex align-items-center justify-content-center shadow-xs flex-shrink-0" style="width: 48px; height: 48px;">
-            <i class="bi bi-award-fill fs-4"></i>
-          </div>
-          <div>
-            <span class="badge bg-primary text-white rounded-pill fs-9 fw-bold text-uppercase px-2 py-0.5 mb-1 d-inline-block">Next Milestone</span>
-            <h5 class="fw-bold text-dark mb-1 fs-6">Willing to enroll or assess in another qualification?</h5>
-            <p class="fs-7 text-secondary mb-0">
-              You have certified competence in <strong>{{ program_name }}</strong>! You can enroll in training or take an assessment for a different program. Your verified documents on file will carry over automatically.
-            </p>
-          </div>
-        </div>
-        <div>
-          <button type="button" class="btn btn-primary rounded-3 px-3 py-2 fw-semibold shadow-xs d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#enrollAnotherProgramModal">
-            <i class="bi bi-plus-circle-fill"></i> Apply for Another Program
-          </button>
+          {% endfor %}
         </div>
       </div>
     </section>
-    {% endif %}
 
-  </div>
-
-  <!-- Right Sidebar Column -->
-  <div class="col-lg-4 d-flex flex-column gap-3">
-
-    <!-- Assessment Requirements Card -->
-    <section class="student-panel shadow-sm border-0 rounded-4 p-4 bg-white">
-      <div class="student-panel__head mb-3">
-        <h2 class="student-panel__title h6 fw-bold text-dark mb-0">
-          <i class="bi bi-card-checklist me-2 text-success"></i>Assessment Day Requirements
-        </h2>
+<div class="row g-3 mb-4 align-items-stretch">
+  <!-- Left Column -->
+  <div class="{% if is_graduated %}col-12{% else %}col-lg-8{% endif %} d-flex flex-column gap-3">
+    {% if not is_graduated %}
+    <!-- Assessment Requirements -->
+    <section class="student-panel shadow-sm border rounded-4 p-4 bg-white mb-0 flex-grow-1 d-flex flex-column">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <h2 class="h6 fw-bold text-dark mb-0">Assessment Requirements</h2>
       </div>
-      <ul class="list-unstyled mb-3">
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center small mb-1">
+          <span class="text-muted">{{ documents_uploaded }} of {{ documents_total }} Documents Submitted</span>
+          <span class="fw-semibold text-dark">{{ documents_percent }}%</span>
+        </div>
+        <div class="progress rounded-pill" style="height: 6px; background-color: #e2e8f0;">
+          <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: {{ documents_percent }}%;" aria-valuenow="{{ documents_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+      </div>
+
+      <ul class="list-unstyled d-flex flex-column gap-1 mb-3">
         {% for req in requirements %}
-        <li class="d-flex align-items-center gap-2 py-2 border-bottom">
+        <li class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom border-light-subtle">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <i class="bi {% if req.done %}bi-file-earmark-check text-secondary{% else %}bi-file-earmark text-muted{% endif %} flex-shrink-0" style="font-size: 0.9rem;" aria-hidden="true"></i>
+            <span class="small {% if req.done %}text-dark{% else %}text-muted{% endif %}">{{ req.label }}</span>
+          </div>
           {% if req.done %}
-            <i class="bi bi-check-circle-fill text-success fs-5"></i>
-            <span class="text-dark fw-medium fs-7">{{ req.label }}</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-0.5 flex-shrink-0" style="font-size: 0.68rem;">Submitted</span>
           {% else %}
-            <i class="bi bi-clock-history text-warning fs-5"></i>
-            <span class="text-muted fs-7">{{ req.label }} {% if req.optional %}<small class="text-muted">(Required on exam day)</small>{% endif %}</span>
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2.5 py-0.5 flex-shrink-0" style="font-size: 0.68rem;">{% if req.optional %}Pending Exam Day{% else %}Pending{% endif %}</span>
           {% endif %}
         </li>
         {% endfor %}
       </ul>
-      
-      {% if is_enrolled or is_graduated %}
-      <a href="{% url 'student_documents' %}" class="btn btn-outline-primary w-100 rounded-3 btn-sm py-2">
-        <i class="bi bi-file-earmark-text me-1"></i>Official Documents & Records
-      </a>
+
+      {% if hard_copies_submitted %}
+      <div class="d-flex align-items-center gap-2 py-2 px-3 mb-0 rounded-3 border border-success-subtle bg-success-subtle text-success small">
+        <i class="bi bi-file-earmark-check-fill flex-shrink-0"></i>
+        <span><strong>Hard Copies Received:</strong> Physical documents verified by the Registrar Office{% if hard_copies_submitted_at %} on {{ hard_copies_submitted_at }}{% endif %}.</span>
+      </div>
+      {% else %}
+      <div class="d-flex align-items-center gap-2 py-2 px-3 mb-0 rounded-3 border bg-light text-muted small">
+        <i class="bi bi-info-circle flex-shrink-0"></i>
+        <span>Note: Submit physical/hard copies to the Registrar Office to complete processing.</span>
+      </div>
+      {% endif %}
+
+      {% if not is_enrolled %}
+      <div class="mt-3 d-flex flex-column gap-2">
+        <a href="{% url 'student_enrollment_requirements' %}" class="student-upload-btn text-decoration-none">
+          <i class="bi bi-upload" aria-hidden="true"></i>
+          Upload Requirements
+        </a>
+      </div>
       {% endif %}
     </section>
-
-    <!-- Assessment Guidelines Card -->
-    <section class="student-panel shadow-sm border-0 rounded-4 p-4 bg-primary-subtle border-primary-subtle">
-      <div class="d-flex align-items-center gap-2 mb-2 text-primary">
-        <i class="bi bi-info-circle-fill fs-5"></i>
-        <h3 class="h6 mb-0 fw-bold">Important Candidate Reminders</h3>
+    {% else %}
+    <!-- Assessor & Venue Assignment (Full Width when Graduated) -->
+    <section class="student-panel shadow-sm border rounded-4 p-4 bg-white mb-0">
+      <h3 class="h6 fw-bold text-dark mb-3">Assessor &amp; Venue Assignment</h3>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <div class="p-3 bg-light rounded-3 border h-100">
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                <i class="bi bi-person-badge fs-5"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.68rem;">Competency Assessor</span>
+                <span class="fw-bold text-dark d-block text-truncate small">{{ examiner_name }}</span>
+                <span class="text-muted" style="font-size: 0.72rem;">TESDA Certified Examiner</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-3 bg-light rounded-3 border h-100">
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                <i class="bi bi-geo-alt fs-5"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.68rem;">Assessment Venue</span>
+                <span class="fw-bold text-dark d-block text-truncate small">{{ assessment_venue }}</span>
+                <span class="text-muted" style="font-size: 0.72rem;">Practical Assessment Lab</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <ul class="fs-8 text-secondary ps-3 mb-0">
-        <li class="mb-2">Arrive at least <strong>30 minutes</strong> before your scheduled assessment session.</li>
-        <li class="mb-2">Bring original government-issued ID and Official Admission Slip.</li>
-        <li class="mb-2">Proper assessment attire/PPE is strictly required inside the practical lab.</li>
-        <li>Assessment results will be encoded by the examiner post-evaluation.</li>
-      </ul>
     </section>
 
-
+    <!-- Assessment Schedule (Full Width when Graduated) -->
+    <section class="student-panel shadow-sm border rounded-4 p-4 bg-white mb-0">
+      <h3 class="h6 fw-bold text-dark mb-1">Assessment Schedule</h3>
+      <p class="small text-muted mb-0">
+        Completed Assessment{% if graduation_date %}: <strong class="text-dark">{{ graduation_date }}</strong>{% endif %} &middot; Status: <strong class="text-success">Competent</strong>
+      </p>
+    </section>
+    {% endif %}
   </div>
+
+  {% if not is_graduated %}
+  <!-- Right Sidebar Column -->
+  <div class="col-lg-4 d-flex flex-column gap-3">
+    <!-- Assessor & Venue Assignment -->
+    <section class="student-panel shadow-sm border rounded-4 p-4 bg-white mb-0">
+      <h3 class="h6 fw-bold text-dark mb-3">Assessor &amp; Venue Assignment</h3>
+      <div class="d-flex flex-column gap-2">
+        <div class="p-3 bg-light rounded-3 border">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+              <i class="bi bi-person-badge fs-5"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.68rem;">Competency Assessor</span>
+              <span class="fw-bold text-dark d-block text-truncate small">{{ examiner_name }}</span>
+              <span class="text-muted" style="font-size: 0.72rem;">TESDA Certified Examiner</span>
+            </div>
+          </div>
+        </div>
+        <div class="p-3 bg-light rounded-3 border">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+              <i class="bi bi-geo-alt fs-5"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.68rem;">Assessment Venue</span>
+              <span class="fw-bold text-dark d-block text-truncate small">{{ assessment_venue }}</span>
+              <span class="text-muted" style="font-size: 0.72rem;">Practical Assessment Lab</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assessment Schedule -->
+    <section class="student-panel shadow-sm border rounded-4 p-4 bg-white mb-0 flex-grow-1 d-flex flex-column justify-content-center">
+      <h3 class="h6 fw-bold text-dark mb-3">Assessment Schedule</h3>
+      <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
+        <i class="bi bi-calendar-event text-secondary fs-5 flex-shrink-0"></i>
+        <div class="min-w-0">
+          <div class="fw-semibold text-dark small">{{ assessment_date }}</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  {% endif %}
 </div>
 
 {% include "components/shared/dashboard_calendar.html" with calendar_role="candidate" %}

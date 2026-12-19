@@ -5,57 +5,57 @@
 {% include "components/admin/layout_start.html" %}
 {% include "components/admin/page_header.html" %}
 
-<section class="admin-touch-logs px-3 py-2" aria-label="Touch and audit logs">
+<section class="admin-touch-logs py-2" aria-label="Touch and audit logs">
   <!-- Summary Stat Cards -->
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
       <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
-        <div class="d-flex align-items-center gap-3">
-          <div class="rounded-circle bg-primary-subtle text-primary p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-            <i class="bi bi-clock-history fs-5"></i>
-          </div>
+        <div class="d-flex align-items-center justify-content-between gap-3">
           <div>
             <div class="text-muted small fw-semibold text-uppercase">Total Touches</div>
             <div class="fs-4 fw-bold text-dark">{{ total_count }}</div>
           </div>
+          <div class="rounded-circle bg-primary-subtle text-primary p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+            <i class="bi bi-clock-history fs-5"></i>
+          </div>
         </div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
-        <div class="d-flex align-items-center gap-3">
-          <div class="rounded-circle bg-success-subtle text-success p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-            <i class="bi bi-cash-stack fs-5"></i>
-          </div>
+        <div class="d-flex align-items-center justify-content-between gap-3">
           <div>
             <div class="text-muted small fw-semibold text-uppercase">Cashier Touches</div>
             <div class="fs-4 fw-bold text-dark">{{ cashier_count }}</div>
           </div>
+          <div class="rounded-circle bg-success-subtle text-success p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+            <i class="bi bi-cash-stack fs-5"></i>
+          </div>
         </div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
-        <div class="d-flex align-items-center gap-3">
-          <div class="rounded-circle bg-info-subtle text-info p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-            <i class="bi bi-card-checklist fs-5"></i>
-          </div>
+        <div class="d-flex align-items-center justify-content-between gap-3">
           <div>
             <div class="text-muted small fw-semibold text-uppercase">Registrar Touches</div>
             <div class="fs-4 fw-bold text-dark">{{ registrar_count }}</div>
           </div>
+          <div class="rounded-circle bg-info-subtle text-info p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+            <i class="bi bi-card-checklist fs-5"></i>
+          </div>
         </div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
-        <div class="d-flex align-items-center gap-3">
-          <div class="rounded-circle bg-purple-subtle text-purple p-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background-color: #f3e8ff; color: #7e22ce;">
-            <i class="bi bi-person-gear fs-5"></i>
-          </div>
+        <div class="d-flex align-items-center justify-content-between gap-3">
           <div>
             <div class="text-muted small fw-semibold text-uppercase">Admin / User Touches</div>
             <div class="fs-4 fw-bold text-dark">{{ admin_count }}</div>
+          </div>
+          <div class="rounded-circle bg-purple-subtle text-purple p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #f3e8ff; color: #7e22ce;">
+            <i class="bi bi-person-gear fs-5"></i>
           </div>
         </div>
       </div>
@@ -118,7 +118,7 @@
       <table class="table table-hover align-middle mb-0">
         <thead class="table-light text-muted small text-uppercase">
           <tr>
-            <th scope="col" class="th-sortable" style="width: 17%; cursor: pointer; user-select: none;" onclick="toggleTouchLogSort('date')">
+            <th scope="col" class="th-sortable ps-4" style="width: 17%; cursor: pointer; user-select: none;" onclick="toggleTouchLogSort('date')">
               Date &amp; Time <i class="bi {% if sort == 'date_asc' %}bi-arrow-up text-primary{% else %}bi-arrow-down text-primary{% endif %} ms-1"></i>
             </th>
             <th scope="col" class="th-sortable" style="width: 22%; cursor: pointer; user-select: none;" onclick="toggleTouchLogSort('name')">
@@ -127,13 +127,13 @@
             <th scope="col" style="width: 13%;">Module</th>
             <th scope="col" style="width: 18%;">Action Performed</th>
             <th scope="col" style="width: 15%;">Target Record</th>
-            <th scope="col" style="width: 15%;">Details</th>
+            <th scope="col" class="pe-4" style="width: 15%;">Details</th>
           </tr>
         </thead>
         <tbody>
           {% for log in touch_logs %}
           <tr>
-            <td>
+            <td class="ps-4">
               <div class="fw-semibold text-dark small">{{ log.created_at|date:"M d, Y" }}</div>
               <div class="text-muted text-xs">{{ log.created_at|date:"h:i:s A" }}</div>
             </td>

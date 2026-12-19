@@ -24,38 +24,50 @@
 <!-- Summary Cards -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-        <div class="card shadow-sm border-0 rounded-4">
-            <div class="card-body text-center p-3 p-md-4">
-                <span class="text-uppercase text-muted fw-bold text-xs d-block mb-1">Total Trainers</span>
-                <h2 class="fw-bold text-dark mb-0">{{ eval_total_trainers|default:0 }}</h2>
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-xs text-uppercase fw-bold text-muted">Total Trainers</span>
+                <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                    <i class="bi bi-people-fill fs-5" aria-hidden="true"></i>
+                </div>
             </div>
+            <h2 class="h3 fw-bold text-dark mb-0">{{ eval_total_trainers|default:0 }}</h2>
         </div>
     </div>
 
     <div class="col-6 col-md-3">
-        <div class="card shadow-sm border-0 rounded-4">
-            <div class="card-body text-center p-3 p-md-4">
-                <span class="text-uppercase text-muted fw-bold text-xs d-block mb-1">Evaluated</span>
-                <h2 class="fw-bold text-success mb-0">{{ eval_evaluated_trainers|default:0 }}</h2>
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-xs text-uppercase fw-bold text-muted">Evaluated</span>
+                <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                    <i class="bi bi-check-circle-fill fs-5" aria-hidden="true"></i>
+                </div>
             </div>
+            <h2 class="h3 fw-bold text-dark mb-0">{{ eval_evaluated_trainers|default:0 }}</h2>
         </div>
     </div>
 
     <div class="col-6 col-md-3">
-        <div class="card shadow-sm border-0 rounded-4">
-            <div class="card-body text-center p-3 p-md-4">
-                <span class="text-uppercase text-muted fw-bold text-xs d-block mb-1">Average Rating</span>
-                <h2 class="fw-bold text-warning mb-0">{{ eval_avg_rating|default:"—" }}</h2>
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-xs text-uppercase fw-bold text-muted">Average Rating</span>
+                <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                    <i class="bi bi-star-fill fs-5" aria-hidden="true"></i>
+                </div>
             </div>
+            <h2 class="h3 fw-bold text-dark mb-0">{{ eval_avg_rating|default:"—" }}</h2>
         </div>
     </div>
 
     <div class="col-6 col-md-3">
-        <div class="card shadow-sm border-0 rounded-4">
-            <div class="card-body text-center p-3 p-md-4">
-                <span class="text-uppercase text-muted fw-bold text-xs d-block mb-1">Total Evaluations</span>
-                <h2 class="fw-bold text-dark mb-0">{{ eval_total_count|default:0 }}</h2>
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-xs text-uppercase fw-bold text-muted">Total Evaluations</span>
+                <div class="bg-info-subtle text-info-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                    <i class="bi bi-clipboard-data-fill fs-5" aria-hidden="true"></i>
+                </div>
             </div>
+            <h2 class="h3 fw-bold text-dark mb-0">{{ eval_total_count|default:0 }}</h2>
         </div>
     </div>
 </div>

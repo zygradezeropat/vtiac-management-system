@@ -275,3 +275,90 @@ def hard_copies_update(request):
 
     detail = build_learner_profile_detail(profile, reg)
     return JsonResponse(detail)
+
+
+@login_required(login_url="/")
+@require_http_methods(["POST"])
+def uli_update(request):
+    denied = require_portal_access(request, REGISTRAR_ROLE)
+    if denied:
+        return denied
+
+    profile_id = request.POST.get("profile_id")
+    if not profile_id:
+        return JsonResponse({"error": "profile_id is required."}, status=400)
+
+    try:
+        profile = StudentEnrollmentProfile.objects.get(pk=int(profile_id))
+    except (StudentEnrollmentProfile.DoesNotExist, ValueError):
+        return JsonResponse({"error": "Profile not found."}, status=404)
+
+    reg = _registration_for_profile(profile)
+    user_primary_role = getattr(getattr(request.user, "staff_profile", None), "role", "")
+    if user_primary_role == StaffProfile.Role.CASHIER and is_registrar_staff_touched(profile, reg):
+        return JsonResponse(
+            {"error": "Permission denied: This enrollment was processed by Registrar staff."},
+            status=403,
+        )
+
+    uli_val = (request.POST.get("uli") or "").strip()[:64]
+    if uli_val:
+        dup = (
+            StudentEnrollmentProfile.objects.filter(uli__iexact=uli_val)
+            .exclude(pk=profile.pk)
+            .first()
+        )
+        if dup:
+            dup_name = f"{dup.first_name} {dup.last_name}".strip() or f"Student #{dup.pk}"
+            return JsonResponse(
+                {"error": f'ULI "{uli_val}" is already assigned to {dup_name}. Each student must have a unique ULI.'},
+                status=400,
+            )
+
+    profile.uli = uli_val
+    profile.last_touched_by = request.user
+    profile.last_touched_at = timezone.now()
+    profile.last_touched_role = user_primary_role or "registrar"
+    profile.save(update_fields=["uli", "last_touched_by", "last_touched_at", "last_touched_role", "updated_at"])
+
+    student_name = f"{profile.first_name} {profile.last_name}".strip()
+    log_staff_touch(
+        user=request.user,
+        portal_role="registrar",
+        module="registrar",
+        action="Updated ULI",
+        target_type="StudentEnrollmentProfile",
+        target_id=profile.pk,
+        target_name=student_name,
+        details=f"ULI: {uli_val or '(cleared)'}",
+    )
+
+    return JsonResponse(build_learner_profile_detail(profile, reg))
+
+
+@login_required(login_url="/")
+@require_http_methods(["GET"])
+def uli_check(request):
+    denied = require_portal_access(request, REGISTRAR_ROLE)
+    if denied:
+        return denied
+
+    profile_id = request.GET.get("profile_id")
+    uli_val = (request.GET.get("uli") or "").strip()[:64]
+    if not uli_val:
+        return JsonResponse({"available": True, "error": ""})
+
+    qs = StudentEnrollmentProfile.objects.filter(uli__iexact=uli_val)
+    if profile_id:
+        try:
+            qs = qs.exclude(pk=int(profile_id))
+        except ValueError:
+            pass
+    dup = qs.first()
+    if dup:
+        dup_name = f"{dup.first_name} {dup.last_name}".strip() or f"Student #{dup.pk}"
+        return JsonResponse({
+            "available": False,
+            "error": f'ULI "{uli_val}" is already assigned to {dup_name}. Each student must have a unique ULI.',
+        })
+    return JsonResponse({"available": True, "error": ""})

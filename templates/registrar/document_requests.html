@@ -764,6 +764,55 @@
       });
     }
 
+    function renderStatusBadgeHtml(status, statusDisplay) {
+      if (status === "pending") {
+        return `<span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2.5 py-1 rounded-pill">Pending</span>`;
+      }
+      if (status === "processing") {
+        return `<span class="badge bg-info-subtle text-info border border-info-subtle px-2.5 py-1 rounded-pill">Processing</span>`;
+      }
+      if (status === "ready" || status === "completed") {
+        return `<span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 rounded-pill">Ready / Completed</span>`;
+      }
+      if (status === "rejected") {
+        return `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 rounded-pill">Rejected</span>`;
+      }
+      return `<span class="badge bg-secondary-subtle text-secondary px-2.5 py-1 rounded-pill">${statusDisplay || status}</span>`;
+    }
+
+    function applyRowUpdateInPlace(reqId, data, remarks, releaseDateIso) {
+      const row = document.querySelector(`#docReqTable tbody tr[data-req-id="${reqId}"]`);
+      if (!row) return;
+
+      const newStatus = data.status || "";
+      row.dataset.status = newStatus;
+
+      if (row.cells[4]) {
+        row.cells[4].innerHTML = renderStatusBadgeHtml(newStatus, data.status_display);
+      }
+      if (row.cells[5]) {
+        row.cells[5].innerHTML = data.release_date
+          ? `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="bi bi-calendar-check me-1"></i>${data.release_date}</span>`
+          : `<span class="text-muted small fst-italic">—</span>`;
+      }
+      if (row.cells[6]) {
+        row.cells[6].innerHTML = `<span class="text-muted small fst-italic">${remarks ? remarks.replace(/</g, "&lt;").replace(/>/g, "&gt;") : "—"}</span>`;
+      }
+
+      if (newStatus !== "pending") {
+        row.querySelector(".btn-change-status")?.remove();
+      }
+      const editBtn = row.querySelector(".btn-open-modal");
+      if (editBtn) {
+        editBtn.dataset.currentStatus = newStatus;
+        editBtn.dataset.remarks = remarks || "";
+        editBtn.dataset.releaseDate = releaseDateIso || "";
+      }
+
+      updateTabCounts();
+      renderTable();
+    }
+
     async function postStatusUpdate(reqId, status, remarks, releaseDate = "") {
       const formData = new FormData();
       formData.append("request_id", reqId);
@@ -784,12 +833,20 @@
         if (data.ok) {
           alertMsg.textContent = data.message || "Status updated successfully.";
           alertBox.classList.remove("d-none");
-          setTimeout(() => { window.location.reload(); }, 1000);
+          applyRowUpdateInPlace(reqId, data, remarks, releaseDate);
         } else {
-          alert(data.error || "Failed to update status.");
+          if (window.VtiacToast) {
+            window.VtiacToast.show("error", "Request Failed", data.error || "Failed to update status.");
+          } else {
+            alert(data.error || "Failed to update status.");
+          }
         }
       } catch (err) {
-        alert("An error occurred while updating status.");
+        if (window.VtiacToast) {
+          window.VtiacToast.show("error", "Request Failed", "Server busy — could not update document request status.");
+        } else {
+          alert("An error occurred while updating status.");
+        }
       }
     }
 

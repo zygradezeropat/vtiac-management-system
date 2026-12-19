@@ -2659,8 +2659,8 @@
 .cashier-aging-bracket-btn {
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 0.625rem;
-  padding: 0.625rem 0.75rem;
+  border-radius: 0.875rem;
+  padding: 1.125rem 1.25rem;
   text-align: left;
   transition: all 0.15s ease;
   cursor: pointer;
@@ -2682,7 +2682,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.625rem;
 }
 
 .cashier-aging-bracket-btn__indicator {
@@ -2693,16 +2693,17 @@
 }
 
 .cashier-aging-bracket-btn__name {
-  font-size: 0.6875rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 600;
   text-transform: uppercase;
   color: #64748b;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .cashier-aging-bracket-btn__amount {
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
   color: #0f172a;
   margin: 0;
   font-feature-settings: "tnum";

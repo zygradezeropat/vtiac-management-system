@@ -83,6 +83,10 @@ def document_view(request, doc_key):
     }
 
     if doc_key == "profile_form":
+        from backend.registrar.enrollment_detail import build_learner_profile_detail
+
+        ctx["profile_detail"] = build_learner_profile_detail(profile, registration)
+        ctx["auto_print"] = request.GET.get("print") == "1"
         return render(request, "student/document_profile.html", ctx)
 
     if doc_key == "official_receipt":
@@ -142,6 +146,10 @@ def document_download(request, doc_key):
         "year": now.year,
         "total_display": payment_statement(profile)["total_display"],
     }
+    if doc_key == "profile_form":
+        from backend.registrar.enrollment_detail import build_learner_profile_detail
+
+        ctx["profile_detail"] = build_learner_profile_detail(profile, registration)
     return _html_download(request, template_name, ctx, filename=filename)
 
 

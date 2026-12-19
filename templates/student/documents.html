@@ -124,11 +124,19 @@
               {% endif %}
 
               {% if doc.can_download %}
+              {% if doc.key == 'profile_form' %}
+              <a href="{{ doc.view_url }}?print=1" target="_blank" rel="noopener"
+                class="btn btn-sm btn-success-subtle text-success border border-success-subtle rounded-3 px-2.5 py-1"
+                title="Download / Print {{ doc.title }} (PDF)">
+                <i class="bi bi-download"></i>
+              </a>
+              {% else %}
               <a href="{{ doc.download_url }}"
                 class="btn btn-sm btn-success-subtle text-success border border-success-subtle rounded-3 px-2.5 py-1"
                 title="Download {{ doc.title }}">
                 <i class="bi bi-download"></i>
               </a>
+              {% endif %}
               {% else %}
               <span class="btn btn-sm btn-light border text-muted rounded-3 px-2.5 py-1 disabled"
                 title="Not available yet">

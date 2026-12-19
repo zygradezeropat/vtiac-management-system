@@ -4,18 +4,64 @@
 
 {% block body %}
 <div class="d-flex flex-column min-vh-100 overflow-x-hidden">
-  <main class="flex-grow-1 lms-hero-bg d-flex align-items-center justify-content-center p-3 p-sm-4">
-    <div class="card lms-login-card border-0 rounded-4 w-100" style="max-width: 27rem;">
-      <div class="card-body p-4 p-sm-5">
-        <div class="text-center mb-4">
+  <main class="flex-grow-1 lms-hero-bg d-flex flex-column align-items-center justify-content-center px-3 py-3 pb-4">
+    <!-- Top-left institutional green corner wave -->
+    <svg class="lms-hero-corner-top" viewBox="0 0 360 230" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="heroTopDarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#063D20" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#125F38" stop-opacity="0.82" />
+        </linearGradient>
+        <linearGradient id="heroTopStripeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#42AE5B" stop-opacity="0.68" />
+          <stop offset="50%" stop-color="#34A853" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#156E4B" stop-opacity="0.62" />
+        </linearGradient>
+      </defs>
+      <path d="M0,0 L345,0 C245,65 135,135 0,220 Z" fill="url(#heroTopStripeGrad)" />
+      <path d="M0,0 L260,0 C180,52 98,106 0,175 Z" fill="url(#heroTopDarkGrad)" />
+    </svg>
+
+    <div class="card lms-login-card border-0 w-100 my-auto" style="max-width: 24.5rem;">
+      <!-- Inner card top-left corner curve -->
+      <svg class="lms-card-corner-accent" viewBox="0 0 180 120" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="cardCornerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#054a28" />
+            <stop offset="65%" stop-color="#0c6e3d" />
+            <stop offset="100%" stop-color="#35ad68" />
+          </linearGradient>
+        </defs>
+        <path d="M0,0 L180,0 C118,34 62,68 0,116 Z" fill="#35ad68" fill-opacity="0.35" />
+        <path d="M0,0 L145,0 C94,28 48,56 0,96 Z" fill="url(#cardCornerGrad)" />
+        <path d="M0,0 L98,0 C62,20 32,38 0,66 Z" fill="#043d20" />
+      </svg>
+
+      <!-- Subtle bottom card wave & watermark -->
+      <svg class="lms-card-bottom-wave" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,48 C115,18 275,64 400,26 L400,72 L0,72 Z" fill="#0f7a44" fill-opacity="0.08" />
+        <path d="M0,56 C135,34 265,68 400,40 L400,72 L0,72 Z" fill="#064e2b" fill-opacity="0.06" />
+      </svg>
+      <div class="lms-card-watermark d-flex align-items-end justify-content-between px-4 pb-2" aria-hidden="true">
+        <i class="bi bi-gear-fill" style="font-size: 2.35rem;"></i>
+        <i class="bi bi-book" style="font-size: 2.35rem;"></i>
+        <i class="bi bi-tools" style="font-size: 2.2rem;"></i>
+      </div>
+
+      <div class="card-body p-4 p-sm-4 pt-4 position-relative" style="z-index: 1;">
+        <div class="text-center mb-2">
           <img
             src="{% static 'img/valient-logo.png' %}"
             alt="VTIAC Logo"
-            class="mx-auto d-block mb-3"
+            class="mx-auto d-block mb-2"
             style="width: 78px; height: 78px; object-fit: contain;"
           />
-          <h1 class="h4 fw-bold text-dark mb-1">Welcome to VTIAC</h1>
-          <p class="text-secondary small mb-0">Sign in to your VTIAC account.</p>
+          <h1 class="h4 fw-bold mb-1" style="color: #073C20;">Welcome to VTIAC</h1>
+          <p class="small fw-medium mb-0" style="color: #0E6234;">Login to access your VTIAC account.</p>
+        </div>
+
+        <div class="lms-divider-cap" aria-hidden="true">
+          <i class="bi bi-mortarboard-fill text-success small"></i>
         </div>
 
         {% if messages %}
@@ -29,34 +75,41 @@
         <form id="lms-login-form" method="post" action="{% url 'unified_login' %}">
           {% csrf_token %}
           <div class="mb-3">
-            <label class="form-label fw-semibold small text-dark" for="lms-login-email">Username or Email</label>
+            <label class="form-label fw-semibold small text-dark d-flex align-items-center gap-1" for="lms-login-email">
+              <i class="bi bi-envelope-fill text-success" aria-hidden="true"></i>
+              <span>Email Address or Username</span>
+            </label>
             <input
-              type="email"
+              type="text"
               id="lms-login-email"
               name="email"
               required
-              placeholder="your.email@example.com"
-              class="form-control bg-light border-0 rounded-3 py-2"
+              placeholder="Enter your email or username..."
+              class="form-control lms-input-clean"
               autocomplete="username"
             />
           </div>
 
           <div class="mb-4">
-            <label class="form-label fw-semibold small text-dark" for="password">Password</label>
+            <label class="form-label fw-semibold small text-dark d-flex align-items-center gap-1" for="password">
+              <i class="bi bi-lock-fill text-success" aria-hidden="true"></i>
+              <span>Password</span>
+            </label>
             <div class="input-group">
               <input
                 type="password"
                 id="password"
                 name="password"
                 required
-                placeholder="••••••••"
-                class="form-control bg-light border-0 rounded-start-3 py-2"
+                placeholder="Enter your password..."
+                class="form-control lms-input-clean border-end-0 rounded-end-0"
                 autocomplete="current-password"
               />
               <button
                 type="button"
                 id="toggle-password"
-                class="btn btn-light border-0 rounded-end-3"
+                class="btn border border-start-0 rounded-end-3 bg-white text-secondary"
+                style="border-color: #cbd5e1 !important;"
                 aria-label="Show password"
               >
                 <i class="bi bi-eye" aria-hidden="true"></i>
@@ -64,26 +117,51 @@
             </div>
           </div>
 
-          <button type="submit" id="lms-login-submit" class="btn btn-vtiac btn-primary btn-lg w-100 rounded-3 fw-bold">
-            Sign In
+          <button type="submit" id="lms-login-submit" class="btn lms-signin-btn w-100">
+            <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Sign In
           </button>
         </form>
 
-        <div class="text-center mt-4 pt-3 border-top">
+        <div class="text-center mt-3 pt-3 border-top border-secondary-subtle">
           <p class="small text-secondary mb-1">
-            New trainee?
-            <a href="{% url 'register' %}?program_type=training_with_assessment" class="fw-semibold text-vtiac text-decoration-none">Register Now</a>
+            Don't have an account?
+            <a href="{% url 'register' %}?program_type=training_with_assessment" class="fw-semibold text-success text-decoration-none">Register Now</a>
           </p>
           <p class="small text-secondary mb-0">
             Assessment-Only Client?
-            <a href="{% url 'register' %}?program_type=assessment_only" class="fw-semibold text-vtiac text-decoration-none">Apply Here</a>
+            <a href="{% url 'register' %}?program_type=assessment_only" class="fw-semibold text-success text-decoration-none">Apply Here</a>
           </p>
         </div>
       </div>
     </div>
-  </main>
 
-  {% include "components/shared/footer.html" %}
+    <!-- Bottom sweeping green wave & copyright -->
+    <div class="lms-hero-wave-bottom">
+      <svg viewBox="0 0 1440 210" preserveAspectRatio="none" class="w-100 d-block lms-hero-wave-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="heroBotGrad1" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#88C980" stop-opacity="0.65" />
+            <stop offset="50%" stop-color="#58B947" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#4A9340" stop-opacity="0.65" />
+          </linearGradient>
+          <linearGradient id="heroBotGrad2" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#0A7C3D" />
+            <stop offset="100%" stop-color="#105A32" />
+          </linearGradient>
+          <linearGradient id="heroBotGrad3" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#073C20" />
+            <stop offset="100%" stop-color="#032A16" />
+          </linearGradient>
+        </defs>
+        <path d="M0,168 C340,185 920,145 1440,8 L1440,210 L0,210 Z" fill="url(#heroBotGrad1)" />
+        <path d="M0,178 C380,192 960,152 1440,42 L1440,210 L0,210 Z" fill="url(#heroBotGrad2)" />
+        <path d="M0,186 C420,198 1010,168 1440,86 L1440,210 L0,210 Z" fill="url(#heroBotGrad3)" />
+      </svg>
+      <div class="text-center text-white small lms-hero-copyright">
+        <span>&copy; 2026 Valiant Technical Institute and Assessment Center, Inc. All rights reserved.</span>
+      </div>
+    </div>
+  </main>
 </div>
 
 {% include "components/shared/data_privacy_modal.html" %}

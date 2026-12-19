@@ -386,6 +386,31 @@ def get_calendar_events_for_user(user=None, role="admin"):
 
     events.extend(institutional_events)
 
+    try:
+        from backend.core.models import InstitutionalCalendarEvent
+
+        for custom_ev in InstitutionalCalendarEvent.objects.all():
+            is_ann = custom_ev.kind == InstitutionalCalendarEvent.Kind.ANNOUNCEMENT
+            events.append(
+                {
+                    "id": f"custom-{custom_ev.pk}",
+                    "custom_id": custom_ev.pk,
+                    "is_custom": True,
+                    "kind": custom_ev.kind,
+                    "title": custom_ev.title,
+                    "date": custom_ev.event_date.strftime("%Y-%m-%d"),
+                    "time": custom_ev.time_label or "All Day",
+                    "type": "event",
+                    "category": "Announcement" if is_ann else "Institutional Event",
+                    "badge_class": "badge-event",
+                    "course_name": "Institutional",
+                    "batch_label": "Announcement" if is_ann else "Institutional",
+                    "details": custom_ev.details or ("Official institutional announcement." if is_ann else "Institutional event."),
+                }
+            )
+    except Exception:
+        pass
+
     # Sort events chronologically by date
     events.sort(key=lambda x: x["date"])
     return events

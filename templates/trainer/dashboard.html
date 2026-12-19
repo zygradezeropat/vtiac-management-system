@@ -8,6 +8,53 @@
 
 {{ assigned_batches|json_script:"assigned-batches-data" }}
 
+<section class="row g-3 mb-4" aria-label="Dashboard statistics">
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'trainer_module' module='students' %}" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-decoration-none d-block">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Total Students</span>
+        <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+          <i class="bi bi-people-fill fs-5" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h2 class="h3 fw-bold text-dark mb-0" id="total-students">{{ total_students }}</h2>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'trainer_module' module='sheets' %}" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-decoration-none d-block">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Competent</span>
+        <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+          <i class="bi bi-check-lg fs-5" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h2 class="h3 fw-bold text-dark mb-0" id="competent-count">{{ competent_count }}</h2>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'trainer_module' module='sheets' %}" class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 text-decoration-none d-block">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Not Yet Competent</span>
+        <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+          <i class="bi bi-exclamation-circle fs-5" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h2 class="h3 fw-bold text-dark mb-0" id="nyc-count">{{ nyc_count }}</h2>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-xs text-uppercase fw-bold text-muted">Grading Progress</span>
+        <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background: #f3e8ff; color: #7e22ce;">
+          <i class="bi bi-clipboard-data fs-5" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h2 class="h3 fw-bold text-dark mb-0" id="avg-attendance">{{ avg_attendance }}</h2>
+    </div>
+  </div>
+</section>
+
 <section class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white" aria-label="Date range filter">
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
     <div class="d-flex align-items-center gap-2">
@@ -33,132 +80,130 @@
   </div>
 </section>
 
-<section class="trainer-stats-grid" aria-label="Dashboard statistics">
-  <a href="{% url 'trainer_module' module='students' %}" class="trainer-stat-card">
-    <div class="trainer-stat-header">
-      <span class="trainer-stat-title">Total Students</span>
-      <span class="trainer-stat-icon trainer-stat-icon--blue"><i class="bi bi-people-fill"
-          aria-hidden="true"></i></span>
+<article class="card border-0 shadow-sm rounded-4 bg-white mb-4 overflow-hidden">
+  <div class="card-header bg-white border-bottom p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <div class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+        <i class="bi bi-calendar-week fs-5" aria-hidden="true"></i>
+      </div>
+      <h2 class="h6 fw-bold text-dark mb-0">My Class Schedule</h2>
     </div>
-    <p class="trainer-stat-value" id="total-students">{{ total_students }}</p>
-    <p class="trainer-stat-label">Assigned students</p>
-  </a>
-  <a href="{% url 'trainer_module' module='sheets' %}" class="trainer-stat-card">
-    <div class="trainer-stat-header">
-      <span class="trainer-stat-title">Competent</span>
-      <span class="trainer-stat-icon trainer-stat-icon--emerald"><i class="bi bi-check-lg"
-          aria-hidden="true"></i></span>
-    </div>
-    <p class="trainer-stat-value" id="competent-count">{{ competent_count }}</p>
-    <p class="trainer-stat-label">Students graded C</p>
-  </a>
-  <a href="{% url 'trainer_module' module='sheets' %}" class="trainer-stat-card">
-    <div class="trainer-stat-header">
-      <span class="trainer-stat-title">Not Yet Competent</span>
-      <span class="trainer-stat-icon trainer-stat-icon--amber"><i class="bi bi-exclamation-circle"
-          aria-hidden="true"></i></span>
-    </div>
-    <p class="trainer-stat-value" id="nyc-count">{{ nyc_count }}</p>
-    <p class="trainer-stat-label">Students graded NYC</p>
-  </a>
-  <div class="trainer-stat-card">
-    <div class="trainer-stat-header">
-      <span class="trainer-stat-title">Grading Progress</span>
-      <span class="trainer-stat-icon trainer-stat-icon--purple"><i class="bi bi-clipboard-data"
-          aria-hidden="true"></i></span>
-    </div>
-    <p class="trainer-stat-value" id="avg-attendance">{{ avg_attendance }}</p>
-    <p class="trainer-stat-label">Students with saved grades</p>
-  </div>
-</section>
-
-<article class="trainer-panel">
-  <div class="trainer-panel__head d-flex align-items-center justify-content-between">
-    <h2 class="trainer-panel__title mb-0"><i class="bi bi-calendar-week me-2" aria-hidden="true"></i> My Class Schedule</h2>
-    <span class="badge bg-vtiac-soft text-vtiac small fw-normal px-2 py-1"><i class="bi bi-cursor me-1"></i>Click card for details</span>
-  </div>
-  <div class="trainer-panel__body">
     {% if has_assigned_classes %}
-    <div class="trainer-schedule-list">
-      {% for batch in assigned_batches %}
-      <div class="trainer-schedule-assigned clickable-batch-card
-  {% if batch.display_status == 'active' %}
-    trainer-schedule-assigned--active
-  {% elif batch.display_status == 'completed' %}
-    trainer-schedule-assigned--completed
-  {% elif batch.display_status == 'scheduled' %}
-    trainer-schedule-assigned--scheduled
-  {% endif %}
-" data-batch-id="{{ batch.id }}" style="cursor: pointer;">
-        <div class="trainer-schedule-assigned__header d-flex align-items-center justify-content-between mb-2">
-          <p class="trainer-schedule-assigned__lead mb-0">
-            {% if batch.display_status == "active" %}
-            <i class="bi bi-play-circle-fill text-success me-1" aria-hidden="true"></i>
-            {% elif batch.display_status == "completed" %}
-            <i class="bi bi-check-circle-fill text-secondary me-1" aria-hidden="true"></i>
-            {% else %}
-            <i class="bi bi-calendar-event-fill text-primary me-1" aria-hidden="true"></i>
-            {% endif %}
-
-            <strong>{{ batch.batch_label }}</strong> — {{ batch.course_name }}
-          </p>
-
-          <span class="trainer-batch-status
-    {% if batch.display_status == 'active' %}
-      trainer-batch-status--active
-    {% elif batch.display_status == 'completed' %}
-      trainer-batch-status--completed
-    {% elif batch.display_status == 'scheduled' %}
-      trainer-batch-status--scheduled
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <div class="btn-group btn-group-sm bg-light p-1 rounded-3" role="group" aria-label="Filter class schedules" id="trainer-schedule-tabs">
+        <button type="button" class="btn btn-white bg-white shadow-xs fw-semibold text-dark rounded-2 px-2.5 py-1 border-0" data-sched-filter="all">All</button>
+        <button type="button" class="btn btn-light fw-medium text-muted rounded-2 px-2.5 py-1 border-0" data-sched-filter="active">Active</button>
+        <button type="button" class="btn btn-light fw-medium text-muted rounded-2 px-2.5 py-1 border-0" data-sched-filter="completed">Completed</button>
+      </div>
+    </div>
     {% endif %}
-  ">
-            {% if batch.display_status == "active" %}
-            <i class="bi bi-play-circle-fill"></i> Active
-            {% elif batch.display_status == "completed" %}
-            <i class="bi bi-check-circle-fill"></i> Completed
-            {% elif batch.display_status == "scheduled" %}
-            <i class="bi bi-calendar-event"></i> Scheduled
-            {% endif %}
-          </span>
+  </div>
+  <div class="card-body p-3 p-md-4">
+    {% if has_assigned_classes %}
+    <div class="d-flex flex-column gap-3" id="trainer-schedule-list">
+      {% for batch in assigned_batches %}
+      <div class="clickable-batch-card rounded-3 border p-3"
+        data-batch-id="{{ batch.id }}"
+        data-batch-status="{{ batch.display_status }}"
+        style="cursor: pointer; border-left: 4px solid {% if batch.display_status == 'active' %}#16a34a{% elif batch.display_status == 'completed' %}#94a3b8{% else %}#3b82f6{% endif %} !important; background-color: {% if batch.display_status == 'active' %}#f0fdf4{% elif batch.display_status == 'completed' %}#f8fafc{% else %}#eff6ff{% endif %};">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-3">
+            <div class="mb-1">
+              {% if batch.display_status == "active" %}
+              <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-0.5 fw-semibold" style="font-size: 0.7rem;">&#9679; Active</span>
+              {% elif batch.display_status == "completed" %}
+              <span class="badge rounded-pill bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-0.5 fw-semibold" style="font-size: 0.7rem;"><i class="bi bi-check-circle-fill me-1"></i>Completed</span>
+              {% else %}
+              <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5 fw-semibold" style="font-size: 0.7rem;"><i class="bi bi-calendar-event me-1"></i>Scheduled</span>
+              {% endif %}
+            </div>
+            <div class="fw-bold text-dark small">{{ batch.course_name }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">{{ batch.batch_label }}</div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-clock text-secondary mt-0.5" aria-hidden="true"></i>
+              <div class="small fw-medium text-dark">{{ batch.schedule_display }}</div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-calendar-range text-secondary mt-0.5" aria-hidden="true"></i>
+              <div>
+                <div class="small fw-medium text-dark">
+                  {% if batch.start_date_display or batch.end_date_display %}
+                  {{ batch.start_date_display|default:"—" }} &ndash; {{ batch.end_date_display|default:"—" }}
+                  {% else %}
+                  Dates TBD
+                  {% endif %}
+                </div>
+                {% if batch.finalized_at_display %}
+                <div class="text-muted" style="font-size: 0.72rem;">Finalized {{ batch.finalized_at_display }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-2">
+            <div class="d-flex align-items-center gap-2 small fw-medium text-dark">
+              <i class="bi bi-people text-secondary" aria-hidden="true"></i>
+              <span>{{ batch.student_count }} Student{{ batch.student_count|pluralize }} enrolled</span>
+            </div>
+          </div>
+
+          <div class="col-md-1 text-md-end">
+            <span class="btn btn-sm bg-white border rounded-3 fw-semibold text-dark px-2.5 py-1 text-nowrap" style="font-size: 0.75rem;">
+              View Details &rarr;
+            </span>
+          </div>
         </div>
-
-        {% if batch.finalized_at_display %}
-        <p class="trainer-schedule-assigned__meta mb-2">
-          Finalized {{ batch.finalized_at_display }}
-        </p>
-        {% endif %}
-
         {% if batch.has_conflict %}
-        <p class="mb-2 text-danger small">
+        <div class="mt-2 text-danger small">
           <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
           Schedule conflict detected with {{ batch.conflict_count }} other assigned batch{{ batch.conflict_count|pluralize }}.
-        </p>
-        {% endif %}
-
-        <ul class="list-unstyled trainer-schedule-assigned__list mb-2">
-          {% if batch.label %}
-          <li><i class="bi bi-journal-bookmark me-2 text-success" aria-hidden="true"></i>{{ batch.label }}</li>
-          {% endif %}
-          <li><i class="bi bi-clock me-2 text-success" aria-hidden="true"></i>{{ batch.schedule_display }}</li>
-          {% if batch.start_date_display or batch.end_date_display %}
-          <li>
-            <i class="bi bi-calendar-range me-2 text-success" aria-hidden="true"></i>
-            {{ batch.start_date_display|default:"—" }} to {{ batch.end_date_display|default:"—" }}
-          </li>
-          {% endif %}
-          <li>
-            <i class="bi bi-people me-2 text-success" aria-hidden="true"></i>
-            {{ batch.student_count }} student{{ batch.student_count|pluralize }} in this batch
-          </li>
-        </ul>
-
-        <div class="d-flex align-items-center justify-content-between pt-2 border-top border-success-subtle small text-success fw-semibold">
-          <span><i class="bi bi-info-circle me-1"></i>View full schedule &amp; student roster</span>
-          <i class="bi bi-arrow-right-short fs-5"></i>
         </div>
+        {% endif %}
       </div>
       {% endfor %}
     </div>
+    <script>
+      (function () {
+        const listEl = document.getElementById("trainer-schedule-list");
+        const tabs = document.querySelectorAll("#trainer-schedule-tabs [data-sched-filter]");
+        const cards = Array.from(document.querySelectorAll("#trainer-schedule-list [data-batch-status]"));
+        if (!tabs.length || !cards.length) return;
+        const order = { active: 0, scheduled: 1, completed: 2 };
+        if (listEl) {
+          cards
+            .slice()
+            .sort((a, b) => (order[a.dataset.batchStatus] ?? 1) - (order[b.dataset.batchStatus] ?? 1))
+            .forEach((c) => listEl.appendChild(c));
+        }
+        const counts = { all: cards.length, active: 0, completed: 0 };
+        cards.forEach((c) => {
+          const st = c.dataset.batchStatus;
+          if (st === "active") counts.active++;
+          else if (st === "completed") counts.completed++;
+        });
+        tabs.forEach((btn) => {
+          const f = btn.dataset.schedFilter;
+          if (counts[f] !== undefined) btn.textContent = `${f.charAt(0).toUpperCase() + f.slice(1)} (${counts[f]})`;
+          btn.addEventListener("click", () => {
+            tabs.forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? "btn btn-white bg-white shadow-xs fw-semibold text-dark rounded-2 px-2.5 py-1 border-0"
+                : "btn btn-light fw-medium text-muted rounded-2 px-2.5 py-1 border-0";
+            });
+            cards.forEach((c) => {
+              c.classList.toggle("d-none", f !== "all" && c.dataset.batchStatus !== f);
+            });
+          });
+        });
+      })();
+    </script>
     {% else %}
     <p class="trainer-schedule-empty mb-0">
       No finalized class has been assigned to you yet. Once the registrar finalizes a batch with you as trainer in

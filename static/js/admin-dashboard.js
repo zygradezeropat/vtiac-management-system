@@ -77,7 +77,6 @@ function renderPendingCard(item, idx = 0) {
         </div>
         <div class="d-flex align-items-baseline gap-2">
           <h2 class="h3 fw-bold text-dark mb-0">${count}</h2>
-          <span class="badge ${style.badge} text-2xs rounded-pill">${count > 0 ? style.tag : "Clear"}</span>
         </div>
       </div>
     </div>`;

@@ -7,7 +7,7 @@ import {
   renderLearnerProfileModalBody,
   updateEnrollmentDocReviewFooter,
   confirmHardCopyLock,
-} from "./registrar-enrollment-profile-view.js?v=20261218b";
+} from "./registrar-enrollment-profile-view.js?v=20261219ap";
 function getCsrfToken() {
   const input = document.querySelector("[name=csrfmiddlewaretoken]");
   if (input?.value) return input.value;
@@ -156,18 +156,172 @@ export function initEnrollmentDocReview({ viewBodyEl, getItem, onReleased, onUpd
     if (!cb) return;
     const label = cb.closest(".registrar-hard-copies-item");
     const badge = label?.querySelector(".hard-copy-item-badge");
+    const iconBox = label?.querySelector(".hard-copy-item-icon");
+    if (label) {
+      label.classList.toggle("border-success", cb.checked);
+      label.classList.toggle("border-warning-subtle", !cb.checked);
+      label.style.setProperty("background-color", cb.checked ? "#f0fdf4" : "#fefce8", "important");
+    }
+    if (iconBox) {
+      iconBox.className = `rounded-3 ${cb.checked ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning-emphasis"} d-flex align-items-center justify-content-center flex-shrink-0 hard-copy-item-icon`;
+    }
     if (badge) {
       if (cb.checked) {
-        badge.className = "badge bg-success-subtle text-success border border-success-subtle text-2xs ms-2 hard-copy-item-badge";
-        badge.textContent = "Received";
+        badge.className = "badge rounded-pill px-2 py-1 flex-shrink-0 bg-success-subtle text-success border border-success-subtle text-2xs hard-copy-item-badge";
+        badge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Received';
       } else {
-        badge.className = "badge bg-secondary-subtle text-secondary text-2xs ms-2 hard-copy-item-badge";
-        badge.textContent = "Pending";
+        badge.className = "badge rounded-pill px-2 py-1 flex-shrink-0 bg-warning-subtle text-warning-emphasis border border-warning-subtle text-2xs hard-copy-item-badge";
+        badge.innerHTML = '<i class="bi bi-clock me-1"></i>Pending';
       }
     }
   });
 
+  let uliCheckTimer = null;
+  let uliCheckSeq = 0;
+
+  viewBodyEl?.addEventListener("input", (e) => {
+    const uliInput = e.target.closest(".registrar-uli-input");
+    if (!uliInput || uliInput.readOnly) return;
+
+    const saveBtn = viewBodyEl.querySelector(".registrar-uli-save-btn");
+    const errEl = viewBodyEl.querySelector(".registrar-uli-error");
+    const profileId = saveBtn?.dataset.profileId || "";
+    const val = uliInput.value.trim();
+
+    if (uliCheckTimer) clearTimeout(uliCheckTimer);
+    if (!val) {
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("d-none");
+      }
+      if (saveBtn) saveBtn.disabled = false;
+      return;
+    }
+
+    const seq = ++uliCheckSeq;
+    uliCheckTimer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ uli: val });
+        if (profileId) params.set("profile_id", profileId);
+        const res = await fetch(`/registrar/api/enrollment/uli/check/?${params}`, {
+          headers: { Accept: "application/json" },
+          credentials: "same-origin",
+        });
+        if (seq !== uliCheckSeq) return;
+        const data = await res.json().catch(() => ({}));
+        if (data && data.available === false) {
+          if (errEl) {
+            errEl.textContent = data.error || "This ULI is already assigned to another student.";
+            errEl.classList.remove("d-none");
+          }
+          if (saveBtn) saveBtn.disabled = true;
+        } else {
+          if (errEl) {
+            errEl.textContent = "";
+            errEl.classList.add("d-none");
+          }
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      } catch {
+        // Ignore transient network errors; server still validates on Save.
+      }
+    }, 250);
+  });
+
   viewBodyEl?.addEventListener("click", async (e) => {
+    const editUliBtn = e.target.closest(".registrar-uli-edit-btn");
+    if (editUliBtn) {
+      const input = viewBodyEl.querySelector(".registrar-uli-input");
+      const errEl = viewBodyEl.querySelector(".registrar-uli-error");
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("d-none");
+      }
+      if (input) {
+        input.readOnly = false;
+        input.classList.remove("bg-light");
+        input.focus();
+        input.select();
+      }
+      editUliBtn.textContent = "Save";
+      editUliBtn.className = "btn btn-outline-success btn-sm registrar-uli-save-btn";
+      return;
+    }
+
+    const saveUliBtn = e.target.closest(".registrar-uli-save-btn");
+    if (saveUliBtn) {
+      if (actionInFlight) return;
+      const profileId = saveUliBtn.dataset.profileId;
+      const input = viewBodyEl.querySelector(".registrar-uli-input");
+      const errEl = viewBodyEl.querySelector(".registrar-uli-error");
+      if (!profileId || !input) return;
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("d-none");
+      }
+      const nextUli = input.value.trim();
+      const confirmed = await confirmHardCopyLock(
+        "Confirm Save ULI",
+        nextUli
+          ? `Save Unique Learner Identifier (ULI) "${nextUli}" for this student?`
+          : "Clear the Unique Learner Identifier (ULI) for this student?",
+        "Yes, Save ULI"
+      );
+      if (!confirmed) return;
+      actionInFlight = true;
+      const origText = saveUliBtn.textContent;
+      saveUliBtn.disabled = true;
+      saveUliBtn.textContent = "Saving...";
+      let keepDisabled = false;
+      try {
+        const body = new URLSearchParams({
+          profile_id: profileId,
+          uli: nextUli,
+        });
+        const res = await fetch("/registrar/api/enrollment/uli/update/", {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": getCsrfToken(),
+            Accept: "application/json",
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          credentials: "same-origin",
+          body: body.toString(),
+        });
+        const detail = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          keepDisabled = res.status === 400;
+          throw new Error(detail.error || "Could not save ULI.");
+        }
+        currentDetail = detail;
+        onUpdated?.(detail);
+        if (nextUli) {
+          input.readOnly = true;
+          input.classList.add("bg-light");
+          saveUliBtn.textContent = "Edit";
+          saveUliBtn.className = "btn btn-outline-secondary btn-sm registrar-uli-edit-btn";
+        } else {
+          input.readOnly = false;
+          input.classList.remove("bg-light");
+          saveUliBtn.textContent = "Save";
+          saveUliBtn.className = "btn btn-outline-success btn-sm registrar-uli-save-btn";
+        }
+      } catch (err) {
+        const msg = err.message || "Could not save ULI.";
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove("d-none");
+        } else {
+          window.alert(msg);
+        }
+        saveUliBtn.textContent = origText;
+      } finally {
+        saveUliBtn.disabled = keepDisabled;
+        actionInFlight = false;
+      }
+      return;
+    }
+
     const toggleHardCopiesBtn = e.target.closest(".hard-copies-toggle-btn");
     const saveChecklistBtn = e.target.closest(".hard-copies-save-checklist-btn");
 
@@ -396,6 +550,7 @@ export function initEnrollmentDocReview({ viewBodyEl, getItem, onReleased, onUpd
   });
 
   return {
+    applyDetail,
     onDetailLoaded(detail) {
       currentDetail = detail;
       updateEnrollmentDocReviewFooter(detail);

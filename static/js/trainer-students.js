@@ -88,7 +88,7 @@ function renderPagination(totalRows, page, totalPages) {
       <div class="d-flex align-items-center gap-3 flex-wrap">
         <div class="d-flex align-items-center gap-1">
           <label for="students-page-size" class="small text-muted mb-0 me-1 fw-semibold">Show:</label>
-          <select id="students-page-size" class="form-select form-select-sm w-auto py-1 px-2 fw-semibold border-secondary-subtle rounded-3" style="font-size: 0.825rem;">
+          <select id="students-page-size" class="form-select form-select-sm w-auto py-1 ps-2 pe-4 fw-semibold border-secondary-subtle rounded-3" style="font-size: 0.825rem; min-width: 3.75rem;">
             <option value="5" ${pageSize === 5 ? "selected" : ""}>5</option>
             <option value="10" ${pageSize === 10 ? "selected" : ""}>10</option>
             <option value="25" ${pageSize === 25 ? "selected" : ""}>25</option>

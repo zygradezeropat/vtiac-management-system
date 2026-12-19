@@ -217,11 +217,11 @@
         </select>
       </div>
       <div class="col-12">
-        <span class="student-enroll-label d-block">2.9 Employment Status</span>
+        <span class="student-enroll-label d-block">2.9 Employment Status <span class="student-enroll-required">*</span></span>
         <div class="tesda-app-form__inline-checks flex-wrap" id="employment-status-group">
           {% for value, label in tesda_employment_choices %}
           <div class="form-check student-enroll-check">
-            <input class="form-check-input" type="radio" name="employment_status" value="{{ value }}" id="emp-{{ value }}"{% if fi.employment_status == value %} checked{% endif %} />
+            <input class="form-check-input" type="radio" name="employment_status" value="{{ value }}" id="emp-{{ value }}"{% if fi.employment_status == value %} checked{% endif %}{% if forloop.first %} data-required{% endif %} />
             <label class="form-check-label" for="emp-{{ value }}">{{ label }}</label>
           </div>
           {% endfor %}

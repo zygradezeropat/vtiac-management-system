@@ -519,10 +519,14 @@ def _approve_enrollment_item(profile, reg, user=None) -> tuple[bool, str | None]
         details=f"Program: {reg.selected_program} | Status: Approved",
     )
 
-    from backend.student.enrollment_notifications import send_approval_notifications_in_background
+    from backend.student.enrollment_notifications import (
+        _resolve_recipient_email,
+        notify_enrollment_approved,
+    )
 
-    send_approval_notifications_in_background(profile, reg, force=False)
-    return True, None
+    email_sent, email_error = notify_enrollment_approved(profile, reg, force=False)
+    recipient = _resolve_recipient_email(profile, reg)
+    return True, {"email_attempted": True, "email_sent": email_sent, "recipient_email": recipient, "email_error": email_error}
 
 
 def _bulk_items_from_request(request) -> list[dict]:
@@ -568,6 +572,7 @@ def enrollment_approve(request):
         return JsonResponse({"error": error}, status=status)
 
     is_already = (error == "already_approved")
+    email_info = error if isinstance(error, dict) else {}
     return JsonResponse(
         {
             "ok": True,
@@ -577,6 +582,7 @@ def enrollment_approve(request):
             "registration_id": str(reg.pk),
             "status": reg.status,
             "pending_count": pending_enrollment_count(),
+            **email_info,
         }
     )
 
@@ -678,7 +684,7 @@ def enrollment_reject(request):
 
     from backend.student.enrollment_notifications import notify_enrollment_rejected
 
-    notify_enrollment_rejected(profile, reg)
+    email_sent, recipient_email, email_error = notify_enrollment_rejected(profile, reg, sync=True)
 
     return JsonResponse(
         {
@@ -687,5 +693,9 @@ def enrollment_reject(request):
             "registration_id": str(reg.pk),
             "status": reg.status,
             "pending_count": pending_enrollment_count(),
+            "email_attempted": True,
+            "email_sent": email_sent,
+            "recipient_email": recipient_email,
+            "email_error": email_error,
         }
     )

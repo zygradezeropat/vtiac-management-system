@@ -59,10 +59,6 @@
           <div class="cashier-aging-card__icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></div>
         </div>
         <p class="cashier-aging-card__value" id="kpiTotalReceivables">₱0.00</p>
-        <div class="cashier-aging-card__footer">
-          <span id="kpiActiveAccounts">0 accounts with balance</span>
-          <span class="cashier-aging-badge bg-success-subtle text-success" id="kpiCollectionRate">0% collected</span>
-        </div>
       </div>
 
       <!-- Unpaid Accounts (0 payments made) -->
@@ -73,10 +69,6 @@
           <div class="cashier-aging-card__icon"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></div>
         </div>
         <p class="cashier-aging-card__value" id="kpiUnpaidAmount">₱0.00</p>
-        <div class="cashier-aging-card__footer">
-          <span id="kpiUnpaidCount">0 students</span>
-          <span class="cashier-aging-badge bg-warning-subtle text-warning-emphasis">Zero Paid</span>
-        </div>
       </div>
 
       <!-- Partial Balance (payments made, balance remaining) -->
@@ -87,10 +79,6 @@
           <div class="cashier-aging-card__icon"><i class="bi bi-pie-chart" aria-hidden="true"></i></div>
         </div>
         <p class="cashier-aging-card__value" id="kpiPartialAmount">₱0.00</p>
-        <div class="cashier-aging-card__footer">
-          <span id="kpiPartialCount">0 students</span>
-          <span class="cashier-aging-badge bg-primary-subtle text-primary">In Progress</span>
-        </div>
       </div>
 
       <!-- Overdue Receivables -->
@@ -101,11 +89,6 @@
           <div class="cashier-aging-card__icon"><i class="bi bi-alarm-fill" aria-hidden="true"></i></div>
         </div>
         <p class="cashier-aging-card__value" id="kpiOverdueAmount">₱0.00</p>
-        <div class="cashier-aging-card__footer">
-          <span id="kpiOverdueCount">0 students past deadline</span>
-          <span class="cashier-aging-badge bg-danger-subtle text-danger cashier-aging-badge--pulse"
-            id="kpiOverdueBadge">Urgent</span>
-        </div>
       </div>
     </div>
 
@@ -113,7 +96,6 @@
     <div class="cashier-aging-track-wrap">
       <div class="cashier-aging-track-header">
         <span><i class="bi bi-bar-chart-steps me-1" aria-hidden="true"></i> Receivables Aging Distribution</span>
-        <small class="text-muted">Click any aging bracket to filter students</small>
       </div>
 
       <div class="cashier-aging-bar" id="agingDistributionBar" aria-hidden="true">
@@ -137,7 +119,6 @@
             <span class="cashier-aging-bracket-btn__indicator" style="background:#10b981;"></span>
           </div>
           <p class="cashier-aging-bracket-btn__amount" id="bracketAmountCurrent">₱0.00</p>
-          <span class="cashier-aging-bracket-btn__count" id="bracketCountCurrent">0 students</span>
         </button>
 
         <!-- 1-30 Days Overdue -->
@@ -147,7 +128,6 @@
             <span class="cashier-aging-bracket-btn__indicator" style="background:#f59e0b;"></span>
           </div>
           <p class="cashier-aging-bracket-btn__amount" id="bracketAmount1_30">₱0.00</p>
-          <span class="cashier-aging-bracket-btn__count" id="bracketCount1_30">0 students</span>
         </button>
 
         <!-- 31-60 Days Overdue -->
@@ -157,7 +137,6 @@
             <span class="cashier-aging-bracket-btn__indicator" style="background:#f97316;"></span>
           </div>
           <p class="cashier-aging-bracket-btn__amount" id="bracketAmount31_60">₱0.00</p>
-          <span class="cashier-aging-bracket-btn__count" id="bracketCount31_60">0 students</span>
         </button>
 
         <!-- 61-90 Days Overdue -->
@@ -167,7 +146,6 @@
             <span class="cashier-aging-bracket-btn__indicator" style="background:#ef4444;"></span>
           </div>
           <p class="cashier-aging-bracket-btn__amount" id="bracketAmount61_90">₱0.00</p>
-          <span class="cashier-aging-bracket-btn__count" id="bracketCount61_90">0 students</span>
         </button>
 
         <!-- >90 Days Overdue -->
@@ -177,7 +155,6 @@
             <span class="cashier-aging-bracket-btn__indicator" style="background:#991b1b;"></span>
           </div>
           <p class="cashier-aging-bracket-btn__amount" id="bracketAmount90Plus">₱0.00</p>
-          <span class="cashier-aging-bracket-btn__count" id="bracketCount90Plus">0 students</span>
         </button>
       </div>
     </div>
@@ -357,10 +334,7 @@
     </div>
 
     <!-- Active Filters Feedback Summary -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-      <div class="small text-muted" id="filterResultSummary">
-        Loading student balances…
-      </div>
+    <div class="d-flex flex-wrap justify-content-end align-items-center mb-3">
       <div class="small text-muted" id="activeFilterTags"></div>
     </div>
 

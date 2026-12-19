@@ -100,7 +100,7 @@
 
 {% block body %}
 {% include "components/admin/layout_start.html" %}
-{% include "components/admin/page_header.html" with show_clock=True show_fiscal_year=True %}
+{% include "components/admin/page_header.html" with show_clock=False show_fiscal_year=True %}
 {{ institutional_reports|json_script:"institutional-reports-data" }}
 
 <section class="admin-reports-center pb-5" aria-label="Institutional reports center">
@@ -152,7 +152,7 @@
             </div>
             <div>
               <span class="fw-bold text-dark d-block" style="font-size: 0.95rem;">Filter Report Period</span>
-              <span class="text-muted small" style="font-size: 0.8rem;">Filter institutional milestones by Year, Month, or Date Range</span>
+              {# <span class="text-muted small" style="font-size: 0.8rem;">Filter institutional milestones by Year, Month, or Date Range</span> #}
             </div>
           </div>
 
@@ -377,14 +377,14 @@
         <h5 class="fw-bold text-dark mb-1">
           <i class="bi bi-file-earmark-spreadsheet-fill text-success me-2"></i>Download Excel Reports
         </h5>
-        <p class="text-muted small mb-4">Consolidated collection reports (formatted for official filing and audits)</p>
+        {# <p class="text-muted small mb-4">Consolidated collection reports (formatted for official filing and audits)</p> #}
 
         <div class="row g-3">
           <!-- Daily Consolidated Report -->
           <div class="col-md-4">
             <div class="card h-100 border rounded-4 p-3 bg-light-subtle">
               <h6 class="fw-bold text-dark mb-1">Daily Consolidated Report</h6>
-              <p class="text-muted small mb-3">Line-by-line transactions for one day with totals.</p>
+              {# <p class="text-muted small mb-3">Line-by-line transactions for one day with totals.</p> #}
               <div class="mt-auto">
                 <label class="form-label small text-muted mb-1" for="admin-cashier-daily-date">Report date</label>
                 <input type="date" id="admin-cashier-daily-date" class="form-control form-control-sm mb-3">
@@ -399,7 +399,7 @@
           <div class="col-md-4">
             <div class="card h-100 border rounded-4 p-3 bg-light-subtle">
               <h6 class="fw-bold text-dark mb-1">Monthly Summary Report</h6>
-              <p class="text-muted small mb-3">Monthly transactions plus breakdown by program and day.</p>
+              {# <p class="text-muted small mb-3">Monthly transactions plus breakdown by program and day.</p> #}
               <div class="mt-auto">
                 <label class="form-label small text-muted mb-1" for="admin-cashier-monthly-month">Report month</label>
                 <input type="month" id="admin-cashier-monthly-month" class="form-control form-control-sm mb-3">
@@ -414,7 +414,7 @@
           <div class="col-md-4">
             <div class="card h-100 border rounded-4 p-3 bg-light-subtle">
               <h6 class="fw-bold text-dark mb-1">Annual Performance Report</h6>
-              <p class="text-muted small mb-3">Yearly totals by month and program collections share.</p>
+              {# <p class="text-muted small mb-3">Yearly totals by month and program collections share.</p> #}
               <div class="mt-auto">
                 <label class="form-label small text-muted mb-1" for="admin-cashier-annual-year">Report year</label>
                 <input type="number" id="admin-cashier-annual-year" class="form-control form-control-sm mb-3" min="2020" max="2035" value="2026">
@@ -430,7 +430,7 @@
       <!-- Custom Date Range Financial Filter -->
       <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
         <h6 class="fw-bold text-dark mb-1">Custom Date Range Financial Report</h6>
-        <p class="text-muted small mb-3">Filter income and receipts by specific date range</p>
+        {# <p class="text-muted small mb-3">Filter income and receipts by specific date range</p> #}
 
         <div class="row g-2 align-items-end mb-3">
           <div class="col-sm-5">
@@ -465,33 +465,36 @@
         <h6 class="fw-bold text-dark mb-3">Payment Status Summary</h6>
         <div class="row g-3">
           <div class="col-md-4">
-            <div class="admin-kpi-card text-center">
-              <div class="rounded-circle bg-success-subtle text-success mx-auto mb-2 p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
-                <i class="bi bi-check-circle-fill fs-5"></i>
+            <div class="card border shadow-none rounded-4 p-3 bg-white h-100">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-xs text-uppercase fw-bold text-muted">Full Payments</span>
+                <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                  <i class="bi bi-check-circle-fill fs-5"></i>
+                </div>
               </div>
-              <span class="text-muted small">Full Payments</span>
-              <p class="fw-bold fs-3 text-dark mb-0" id="admin-cashier-full-count">0</p>
-              <span class="text-muted small" id="admin-cashier-full-amount">₱0.00 collected</span>
+              <h2 class="h3 fw-bold text-dark mb-0" id="admin-cashier-full-amount">₱0.00</h2>
             </div>
           </div>
           <div class="col-md-4">
-            <div class="admin-kpi-card text-center">
-              <div class="rounded-circle bg-warning-subtle text-warning mx-auto mb-2 p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
-                <i class="bi bi-clock-history fs-5"></i>
+            <div class="card border shadow-none rounded-4 p-3 bg-white h-100">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-xs text-uppercase fw-bold text-muted">Partial Payments</span>
+                <div class="bg-warning-subtle text-warning rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                  <i class="bi bi-clock-history fs-5"></i>
+                </div>
               </div>
-              <span class="text-muted small">Partial Payments</span>
-              <p class="fw-bold fs-3 text-dark mb-0" id="admin-cashier-partial-count">0</p>
-              <span class="text-muted small" id="admin-cashier-partial-amount">₱0.00 collected</span>
+              <h2 class="h3 fw-bold text-dark mb-0" id="admin-cashier-partial-amount">₱0.00</h2>
             </div>
           </div>
           <div class="col-md-4">
-            <div class="admin-kpi-card text-center">
-              <div class="rounded-circle bg-primary-subtle text-primary mx-auto mb-2 p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
-                <i class="bi bi-currency-dollar fs-5"></i>
+            <div class="card border shadow-none rounded-4 p-3 bg-white h-100">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-xs text-uppercase fw-bold text-muted">Total Revenue</span>
+                <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                  <i class="bi bi-currency-dollar fs-5"></i>
+                </div>
               </div>
-              <span class="text-muted small">Total Revenue</span>
-              <p class="fw-bold fs-3 text-success mb-0" id="admin-cashier-total-revenue">₱0.00</p>
-              <span class="text-muted small">All payments recorded</span>
+              <h2 class="h3 fw-bold text-success mb-0" id="admin-cashier-total-revenue">₱0.00</h2>
             </div>
           </div>
         </div>
@@ -543,7 +546,7 @@
                 <i class="bi bi-people-fill fs-4"></i>
               </div>
             </div>
-            <span class="text-muted small mt-2 d-block">Approved &amp; active trainees</span>
+            {# <span class="text-muted small mt-2 d-block">Approved &amp; active trainees</span> #}
           </div>
         </div>
         <div class="col-sm-6 col-lg-3">
@@ -557,7 +560,7 @@
                 <i class="bi bi-hourglass-split fs-4"></i>
               </div>
             </div>
-            <span class="text-muted small mt-2 d-block">Awaiting requirements check</span>
+            {# <span class="text-muted small mt-2 d-block">Awaiting requirements check</span> #}
           </div>
         </div>
         <div class="col-sm-6 col-lg-3">
@@ -571,7 +574,7 @@
                 <i class="bi bi-mortarboard-fill fs-4"></i>
               </div>
             </div>
-            <span class="text-muted small mt-2 d-block">Accredited qualifications</span>
+            {# <span class="text-muted small mt-2 d-block">Accredited qualifications</span> #}
           </div>
         </div>
         <div class="col-sm-6 col-lg-3">
@@ -585,7 +588,7 @@
                 <i class="bi bi-calendar3 fs-4"></i>
               </div>
             </div>
-            <span class="text-muted small mt-2 d-block">Created schedule templates</span>
+            {# <span class="text-muted small mt-2 d-block">Created schedule templates</span> #}
           </div>
         </div>
       </div>
@@ -670,21 +673,21 @@
       <div class="row g-3 mb-4">
         <div class="col-md-4">
           <div class="admin-kpi-card text-center">
-            <span class="text-muted small">Total Evaluations Recorded</span>
+            {# <span class="text-muted small">Total Evaluations Recorded</span> #}
             <p class="fw-bold fs-3 text-dark mb-0" id="admin-trainers-total-evals">0</p>
             <span class="text-muted small">Student feedback submitted</span>
           </div>
         </div>
         <div class="col-md-4">
           <div class="admin-kpi-card text-center">
-            <span class="text-muted small">Active TVET Instructors</span>
+            {# <span class="text-muted small">Active TVET Instructors</span> #}
             <p class="fw-bold fs-3 text-success mb-0" id="admin-trainers-count">0</p>
             <span class="text-muted small">Teaching staff</span>
           </div>
         </div>
         <div class="col-md-4">
           <div class="admin-kpi-card text-center">
-            <span class="text-muted small">Institutional Average Rating</span>
+            {# <span class="text-muted small">Institutional Average Rating</span> #}
             <p class="fw-bold fs-3 text-warning mb-0" id="admin-trainers-avg-rating">—</p>
             <span class="text-muted small">Overall performance rating</span>
           </div>
@@ -748,6 +751,6 @@
 {% endblock %}
 
 {% block scripts %}
-{% include "components/admin/scripts_common.html" with show_clock=True %}
+{% include "components/admin/scripts_common.html" with show_clock=False %}
 <script type="module" src="{% static 'js/admin-reports.js' %}?v={% now 'U' %}"></script>
 {% endblock %}

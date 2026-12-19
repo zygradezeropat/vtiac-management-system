@@ -260,20 +260,164 @@ body {
 }
 
 .lms-hero-bg {
+  position: relative;
+  overflow: hidden;
   background-image:
-    linear-gradient(135deg, rgba(6, 58, 39, 0.56) 0%, rgba(15, 61, 46, 0.52) 50%, rgba(4, 47, 32, 0.66) 100%),
+    linear-gradient(135deg, rgba(6, 58, 39, 0.28) 0%, rgba(15, 61, 46, 0.22) 50%, rgba(4, 47, 32, 0.36) 100%),
     url("../img/valiant-bldg.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
+.lms-hero-corner-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 340px;
+  height: 220px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lms-hero-wave-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lms-hero-wave-svg {
+  height: clamp(110px, 17vh, 190px);
+}
+
+.lms-hero-copyright {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: -2px;
+  padding: 0.45rem 0 0.65rem;
+  background-color: #032A16;
+  font-size: 0.78rem;
+  opacity: 1;
+}
+
+.lms-hero-copyright::before,
+.lms-hero-copyright::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+@media (max-width: 767.98px) {
+  .lms-hero-corner-top {
+    width: 220px;
+    height: 150px;
+  }
+  .lms-hero-wave-svg {
+    height: 120px;
+  }
+}
+
 .lms-login-card {
-  background: rgba(255, 255, 255, 0.80);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.68);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(15, 61, 46, 0.18);
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 1.5rem !important;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 25px 55px -12px rgba(0, 0, 0, 0.42), 0 8px 24px rgba(6, 78, 43, 0.24);
+}
+
+.lms-card-corner-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 170px;
+  height: 115px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lms-card-bottom-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 72px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lms-card-watermark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 68px;
+  pointer-events: none;
+  color: #64748b;
+  opacity: 0.13;
+  z-index: 0;
+}
+
+.lms-divider-cap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0.85rem 0 1.2rem;
+}
+
+.lms-divider-cap::before,
+.lms-divider-cap::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(15, 118, 70, 0.35), transparent);
+}
+
+.lms-input-clean {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  padding: 0.62rem 0.85rem;
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lms-input-clean:focus {
+  background-color: #ffffff;
+  border-color: #0b6e3f;
+  box-shadow: 0 0 0 0.2rem rgba(11, 110, 63, 0.15);
+}
+
+.lms-signin-btn {
+  background: linear-gradient(135deg, #0b7a44 0%, #075931 100%);
+  border: none;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0.7rem 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 20px -6px rgba(7, 89, 49, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.lms-signin-btn:hover,
+.lms-signin-btn:focus {
+  color: #ffffff;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px -6px rgba(7, 89, 49, 0.52);
 }
 
 .vtiac-glass-panel,

@@ -3,85 +3,184 @@
 
 
 {% block body %}
-<div class="portal-login-page hero-bldg-bg min-vh-100 d-flex flex-column align-items-center justify-content-center p-3 p-sm-4 position-relative overflow-x-hidden">
-  <button
-    type="button"
-    class="btn vtiac-glass-btn border position-absolute top-0 end-0 m-3 d-flex align-items-center justify-content-center"
-    style="width:2.75rem;height:2.75rem"
-    data-bs-toggle="offcanvas"
-    data-bs-target="#staffMenuOffcanvas"
-    aria-controls="staffMenuOffcanvas"
-    aria-label="Open staff menu"
-  >
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>
-  </button>
-  <div class="text-center mb-4 vtiac-glass-pill px-4 py-3 rounded-4">
-    <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
-      {% include "components/shared/vtiac_brand.html" with logo_wrap_class="" name_class="h3 fw-bold mb-0" %}
-    </div>
-    <p class="text-vtiac fw-bold text-uppercase small tracking-wide mb-0">{{ portal_label }}</p>
-  </div>
+<div class="d-flex flex-column min-vh-100 overflow-x-hidden">
+  <main class="flex-grow-1 lms-hero-bg d-flex flex-column align-items-center justify-content-center px-3 py-3 pb-4 position-relative">
+    <!-- Top-left institutional green corner wave -->
+    <svg class="lms-hero-corner-top" viewBox="0 0 360 230" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="authHeroTopDarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#063D20" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#125F38" stop-opacity="0.82" />
+        </linearGradient>
+        <linearGradient id="authHeroTopStripeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#42AE5B" stop-opacity="0.68" />
+          <stop offset="50%" stop-color="#34A853" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#156E4B" stop-opacity="0.62" />
+        </linearGradient>
+      </defs>
+      <path d="M0,0 L345,0 C245,65 135,135 0,220 Z" fill="url(#authHeroTopStripeGrad)" />
+      <path d="M0,0 L260,0 C180,52 98,106 0,175 Z" fill="url(#authHeroTopDarkGrad)" />
+    </svg>
 
-  <div class="card vtiac-glass-panel border-0 rounded-4 w-100" style="max-width:28rem">
-    <div class="card-body p-4 p-md-5">
-      <h2 class="h4 fw-bold mb-1">{{ card_title }}</h2>
-      <p class="text-secondary mb-4">Please enter your credentials to access the system.</p>
+    <button
+      type="button"
+      class="btn vtiac-glass-btn border position-absolute top-0 end-0 m-3 d-flex align-items-center justify-content-center"
+      style="width:2.75rem;height:2.75rem;z-index:3;"
+      data-bs-toggle="offcanvas"
+      data-bs-target="#staffMenuOffcanvas"
+      aria-controls="staffMenuOffcanvas"
+      aria-label="Open staff menu"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>
+    </button>
 
-      {% if messages %}
-      {% for message in messages %}
-      {% if 'error' in message.tags %}
-      <div class="alert alert-danger mb-4 py-3 rounded-3" role="alert">{{ message }}</div>
-      {% endif %}
-      {% endfor %}
-      {% endif %}
+    <div class="card lms-login-card border-0 w-100 my-auto" style="max-width: 24.5rem;">
+      <!-- Inner card top-left corner curve -->
+      <svg class="lms-card-corner-accent" viewBox="0 0 180 120" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="authCardCornerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#054a28" />
+            <stop offset="65%" stop-color="#0c6e3d" />
+            <stop offset="100%" stop-color="#35ad68" />
+          </linearGradient>
+        </defs>
+        <path d="M0,0 L180,0 C118,34 62,68 0,116 Z" fill="#35ad68" fill-opacity="0.35" />
+        <path d="M0,0 L145,0 C94,28 48,56 0,96 Z" fill="url(#authCardCornerGrad)" />
+        <path d="M0,0 L98,0 C62,20 32,38 0,66 Z" fill="#043d20" />
+      </svg>
 
-      {% if not can_login %}
-      <div class="alert alert-warning">
-        <p class="fw-bold mb-2">This portal role is not available.</p>
-        <p class="small mb-0">Choose a valid role from the home page or complete <a href="{% url 'register' %}">student registration</a> first.</p>
+      <!-- Subtle bottom card wave & watermark -->
+      <svg class="lms-card-bottom-wave" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,48 C115,18 275,64 400,26 L400,72 L0,72 Z" fill="#0f7a44" fill-opacity="0.08" />
+        <path d="M0,56 C135,34 265,68 400,40 L400,72 L0,72 Z" fill="#064e2b" fill-opacity="0.06" />
+      </svg>
+      <div class="lms-card-watermark d-flex align-items-end justify-content-between px-4 pb-2" aria-hidden="true">
+        <i class="bi bi-gear-fill" style="font-size: 2.35rem;"></i>
+        <i class="bi bi-book" style="font-size: 2.35rem;"></i>
+        <i class="bi bi-tools" style="font-size: 2.2rem;"></i>
       </div>
-      {% else %}
-      <form id="portal-login-form" method="post" action="{% url 'login' role=role %}">
-        {% csrf_token %}
-        <div class="mb-3">
-          <label class="form-label fw-bold" for="login-email">Email Address</label>
-          <input type="email" id="login-email" name="email" required placeholder="your.email@example.com" class="form-control form-control-lg rounded-3 bg-light border-0" autocomplete="username" />
-        </div>
-        <div class="mb-4">
-          <label class="form-label fw-bold" for="password">Password</label>
-          <div class="input-group">
-            <input type="password" id="password" name="password" required placeholder="••••••••" class="form-control form-control-lg rounded-start-3 bg-light border-0" autocomplete="current-password" />
-            <button type="button" id="toggle-password" class="btn btn-light border-0" aria-label="Show password">👁</button>
-          </div>
-        </div>
-        <button type="submit" id="login-submit" class="btn btn-vtiac btn-primary btn-lg w-100 rounded-3 fw-bold">{{ submit_label }}</button>
-      </form>
-      {% if show_account_request_link %}
-      <p class="portal-login-account-request text-center text-vtiac small mb-0 mt-3">
-        {{ account_request_prompt }}
-        <a href="{% url 'trainer_request' %}" class="text-vtiac fw-semibold text-decoration-underline">{{ account_request_link_label }}</a>
-      </p>
-      {% endif %}
-      {% endif %}
 
-      {% if can_login %}
-      <!-- <div class="alert alert-info mt-4 mb-0 small">
-        <p class="fw-bold text-uppercase mb-2" style="font-size:0.65rem">{{ help_title }}</p>
-        {% if help_link_register %}
-        <p class="mb-0">Use the email and password you set during <a href="{% url 'register' %}">registration</a>. New here? Register first, then return to sign in.</p>
+      <div class="card-body p-4 pt-4 position-relative" style="z-index: 1;">
+        <div class="text-center mb-2">
+          <img
+            src="{% static 'img/valient-logo.png' %}"
+            alt="VTIAC Logo"
+            class="mx-auto d-block mb-2"
+            style="width: 74px; height: 74px; object-fit: contain;"
+          />
+          <p class="fw-bold text-uppercase mb-1" style="font-size: 0.72rem; letter-spacing: 0.08em; color: #0E6234;">{{ portal_label }}</p>
+          <h1 class="h4 fw-bold mb-1" style="color: #073C20;">{{ card_title }}</h1>
+          <p class="small fw-medium mb-0" style="color: #0E6234;">Please enter your credentials to access the system.</p>
+        </div>
+
+        <div class="lms-divider-cap" aria-hidden="true">
+          <i class="bi bi-mortarboard-fill text-success small"></i>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        {% if 'error' in message.tags %}
+        <div class="alert alert-danger py-2 px-3 rounded-3 small mb-3" role="alert">{{ message }}</div>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+
+        {% if not can_login %}
+        <div class="alert alert-warning small">
+          <p class="fw-bold mb-1">This portal role is not available.</p>
+          <p class="mb-0">Choose a valid role from the home page or complete <a href="{% url 'register' %}">student registration</a> first.</p>
+        </div>
         {% else %}
-        <p class="mb-2">{{ help_text }}</p>
-        {% if is_staff_role %}
-        <div class="d-flex justify-content-between"><span class="opacity-75">Email:</span><span class="font-monospace fw-bold">{{ role }}@vtiac.local</span></div>
-        <div class="d-flex justify-content-between"><span class="opacity-75">Pass:</span><span class="font-monospace fw-bold">StaffPass123!</span></div>
+        <form id="portal-login-form" method="post" action="{% url 'login' role=role %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-dark d-flex align-items-center gap-1" for="login-email">
+              <i class="bi bi-envelope-fill text-success" aria-hidden="true"></i>
+              <span>Email Address</span>
+            </label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              required
+              placeholder="your.email@example.com"
+              class="form-control lms-input-clean"
+              autocomplete="username"
+            />
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold small text-dark d-flex align-items-center gap-1" for="password">
+              <i class="bi bi-lock-fill text-success" aria-hidden="true"></i>
+              <span>Password</span>
+            </label>
+            <div class="input-group">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                placeholder="Enter your password..."
+                class="form-control lms-input-clean border-end-0 rounded-end-0"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                class="btn border border-start-0 rounded-end-3 bg-white text-secondary"
+                style="border-color: #cbd5e1 !important;"
+                aria-label="Show password"
+              >
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="login-submit" class="btn lms-signin-btn w-100">
+            <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>{{ submit_label }}
+          </button>
+        </form>
+        {% if show_account_request_link %}
+        <p class="text-center small mb-0 mt-3" style="color: #0E6234;">
+          {{ account_request_prompt }}
+          <a href="{% url 'trainer_request' %}" class="fw-semibold text-success text-decoration-underline">{{ account_request_link_label }}</a>
+        </p>
         {% endif %}
         {% endif %}
-      </div> -->
-      {% endif %}
-    </div>
-  </div>
 
-  <a href="{% url 'landing' %}" class="mt-4 text-secondary fw-bold text-decoration-none small">← Back to Home</a>
+        <div class="text-center mt-3 pt-3 border-top border-secondary-subtle">
+          <a href="{% url 'landing' %}" class="small fw-semibold text-success text-decoration-none">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Home
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom sweeping green wave & copyright -->
+    <div class="lms-hero-wave-bottom">
+      <svg viewBox="0 0 1440 210" preserveAspectRatio="none" class="w-100 d-block lms-hero-wave-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="authHeroBotGrad1" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#88C980" stop-opacity="0.65" />
+            <stop offset="50%" stop-color="#58B947" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#4A9340" stop-opacity="0.65" />
+          </linearGradient>
+          <linearGradient id="authHeroBotGrad2" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#0A7C3D" />
+            <stop offset="100%" stop-color="#105A32" />
+          </linearGradient>
+          <linearGradient id="authHeroBotGrad3" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#073C20" />
+            <stop offset="100%" stop-color="#032A16" />
+          </linearGradient>
+        </defs>
+        <path d="M0,168 C340,185 920,145 1440,8 L1440,210 L0,210 Z" fill="url(#authHeroBotGrad1)" />
+        <path d="M0,178 C380,192 960,152 1440,42 L1440,210 L0,210 Z" fill="url(#authHeroBotGrad2)" />
+        <path d="M0,186 C420,198 1010,168 1440,86 L1440,210 L0,210 Z" fill="url(#authHeroBotGrad3)" />
+      </svg>
+      <div class="text-center text-white small lms-hero-copyright">
+        <span>&copy; 2026 Valiant Technical Institute and Assessment Center, Inc. All rights reserved.</span>
+      </div>
+    </div>
+  </main>
 </div>
 
 {% include "components/shared/staff_login_drawer.html" %}
