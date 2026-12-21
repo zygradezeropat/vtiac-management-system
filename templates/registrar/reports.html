@@ -133,8 +133,19 @@
     </div>
 
     <div class="d-flex align-items-center gap-2 flex-wrap">
-      <!-- Year Select -->
+      <!-- Primary Filter Selector -->
       <div class="d-flex align-items-center gap-1">
+        <label class="small text-muted mb-0 fw-semibold" for="report-filter-mode">Filter by:</label>
+        <select id="report-filter-mode" class="form-select form-select-sm w-auto fw-semibold border-secondary-subtle">
+          <option value="">All Time</option>
+          <option value="year">By Year</option>
+          <option value="month">By Month</option>
+          <option value="range">Date Range</option>
+        </select>
+      </div>
+
+      <!-- Year Select -->
+      <div class="d-flex align-items-center gap-1 d-none" id="report-year-wrap">
         <label class="small text-muted mb-0 fw-semibold" for="report-filter-year">Year:</label>
         <select id="report-filter-year" class="form-select form-select-sm w-auto fw-semibold border-secondary-subtle">
           <option value="">All Years</option>
@@ -151,7 +162,7 @@
       </div>
 
       <!-- Month Select -->
-      <div class="d-flex align-items-center gap-1">
+      <div class="d-flex align-items-center gap-1 d-none" id="report-month-wrap">
         <label class="small text-muted mb-0 fw-semibold" for="report-filter-month">Month:</label>
         <select id="report-filter-month" class="form-select form-select-sm w-auto fw-semibold border-secondary-subtle">
           <option value="">All Months</option>
@@ -170,16 +181,16 @@
         </select>
       </div>
 
-      <div class="vr mx-1 d-none d-lg-block text-secondary" style="height: 24px;"></div>
-
       <!-- Date Range (From & To) -->
-      <div class="d-flex align-items-center gap-1">
-        <label class="small text-muted mb-0 fw-semibold" for="report-start-date">From:</label>
-        <input type="date" id="report-start-date" class="form-control form-control-sm w-auto border-secondary-subtle">
-      </div>
-      <div class="d-flex align-items-center gap-1">
-        <label class="small text-muted mb-0 fw-semibold" for="report-end-date">To:</label>
-        <input type="date" id="report-end-date" class="form-control form-control-sm w-auto border-secondary-subtle">
+      <div class="d-flex align-items-center gap-2 flex-wrap d-none" id="report-range-wrap">
+        <div class="d-flex align-items-center gap-1">
+          <label class="small text-muted mb-0 fw-semibold" for="report-start-date">From:</label>
+          <input type="date" id="report-start-date" class="form-control form-control-sm w-auto border-secondary-subtle">
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <label class="small text-muted mb-0 fw-semibold" for="report-end-date">To:</label>
+          <input type="date" id="report-end-date" class="form-control form-control-sm w-auto border-secondary-subtle">
+        </div>
       </div>
 
       <!-- Filter Buttons -->
@@ -190,6 +201,24 @@
         <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
       </button>
     </div>
+    <script src="{% static 'js/report-filter-mode.js' %}?v={% now 'U' %}"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        window.initReportFilterMode?.({
+          modeId: "report-filter-mode",
+          yearWrapId: "report-year-wrap",
+          monthWrapId: "report-month-wrap",
+          rangeWrapId: "report-range-wrap",
+          yearId: "report-filter-year",
+          monthId: "report-filter-month",
+          startId: "report-start-date",
+          endId: "report-end-date",
+          resetId: "report-reset-filter",
+          monthPresetIds: ["preset-this-month", "preset-last-month"],
+          yearPresetIds: ["preset-this-year"],
+        });
+      });
+    </script>
   </div>
 
   <!-- Active Range indicator & Quick Presets -->

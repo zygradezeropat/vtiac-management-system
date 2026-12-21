@@ -79,16 +79,43 @@ def _load_address_data():
 
 
 def _resolve_address_labels(region_code, province_code, city_code, barangay_code):
+    from django.db.models import Q
+    from backend.locations.models import Barangay, CityMunicipality, Province, Region
+
+    def _lookup(model, code_val):
+        val = (code_val or "").strip()
+        if not val:
+            return None
+        return (
+            model.objects.filter(Q(code=val) | Q(psgc_code=val))
+            .order_by("-is_active")
+            .values_list("name", flat=True)
+            .first()
+        )
+
+    reg_name = _lookup(Region, region_code)
+    prov_name = _lookup(Province, province_code)
+    city_name = _lookup(CityMunicipality, city_code)
+    brgy_name = _lookup(Barangay, barangay_code)
+
+    if reg_name and prov_name and city_name and brgy_name:
+        return {
+            "region": reg_name,
+            "province": prov_name,
+            "city": city_name,
+            "barangay": brgy_name,
+        }
+
     data = _load_address_data()
     region = next((r for r in data["regions"] if r.get("region_code") == region_code), None)
     province = next((p for p in data["provinces"] if p.get("province_code") == province_code), None)
     city = next((c for c in data["cities"] if c.get("city_code") == city_code), None)
     barangay = next((b for b in data["barangays"] if b.get("brgy_code") == barangay_code), None)
     return {
-        "region": region.get("region_name", region_code or "—") if region else (region_code or "—"),
-        "province": province.get("province_name", province_code or "—") if province else (province_code or "—"),
-        "city": city.get("city_name", city_code or "—") if city else (city_code or "—"),
-        "barangay": barangay.get("brgy_name", barangay_code or "—") if barangay else (barangay_code or "—"),
+        "region": reg_name or (region.get("region_name", region_code or "—") if region else (region_code or "—")),
+        "province": prov_name or (province.get("province_name", province_code or "—") if province else (province_code or "—")),
+        "city": city_name or (city.get("city_name", city_code or "—") if city else (city_code or "—")),
+        "barangay": brgy_name or (barangay.get("brgy_name", barangay_code or "—") if barangay else (barangay_code or "—")),
     }
 
 

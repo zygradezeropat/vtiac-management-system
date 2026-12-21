@@ -158,6 +158,16 @@
 
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <div class="d-flex align-items-center gap-1">
+              <label class="small text-muted mb-0 fw-semibold" for="admin-egace-filter-mode">Filter by:</label>
+              <select id="admin-egace-filter-mode" class="form-select form-select-sm w-auto fw-semibold border-secondary-subtle">
+                <option value="">All Time</option>
+                <option value="year">By Year</option>
+                <option value="month">By Month</option>
+                <option value="range">Date Range</option>
+              </select>
+            </div>
+
+            <div class="d-flex align-items-center gap-1 d-none" id="admin-egace-year-wrap">
               <label class="small text-muted mb-0 fw-semibold" for="admin-egace-year-select">Year:</label>
               <select id="admin-egace-year-select" class="form-select form-select-sm w-auto fw-semibold border-secondary-subtle">
                 <option value="">All Years</option>
@@ -168,7 +178,7 @@
               </select>
             </div>
 
-            <div class="d-flex align-items-center gap-1">
+            <div class="d-flex align-items-center gap-1 d-none" id="admin-egace-month-wrap">
               <label class="small text-muted mb-0 fw-semibold" for="admin-egace-month-select">Month:</label>
               <select id="admin-egace-month-select" class="form-select form-select-sm w-auto fw-semibold border-secondary-subtle">
                 <option value="">All Months</option>
@@ -187,15 +197,15 @@
               </select>
             </div>
 
-            <div class="vr mx-1 d-none d-lg-block text-secondary" style="height: 24px;"></div>
-
-            <div class="d-flex align-items-center gap-1">
-              <label class="small text-muted mb-0 fw-semibold" for="admin-egace-start-date">From:</label>
-              <input type="date" id="admin-egace-start-date" class="form-control form-control-sm w-auto border-secondary-subtle">
-            </div>
-            <div class="d-flex align-items-center gap-1">
-              <label class="small text-muted mb-0 fw-semibold" for="admin-egace-end-date">To:</label>
-              <input type="date" id="admin-egace-end-date" class="form-control form-control-sm w-auto border-secondary-subtle">
+            <div class="d-flex align-items-center gap-2 flex-wrap d-none" id="admin-egace-range-wrap">
+              <div class="d-flex align-items-center gap-1">
+                <label class="small text-muted mb-0 fw-semibold" for="admin-egace-start-date">From:</label>
+                <input type="date" id="admin-egace-start-date" class="form-control form-control-sm w-auto border-secondary-subtle">
+              </div>
+              <div class="d-flex align-items-center gap-1">
+                <label class="small text-muted mb-0 fw-semibold" for="admin-egace-end-date">To:</label>
+                <input type="date" id="admin-egace-end-date" class="form-control form-control-sm w-auto border-secondary-subtle">
+              </div>
             </div>
 
             <button type="button" class="btn btn-success btn-sm px-3 fw-semibold rounded-3 shadow-sm" id="admin-egace-apply-filter">
@@ -205,6 +215,24 @@
               <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
             </button>
           </div>
+          <script src="{% static 'js/report-filter-mode.js' %}?v={% now 'U' %}"></script>
+          <script>
+            document.addEventListener("DOMContentLoaded", () => {
+              window.initReportFilterMode?.({
+                modeId: "admin-egace-filter-mode",
+                yearWrapId: "admin-egace-year-wrap",
+                monthWrapId: "admin-egace-month-wrap",
+                rangeWrapId: "admin-egace-range-wrap",
+                yearId: "admin-egace-year-select",
+                monthId: "admin-egace-month-select",
+                startId: "admin-egace-start-date",
+                endId: "admin-egace-end-date",
+                resetId: "admin-egace-reset-filter",
+                monthPresetIds: ["admin-egace-preset-this-month", "admin-egace-preset-last-month"],
+                yearPresetIds: ["admin-egace-preset-this-year"],
+              });
+            });
+          </script>
         </div>
 
         <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">

@@ -247,13 +247,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   wirePasswordToggles(root);
 
-  const staticBase = root.dataset.staticBase || "/static/";
-  [regions, provinces, cities, barangays] = await Promise.all([
-    fetch(`${staticBase}data/address/region.json`).then((r) => r.json()),
-    fetch(`${staticBase}data/address/province.json`).then((r) => r.json()),
-    fetch(`${staticBase}data/address/city.json`).then((r) => r.json()),
-    fetch(`${staticBase}data/address/barangay.json`).then((r) => r.json()),
+  const [rRes, pRes, cRes] = await Promise.all([
+    fetch("/api/locations/regions/").then((r) => r.json()),
+    fetch("/api/locations/provinces/").then((r) => r.json()),
+    fetch("/api/locations/cities/").then((r) => r.json()),
   ]);
+  regions = (rRes.results || []).map((r) => ({ region_code: r.code, region_name: r.name }));
+  provinces = (pRes.results || []).map((p) => ({ province_code: p.code, province_name: p.name, region_code: p.region_code }));
+  cities = (cRes.results || []).map((c) => ({ city_code: c.code, city_name: c.name, province_code: c.province_code, region_code: c.region_code }));
+  barangays = [];
+  const loadedBarangayCities = new Set();
 
   let currentStep = 1;
   const presetProgramType = getPresetProgramType();
@@ -498,6 +501,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (formData.province) provinceSel.value = formData.province;
     if (formData.cityMunicipality) citySel.value = formData.cityMunicipality;
     if (formData.barangay) barangaySel.value = formData.barangay;
+
+    if (formData.cityMunicipality && !loadedBarangayCities.has(formData.cityMunicipality)) {
+      const targetCity = formData.cityMunicipality;
+      loadedBarangayCities.add(targetCity);
+      fetch(`/api/locations/barangays/?city_code=${encodeURIComponent(targetCity)}`)
+        .then((r) => r.json())
+        .then((res) => {
+          const list = (res.results || []).map((b) => ({
+            brgy_code: b.code,
+            brgy_name: b.name,
+            city_code: b.city_code,
+          }));
+          list.forEach((b) => {
+            if (!barangays.some((x) => x.brgy_code === b.brgy_code)) barangays.push(b);
+          });
+          if (formData.cityMunicipality === targetCity) {
+            fillSelect(
+              barangaySel,
+              list.map((b) => ({ value: b.brgy_code, label: b.brgy_name })),
+              "Select barangay"
+            );
+            if (formData.barangay) barangaySel.value = formData.barangay;
+          }
+        })
+        .catch(() => loadedBarangayCities.delete(targetCity));
+    }
   }
 
   function getFieldError(field) {

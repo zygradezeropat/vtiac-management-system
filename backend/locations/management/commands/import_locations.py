@@ -24,6 +24,18 @@ PSGC_API_CANDIDATES = (
 )
 
 
+def _fix_mojibake(text: str) -> str:
+    """Repair UTF-8 bytes double-decoded as Latin-1 (e.g. 'Santo NiÃ±o' -> 'Santo Niño')."""
+    s = (text or "").strip()
+    if not s:
+        return s
+    try:
+        fixed = s.encode("latin-1").decode("utf-8")
+        return fixed.strip() if fixed else s
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return s
+
+
 def _http_get_json(url: str, timeout: int = 25, retries: int = 4):
     for attempt in range(retries):
         req = urllib.request.Request(
@@ -354,7 +366,7 @@ class Command(BaseCommand):
                     Region(
                         psgc_code=r["code"],
                         code=r["code"],
-                        name=r["name"],
+                        name=_fix_mojibake(r["name"]),
                         dataset_version=DATASET_PSGC,
                         is_active=make_active,
                     )
@@ -374,7 +386,7 @@ class Command(BaseCommand):
                         psgc_code=p["code"],
                         code=p["code"],
                         region_code=f"{p['code'][:2]}00000000",
-                        name=p["name"],
+                        name=_fix_mojibake(p["name"]),
                         dataset_version=DATASET_PSGC,
                         is_active=make_active,
                     )
@@ -396,7 +408,7 @@ class Command(BaseCommand):
                         code=c["code"],
                         province_code=c["_province_code"],
                         region_code=c["_region_code"],
-                        name=c["name"],
+                        name=_fix_mojibake(c["name"]),
                         city_class=c.get("type", ""),
                         zip_code=c.get("zip_code", "") or "",
                         dataset_version=DATASET_PSGC,
@@ -420,7 +432,7 @@ class Command(BaseCommand):
                         city_code=b["_city_code"],
                         province_code=b["_province_code"],
                         region_code=b["_region_code"],
-                        name=b["name"],
+                        name=_fix_mojibake(b["name"]),
                         dataset_version=DATASET_PSGC,
                         is_active=make_active,
                     )

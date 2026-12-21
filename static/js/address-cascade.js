@@ -3,15 +3,43 @@
  * Shared by student registration and registrar settings.
  */
 
-export async function fetchAddressData(staticBase = "/static/") {
-  const base = staticBase.endsWith("/") ? staticBase : `${staticBase}/`;
-  const [regions, provinces, cities, barangays] = await Promise.all([
-    fetch(`${base}data/address/region.json`).then((r) => r.json()),
-    fetch(`${base}data/address/province.json`).then((r) => r.json()),
-    fetch(`${base}data/address/city.json`).then((r) => r.json()),
-    fetch(`${base}data/address/barangay.json`).then((r) => r.json()),
+const _barangayCache = new Map();
+
+export async function fetchAddressData() {
+  const [rRes, pRes, cRes] = await Promise.all([
+    fetch("/api/locations/regions/").then((r) => r.json()),
+    fetch("/api/locations/provinces/").then((r) => r.json()),
+    fetch("/api/locations/cities/").then((r) => r.json()),
   ]);
-  return { regions, provinces, cities, barangays };
+  const regions = (rRes.results || []).map((r) => ({
+    region_code: r.code,
+    region_name: r.name,
+  }));
+  const provinces = (pRes.results || []).map((p) => ({
+    province_code: p.code,
+    province_name: p.name,
+    region_code: p.region_code,
+  }));
+  const cities = (cRes.results || []).map((c) => ({
+    city_code: c.code,
+    city_name: c.name,
+    province_code: c.province_code,
+    region_code: c.region_code,
+  }));
+  return { regions, provinces, cities, barangays: [] };
+}
+
+async function fetchBarangaysForCity(cityCode) {
+  if (!cityCode) return [];
+  if (_barangayCache.has(cityCode)) return _barangayCache.get(cityCode);
+  const res = await fetch(`/api/locations/barangays/?city_code=${encodeURIComponent(cityCode)}`).then((r) => r.json());
+  const list = (res.results || []).map((b) => ({
+    brgy_code: b.code,
+    brgy_name: b.name,
+    city_code: b.city_code,
+  }));
+  _barangayCache.set(cityCode, list);
+  return list;
 }
 
 export function fillSelect(select, options, placeholder) {
@@ -85,6 +113,25 @@ export async function initAddressCascade(options) {
     if (state.province && provinceSel) provinceSel.value = state.province;
     if (state.cityMunicipality && citySel) citySel.value = state.cityMunicipality;
     if (state.barangay && barangaySel) barangaySel.value = state.barangay;
+
+    if (state.cityMunicipality && !_barangayCache.has(state.cityMunicipality)) {
+      const targetCity = state.cityMunicipality;
+      fetchBarangaysForCity(targetCity).then((list) => {
+        list.forEach((b) => {
+          if (!data.barangays.some((x) => x.brgy_code === b.brgy_code)) {
+            data.barangays.push(b);
+          }
+        });
+        if (state.cityMunicipality === targetCity) {
+          fillSelect(
+            barangaySel,
+            list.map((b) => ({ value: b.brgy_code, label: b.brgy_name })),
+            "Select barangay"
+          );
+          if (state.barangay && barangaySel) barangaySel.value = state.barangay;
+        }
+      });
+    }
   }
 
   function setField(field, value) {
