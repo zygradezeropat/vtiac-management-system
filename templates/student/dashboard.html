@@ -85,8 +85,8 @@
   <div class="col-lg-8 d-flex flex-column gap-3">
     <!-- Hero Welcome & Horizontal 5-Step Progress Card -->
     <section class="student-panel mb-0 border" style="{% if progress_percent >= 81 %}background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 60%, #ffffff 100%); border-color: #bbf7d0 !important;{% elif progress_percent >= 41 %}background: linear-gradient(135deg, #fefce8 0%, #fef9c3 60%, #ffffff 100%); border-color: #fde68a !important;{% else %}background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 60%, #ffffff 100%); border-color: #fecaca !important;{% endif %}">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-        <div class="min-w-0">
+      <div class="d-flex flex-nowrap align-items-center justify-content-between gap-3 mb-3">
+        <div class="flex-grow-1 min-w-0">
           <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
             <h2 class="h4 fw-bold text-dark mb-0">{{ program_name }}</h2>
             <span class="badge rounded-pill {% if progress_percent >= 81 %}bg-success-subtle text-success border-success-subtle{% elif progress_percent >= 41 %}bg-warning-subtle text-warning-emphasis border-warning-subtle{% else %}bg-danger-subtle text-danger border-danger-subtle{% endif %} border px-2.5 py-1 fw-semibold" style="font-size: 0.72rem;">
@@ -117,7 +117,7 @@
                 cx="60"
                 cy="60"
                 r="54"
-                style="stroke: {% if progress_percent >= 81 %}#00a859{% elif progress_percent >= 41 %}#f59e0b{% else %}#dc2626{% endif %} !important;"
+                style="stroke: {% if progress_percent >= 81 %}#0A7C3D{% elif progress_percent >= 41 %}#f59e0b{% else %}#dc2626{% endif %} !important;"
                 stroke-dasharray="{{ progress_ring_circumference }}"
                 stroke-dashoffset="{{ progress_ring_offset }}"
               ></circle>

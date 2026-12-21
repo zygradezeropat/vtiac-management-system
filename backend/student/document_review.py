@@ -61,7 +61,11 @@ def all_reviewable_documents_approved(profile: StudentEnrollmentProfile) -> bool
 
 
 def documents_cleared_for_payment(profile: StudentEnrollmentProfile | None) -> bool:
-    return bool(profile and profile.documents_review_released)
+    if not profile:
+        return False
+    if profile.documents_review_released:
+        return True
+    return all_reviewable_documents_approved(profile)
 
 
 def approve_document(profile: StudentEnrollmentProfile, document_key: str, user=None):
@@ -94,6 +98,8 @@ def approve_document(profile: StudentEnrollmentProfile, document_key: str, user=
             ]
         )
         notify_student_document_approved(profile, document_key)
+        if not profile.documents_review_released and all_reviewable_documents_approved(profile):
+            release_document_review(profile, user=user)
         return
     doc = profile.documents.filter(document_type=document_key).first()
     if not doc:
@@ -105,6 +111,8 @@ def approve_document(profile: StudentEnrollmentProfile, document_key: str, user=
     if user and getattr(user, "is_authenticated", False):
         profile.save(update_fields=["last_touched_by", "last_touched_at", "last_touched_role", "updated_at"])
     notify_student_document_approved(profile, document_key)
+    if not profile.documents_review_released and all_reviewable_documents_approved(profile):
+        release_document_review(profile, user=user)
 
 
 def reject_document(profile: StudentEnrollmentProfile, document_key: str, reason: str, user=None):

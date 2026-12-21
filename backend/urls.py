@@ -14,6 +14,7 @@ urlpatterns = [
     path("", include("backend.cashier.urls")),
     path("", include("backend.trainer.urls")),
     path("", include("backend.system_admin.urls")),
+    path("", include("backend.locations.urls")),
     path("django-admin/", admin.site.urls),
 ]
 

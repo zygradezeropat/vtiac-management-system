@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Locations Dataset Comparison — VTIAC{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Locations Dataset Comparison</h1>
+      <p class="text-muted small mb-0">
+        Default active source (<code>ACTIVE_LOCATION_SOURCE</code>):
+        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ active_source }}</span>
+      </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label for="primarySourceSelect" class="small fw-semibold text-muted mb-0">Quick API Source:</label>
+      <select id="primarySourceSelect" class="form-select form-select-sm w-auto">
+        <option value="legacy_json" {% if active_source == "legacy_json" %}selected{% endif %}>legacy_json (Existing JSON)</option>
+        <option value="psgc" {% if active_source == "psgc_2026" or active_source == "psgc" %}selected{% endif %}>psgc (PSGC Cloud 2026)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Legacy JSON Side -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+          <h2 class="h6 fw-bold mb-0">Legacy JSON (<code>legacy_json</code>)</h2>
+          <span class="small text-muted">
+            {{ stats.legacy_json.regions }}R · {{ stats.legacy_json.provinces }}P · {{ stats.legacy_json.cities }}C · {{ stats.legacy_json.barangays }}B
+          </span>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="legacyRegion">Region</label>
+          <select id="legacyRegion" class="form-select form-select-sm"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="legacyProvince">Province</label>
+          <select id="legacyProvince" class="form-select form-select-sm"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="legacyCity">City / Municipality</label>
+          <select id="legacyCity" class="form-select form-select-sm"></select>
+        </div>
+        <div>
+          <label class="form-label small fw-semibold" for="legacyBarangay">Barangay</label>
+          <select id="legacyBarangay" class="form-select form-select-sm"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- PSGC Cloud Side -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+          <h2 class="h6 fw-bold mb-0">PSGC Cloud API (<code>psgc_2026</code>)</h2>
+          <span class="small text-muted">
+            {{ stats.psgc_2026.regions }}R · {{ stats.psgc_2026.provinces }}P · {{ stats.psgc_2026.cities }}C · {{ stats.psgc_2026.barangays }}B
+          </span>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="psgcRegion">Region</label>
+          <select id="psgcRegion" class="form-select form-select-sm"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="psgcProvince">Province</label>
+          <select id="psgcProvince" class="form-select form-select-sm"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold" for="psgcCity">City / Municipality</label>
+          <select id="psgcCity" class="form-select form-select-sm"></select>
+        </div>
+        <div>
+          <label class="form-label small fw-semibold" for="psgcBarangay">Barangay</label>
+          <select id="psgcBarangay" class="form-select form-select-sm"></select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function loadOptions(url, selectEl, placeholder) {
+    selectEl.innerHTML = `<option value="">Loading...</option>`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const rows = data.results || [];
+    selectEl.innerHTML = `<option value="">${placeholder} (${rows.length})</option>` +
+      rows.map(r => `<option value="${r.code}">${r.name} [${r.psgc_code}]</option>`).join("");
+  }
+
+  function bindCascade(source, ids) {
+    const rEl = document.getElementById(ids.region);
+    const pEl = document.getElementById(ids.province);
+    const cEl = document.getElementById(ids.city);
+    const bEl = document.getElementById(ids.barangay);
+
+    loadOptions(`/api/locations/regions/?source=${source}`, rEl, "Select Region");
+    rEl.addEventListener("change", () => {
+      pEl.innerHTML = "";
+      cEl.innerHTML = "";
+      bEl.innerHTML = "";
+      if (rEl.value) loadOptions(`/api/locations/provinces/?source=${source}&region_code=${encodeURIComponent(rEl.value)}`, pEl, "Select Province");
+    });
+    pEl.addEventListener("change", () => {
+      cEl.innerHTML = "";
+      bEl.innerHTML = "";
+      if (pEl.value) loadOptions(`/api/locations/cities/?source=${source}&province_code=${encodeURIComponent(pEl.value)}`, cEl, "Select City/Municipality");
+    });
+    cEl.addEventListener("change", () => {
+      bEl.innerHTML = "";
+      if (cEl.value) loadOptions(`/api/locations/barangays/?source=${source}&city_code=${encodeURIComponent(cEl.value)}`, bEl, "Select Barangay");
+    });
+  }
+
+  bindCascade("legacy_json", { region: "legacyRegion", province: "legacyProvince", city: "legacyCity", barangay: "legacyBarangay" });
+  bindCascade("psgc", { region: "psgcRegion", province: "psgcProvince", city: "psgcCity", barangay: "psgcBarangay" });
+</script>
+{% endblock %}

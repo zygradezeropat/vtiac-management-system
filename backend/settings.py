@@ -84,7 +84,10 @@ INSTALLED_APPS = [
     'backend.trainer',
     'backend.system_admin',
     'backend.student',
+    'backend.locations',
 ]
+
+ACTIVE_LOCATION_SOURCE = os.getenv('ACTIVE_LOCATION_SOURCE', 'psgc_2026')
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
