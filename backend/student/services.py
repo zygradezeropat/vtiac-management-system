@@ -1063,6 +1063,57 @@ def student_enrollment_context(request):
     )
 
 
+def _build_program_switcher_context(request, profile, current_program_name: str, current_program_type: str) -> dict:
+    """Build qualification switcher options when student/candidate has 2+ programs."""
+    completed = []
+    if profile and isinstance(getattr(profile, "assessment_application_data", None), dict):
+        raw_completed = profile.assessment_application_data.get("completed_qualifications")
+        if isinstance(raw_completed, list):
+            completed = [h for h in raw_completed if isinstance(h, dict) and h.get("program")]
+
+    options = []
+    if current_program_name:
+        options.append(
+            {
+                "key": "current",
+                "program": current_program_name,
+                "program_type": current_program_type,
+                "label": f"{current_program_name} (Current)",
+                "is_completed": False,
+                "is_current": True,
+                "graduated_at": "",
+            }
+        )
+
+    for h in completed:
+        prog = str(h.get("program") or "").strip()
+        if not prog or prog == current_program_name:
+            continue
+        options.append(
+            {
+                "key": prog,
+                "program": prog,
+                "program_type": h.get("program_type", ""),
+                "label": f"{prog} (Completed)",
+                "is_completed": True,
+                "is_current": False,
+                "graduated_at": h.get("graduated_at", ""),
+            }
+        )
+
+    selected_param = (request.GET.get("program") or "").strip() if request else ""
+    viewing_archived = next(
+        (opt for opt in options if opt["is_completed"] and opt["key"] == selected_param),
+        None,
+    )
+    return {
+        "show_program_switcher": len(options) >= 2,
+        "program_switcher_options": options,
+        "selected_program_key": viewing_archived["key"] if viewing_archived else "current",
+        "viewing_archived_program": viewing_archived,
+    }
+
+
 def student_dashboard_context(request=None):
     if request is None:
         snapshot = {}
@@ -1280,6 +1331,63 @@ def student_dashboard_context(request=None):
         "available_assessments": list(enrollment_assessment_options()),
         "available_schedules": [choice[1] for choice in StudentRegistration.PreferredSchedule.choices],
     }
+    switcher = _build_program_switcher_context(
+        request,
+        profile,
+        (registration.selected_program if registration else None)
+        or (profile.selected_program if profile else None)
+        or base.get("program_name", ""),
+        (registration.program_type if registration else "") or (profile.program_type if profile else ""),
+    )
+    ctx_out = {**base, **switcher}
+    # Merge standard context fields
+    archived = switcher["viewing_archived_program"]
+    ctx_out.update({
+        "student_chart_stats": student_chart_stats,
+        "student_batch_label": batch_label,
+        "student_schedule_card": schedule_card,
+        "has_assigned_schedule": bool(schedule_card),
+        "current_step_num": 5 if archived else current_step_num,
+        "total_steps_count": total_steps_count,
+        "progress_ring_circumference": ring_circ,
+        "progress_ring_offset": 0 if archived else ring_offset,
+        "application_status": "Officially Graduated" if archived else app_status,
+        "show_upload_requirements_button": False if archived else show_upload_btn,
+        "show_my_profile_link": show_my_profile_link,
+        "payment_status": payment_status,
+        "payment_total": statement["total_display"],
+        "payment_paid": statement["paid_display"],
+        "payment_balance": statement["balance_display"],
+        "payment_fee_lines": statement["fee_lines"],
+        "payment_badge": payment_badge,
+        "payment_badge_class": payment_badge_class,
+        "payments_read_only": True,
+        "documents_uploaded": doc_count,
+        "documents_total": doc_total,
+        "documents_badge": "Complete" if profile and profile.requirements_submitted else "In Progress",
+        "doc_indicators": doc_indicators,
+        "hard_copies_submitted": doc_indicators["hardCopy"]["isSubmitted"],
+        "hard_copies_submitted_at": doc_indicators["hardCopy"]["submittedAt"],
+        "digital_records_uploaded": doc_indicators["digital"]["isUploaded"],
+        "digital_records_label": doc_indicators["digital"]["label"],
+        "requirements": requirements,
+        "enrollment_steps": enrollment_steps,
+        "announcements": announcements,
+        "progress_percent": 100 if archived else progress_percent,
+        "available_programs": list(enrollment_program_options()),
+        "available_assessments": list(enrollment_assessment_options()),
+        "available_schedules": [choice[1] for choice in StudentRegistration.PreferredSchedule.choices],
+    })
+    if archived:
+        ctx_out["program_name"] = archived["program"]
+        ctx_out["is_graduated"] = True
+        ctx_out["is_enrolled"] = True
+        ctx_out["program_type_label"] = (
+            "Assessment Only"
+            if archived.get("program_type") == StudentRegistration.ProgramType.ASSESSMENT_ONLY
+            else "Training with Assessment"
+        )
+    return ctx_out
 
 
 def candidate_dashboard_context(request):
@@ -1449,42 +1557,51 @@ def candidate_dashboard_context(request):
     digital_records_uploaded = all(r.get("done") for r in requirements if not r.get("optional"))
     digital_records_label = "Uploaded" if digital_records_uploaded else "Incomplete"
 
-    return {
+    switcher = _build_program_switcher_context(
+        request,
+        profile,
+        (reg.selected_program if reg else "") or (profile.selected_program if profile else "") or "",
+        (reg.program_type if reg else "") or (profile.program_type if profile else "") or "assessment_only",
+    )
+    archived = switcher["viewing_archived_program"]
+
+    out = {
         **base,
+        **switcher,
         "documents_uploaded": documents_uploaded,
         "documents_total": documents_total,
         "documents_percent": documents_percent,
         "digital_records_uploaded": digital_records_uploaded,
         "digital_records_label": digital_records_label,
-        "is_enrolled": bool(reg and reg.status == "approved"),
+        "is_enrolled": True if archived else bool(reg and reg.status == "approved"),
         "candidate_name": f"{reg.first_name} {reg.last_name}" if reg else (user.get_full_name() if user else "Candidate"),
         "reference_id": reg.reference_id if reg else "N/A",
-        "program_name": reg.selected_program if reg else "Competency Assessment",
+        "program_name": archived["program"] if archived else (reg.selected_program if reg else "Competency Assessment"),
         "batch_label": candidate_batch,
         "student_batch_label": candidate_batch,
-        "application_status": application_status,
-        "candidate_status_label": candidate_status_label,
+        "application_status": "Competent" if archived else application_status,
+        "candidate_status_label": "Assessed Competent" if archived else candidate_status_label,
         "examiner_name": examiner_name,
         "assessment_venue": assessment_venue,
         "assessment_date": assessment_date_str,
         "requirements": requirements,
         "candidate_steps": candidate_steps,
-        "announcements": announcements,
-        "is_graduated": base.get("is_graduated", False),
+        "is_graduated": True if archived else base.get("is_graduated", False),
         "graduation_date": base.get("graduated_at_display", ""),
         "retention_days_remaining": base.get("retention_days_remaining"),
         "retention_days_passed": base.get("retention_days_passed", 0),
         "retention_expired": base.get("retention_expired", False),
         "progress_ring_circumference": ring_circ,
-        "progress_ring_offset": ring_offset,
-        "progress_percent": progress_percent,
-        "current_step_num": current_step_num,
+        "progress_ring_offset": 0 if archived else ring_offset,
+        "progress_percent": 100 if archived else progress_percent,
+        "current_step_num": 5 if archived else current_step_num,
         "total_steps_count": 5,
         "is_assessment_only": True,
         "available_programs": list(enrollment_program_options()),
         "available_assessments": list(enrollment_assessment_options()),
         "available_schedules": [choice[1] for choice in StudentRegistration.PreferredSchedule.choices],
     }
+    return out
 
 def save_student_trainer_evaluation(student_user, post_data):
     """Save submitted student trainer evaluation into database."""

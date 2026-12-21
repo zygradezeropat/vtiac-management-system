@@ -7,8 +7,19 @@
 {{ student_chart_stats|json_script:"student-dashboard-stats" }}
 
 <header class="student-page-header">
-  <div>
+  <div class="d-flex flex-wrap align-items-center gap-3">
     <h1 class="student-page-title mb-0">{{ page_title }}</h1>
+    {% if show_program_switcher %}
+    <div class="d-flex align-items-center gap-2">
+      <label for="programSwitcherSelect" class="small text-muted fw-semibold mb-0 text-nowrap">Program:</label>
+      <select id="programSwitcherSelect" class="form-select form-select-sm w-auto fw-semibold border-success-subtle"
+        onchange="const u = new URL(window.location.href); if (this.value === 'current') u.searchParams.delete('program'); else u.searchParams.set('program', this.value); window.location.href = u.toString();">
+        {% for opt in program_switcher_options %}
+        <option value="{{ opt.key }}" {% if opt.key == selected_program_key %}selected{% endif %}>{{ opt.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
   </div>
   <div class="d-flex flex-column align-items-end gap-1 text-end">
     {% if is_graduated %}
@@ -384,8 +395,10 @@
     setInterval(tick, 1000);
   }
 
-  const anotherForm = document.getElementById("enrollAnotherProgramForm");
-  if (anotherForm) {
+  function bindAnotherProgramForm() {
+    const anotherForm = document.getElementById("enrollAnotherProgramForm");
+    if (!anotherForm || anotherForm.dataset.bound === "1") return;
+    anotherForm.dataset.bound = "1";
     anotherForm.addEventListener("submit", async function (e) {
       e.preventDefault();
       const btn = document.getElementById("btnSubmitAnotherProgram");
@@ -415,11 +428,21 @@
         }
         window.location.href = data.redirect_url || window.location.href;
       } catch (err) {
-        alert(err.message || "An error occurred.");
+        if (window.VtiacToast) {
+          window.VtiacToast.show("error", "Submission Failed", err.message || "An error occurred.");
+        } else {
+          alert(err.message || "An error occurred.");
+        }
         btn.disabled = false;
         btn.innerHTML = origHtml;
       }
     });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindAnotherProgramForm);
+  } else {
+    bindAnotherProgramForm();
   }
 </script>
 

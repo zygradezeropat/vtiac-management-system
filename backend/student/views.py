@@ -751,9 +751,33 @@ def apply_another_program_api(request):
     else:
         StudentProfile.objects.get_or_create(user=user)
 
+    # Notify Registrar staff and Student about the new qualification application
+    from backend.core.models import PortalNotification
+    from backend.core.notification_service import create_notification, notify_users, registrar_users
+    from backend.student.enrollment_notifications import REGISTRAR_ENROLLMENT_URL, STUDENT_REQUIREMENTS_URL
+
+    applicant_name = (f"{reg.first_name or ''} {reg.last_name or ''}".strip() or user.get_full_name() or user.email)
+    type_label = "National Assessment" if program_type == "assessment_only" else "Training Program"
+
+    notify_users(
+        registrar_users(),
+        category=PortalNotification.Category.NEW_APPLICATION,
+        title=f"New Re-Application: {applicant_name}",
+        message=f"{applicant_name} applied for another qualification: {selected_program} ({type_label}).",
+        link_url=REGISTRAR_ENROLLMENT_URL,
+        related_profile_id=profile.pk if profile else None,
+    )
+    create_notification(
+        user,
+        category=PortalNotification.Category.GENERAL,
+        title="New Application Started",
+        message=f"Your application for {selected_program} ({type_label}) has been submitted for Registrar review.",
+        link_url=STUDENT_REQUIREMENTS_URL,
+        related_profile_id=profile.pk if profile else None,
+    )
+
     redirect_url = reverse("student_enrollment_requirements")
 
-    type_label = "National Assessment" if program_type == "assessment_only" else "Training Program"
     messages.info(
         request,
         f"You are applying for {selected_program} ({type_label}). Please review, update, or upload your required documents below.",
