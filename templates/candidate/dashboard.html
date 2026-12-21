@@ -325,7 +325,26 @@
         if (!res.ok || !data.ok) {
           throw new Error(data.error || "Failed to submit application.");
         }
-        window.location.href = data.redirect_url || window.location.href;
+        const formModalEl = document.getElementById("enrollAnotherProgramModal");
+        if (formModalEl && window.bootstrap?.Modal) {
+          window.bootstrap.Modal.getInstance(formModalEl)?.hide();
+        }
+        const successModalEl = document.getElementById("applyAnotherSuccessModal");
+        const successMsgEl = document.getElementById("applyAnotherSuccessMsg");
+        const continueBtn = document.getElementById("applyAnotherContinueBtn");
+        if (successMsgEl) {
+          successMsgEl.textContent = data.message || "Your new program application has been submitted and the Registrar's Office has been notified.";
+        }
+        if (continueBtn) {
+          continueBtn.onclick = () => {
+            window.location.href = data.redirect_url || window.location.href;
+          };
+        }
+        if (successModalEl && window.bootstrap?.Modal) {
+          window.bootstrap.Modal.getOrCreateInstance(successModalEl).show();
+        } else {
+          window.location.href = data.redirect_url || window.location.href;
+        }
       } catch (err) {
         if (window.VtiacToast) {
           window.VtiacToast.show("error", "Submission Failed", err.message || "An error occurred.");
@@ -346,6 +365,24 @@
 </script>
 
 {% if is_graduated %}
+<!-- Modal: Application Submitted Success -->
+<div class="modal fade" id="applyAnotherSuccessModal" tabindex="-1" aria-labelledby="applyAnotherSuccessLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content rounded-4 border-0 shadow-lg text-center p-4">
+      <div class="mx-auto mb-3 rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+        <i class="bi bi-check-circle-fill fs-2" aria-hidden="true"></i>
+      </div>
+      <h5 class="fw-bold text-dark mb-2" id="applyAnotherSuccessLabel">Application Submitted!</h5>
+      <p class="text-muted small mb-3" id="applyAnotherSuccessMsg">
+        Your new program application has been submitted and the Registrar's Office has been notified.
+      </p>
+      <button type="button" class="btn btn-success w-100 rounded-3 fw-semibold" id="applyAnotherContinueBtn">
+        Continue <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal: Enroll or Assess in Another Program -->
 <div class="modal fade" id="enrollAnotherProgramModal" tabindex="-1" aria-labelledby="enrollAnotherProgramModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
