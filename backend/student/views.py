@@ -761,7 +761,7 @@ def apply_another_program_api(request):
 
     notify_users(
         registrar_users(),
-        category=PortalNotification.Category.NEW_APPLICATION,
+        category=PortalNotification.Category.ENROLLMENT_REQUIREMENTS,
         title=f"New Re-Application: {applicant_name}",
         message=f"{applicant_name} applied for another qualification: {selected_program} ({type_label}).",
         link_url=REGISTRAR_ENROLLMENT_URL,

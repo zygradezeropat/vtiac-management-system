@@ -289,7 +289,7 @@
 
 {% block scripts %}
 <script type="module">
-  import { initStaffHeader } from "{% static 'js/staff-common.js' %}";
+  import { initStaffHeader, initLiveClock } from "{% static 'js/staff-common.js' %}";
 
   initStaffHeader("{{ portal_role_label|default:'Candidate' }}", "{{ portal_display_name|default:'Candidate' }}");
   initLiveClock("student-clock");

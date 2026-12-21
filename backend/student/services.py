@@ -219,25 +219,65 @@ def student_is_user_graduated(user) -> bool:
     except Exception:
         pass
 
-    # Check national assessment batch templates if assessment-only candidate
+    # Check AssessmentExamGrade (Assessor / Registrar exam grading)
     try:
-        if is_assessment_only_user(user):
-            from backend.registrar.models import RegistrarScheduleTemplate
-            first = (reg.first_name or "").strip().lower()
-            last = (reg.last_name or "").strip().lower()
-            templates = RegistrarScheduleTemplate.objects.filter(batch_kind="national_assessment")
-            for tpl in templates:
-                for s in (tpl.students_snapshot or []):
-                    s_first = (s.get("firstName") or s.get("first_name") or "").strip().lower()
-                    s_last = (s.get("lastName") or s.get("last_name") or "").strip().lower()
-                    if s_first == first and s_last == last:
-                        if (s.get("competencyStatus") or "").lower() == "competent":
-                            reg.is_graduated = True
-                            reg.graduated_at = getattr(tpl, "updated_at", None) or timezone.now()
-                            reg.save(update_fields=["is_graduated", "graduated_at"])
-                            return True
+        from django.db.models import Q
+        from backend.registrar.models import AssessmentExamGrade
+
+        keys = [str(reg.pk)]
+        if reg.reference_id:
+            keys.append(reg.reference_id)
+        exam_grade = AssessmentExamGrade.objects.filter(
+            Q(registration=reg) | Q(student_key__in=keys),
+            is_competent=True,
+        ).first()
+        if exam_grade:
+            reg.is_graduated = True
+            reg.graduated_at = getattr(exam_grade, "assessed_at", None) or timezone.now()
+            reg.save(update_fields=["is_graduated", "graduated_at"])
+            return True
     except Exception:
         pass
+
+    # Check national assessment batch templates (for both assessment-only and training-with-assessment)
+    try:
+        from backend.registrar.models import RegistrarScheduleTemplate
+
+        first = (reg.first_name or "").strip().lower()
+        last = (reg.last_name or "").strip().lower()
+        reg_id_str = str(reg.pk).lower()
+        reg_ref = (reg.reference_id or "").strip().lower()
+        templates = RegistrarScheduleTemplate.objects.filter(batch_kind="national_assessment")
+        for tpl in templates:
+            for s in (tpl.students_snapshot or []):
+                if not isinstance(s, dict):
+                    continue
+                sid = str(s.get("registrationId") or s.get("registration_id") or s.get("id") or "").strip().lower()
+                sref = str(s.get("referenceId") or s.get("reference_id") or "").strip().lower()
+                s_first = (s.get("firstName") or s.get("first_name") or "").strip().lower()
+                s_last = (s.get("lastName") or s.get("last_name") or "").strip().lower()
+                matched = (
+                    (sid and sid == reg_id_str)
+                    or (reg_ref and sref == reg_ref)
+                    or (first and last and s_first == first and s_last == last)
+                )
+                if matched and (
+                    (s.get("competencyStatus") or "").strip().lower() == "competent"
+                    or bool(s.get("assessment"))
+                    or bool(s.get("graduate"))
+                ):
+                    reg.is_graduated = True
+                    reg.graduated_at = getattr(tpl, "updated_at", None) or timezone.now()
+                    reg.save(update_fields=["is_graduated", "graduated_at"])
+                    return True
+    except Exception:
+        pass
+
+    if getattr(reg, "egace_certificate", False):
+        reg.is_graduated = True
+        reg.graduated_at = reg.graduated_at or timezone.now()
+        reg.save(update_fields=["is_graduated", "graduated_at"])
+        return True
 
     return False
 
