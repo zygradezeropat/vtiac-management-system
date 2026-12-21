@@ -330,6 +330,7 @@ body {
     width: 220px;
     height: 150px;
   }
+
   .lms-hero-wave-svg {
     height: 120px;
   }
@@ -541,6 +542,7 @@ body {
 }
 
 @media (max-width: 575.98px) {
+
   .btn-vtiac-primary,
   .btn-vtiac-outline {
     font-size: 1.0625rem;
@@ -632,9 +634,17 @@ body {
   height: 3.5rem;
 }
 
-.vtiac-stat-icon.green { background-color: #0A7C3D; }
-.vtiac-stat-icon.blue { background-color: #2d5bff; }
-.vtiac-stat-icon.violet { background-color: #8a2be2; }
+.vtiac-stat-icon.green {
+  background-color: #0A7C3D;
+}
+
+.vtiac-stat-icon.blue {
+  background-color: #2d5bff;
+}
+
+.vtiac-stat-icon.violet {
+  background-color: #8a2be2;
+}
 
 .vtiac-stat-icon .bi {
   font-size: 1.75rem;
@@ -678,9 +688,17 @@ body {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
-.vtiac-feature-card.bg-green-tint { background-color: #f0fff4; }
-.vtiac-feature-card.bg-blue-tint { background-color: #f0f7ff; }
-.vtiac-feature-card.bg-purple-tint { background-color: #faf5ff; }
+.vtiac-feature-card.bg-green-tint {
+  background-color: #f0fff4;
+}
+
+.vtiac-feature-card.bg-blue-tint {
+  background-color: #f0f7ff;
+}
+
+.vtiac-feature-card.bg-purple-tint {
+  background-color: #faf5ff;
+}
 
 .vtiac-feature-icon {
   width: 3rem;
@@ -800,9 +818,17 @@ body {
   --bs-btn-hover-border-color: var(--vtiac-primary-hover);
 }
 
-.text-vtiac { color: var(--vtiac-primary) !important; }
-.bg-vtiac { background-color: var(--vtiac-primary) !important; }
-.bg-vtiac-light { background-color: #f7fff9 !important; }
+.text-vtiac {
+  color: var(--vtiac-primary) !important;
+}
+
+.bg-vtiac {
+  background-color: var(--vtiac-primary) !important;
+}
+
+.bg-vtiac-light {
+  background-color: #f7fff9 !important;
+}
 
 .offcanvas:not(.show):not(.showing) {
   visibility: hidden;
@@ -1027,8 +1053,13 @@ body {
   max-width: 8rem;
 }
 
-.register-stepper .step-bar.active { background-color: var(--vtiac-primary); }
-.register-stepper .step-bar.inactive { background-color: #e9ecef; }
+.register-stepper .step-bar.active {
+  background-color: var(--vtiac-primary);
+}
+
+.register-stepper .step-bar.inactive {
+  background-color: #e9ecef;
+}
 
 .register-flow-assessment-only .register-stepper {
   max-width: 52rem;
@@ -1036,7 +1067,9 @@ body {
   margin-right: auto;
 }
 
-.hidden-step { display: none !important; }
+.hidden-step {
+  display: none !important;
+}
 
 /* Registration page — constrain oversized SVG logo */
 .register-page-header .register-header-logo {
@@ -1301,13 +1334,13 @@ body {
 
 /* Radio and checkbox option labels must never color red upon validation */
 .form-check-label,
-.form-check-input ~ .form-check-label,
-.form-check-input.is-invalid ~ .form-check-label,
-.form-check-input:invalid ~ .form-check-label,
-.was-validated .form-check-input ~ .form-check-label,
-.was-validated .form-check-input.is-invalid ~ .form-check-label,
-.was-validated .form-check-input:invalid ~ .form-check-label,
-.was-validated :invalid ~ .form-check-label,
+.form-check-input~.form-check-label,
+.form-check-input.is-invalid~.form-check-label,
+.form-check-input:invalid~.form-check-label,
+.was-validated .form-check-input~.form-check-label,
+.was-validated .form-check-input.is-invalid~.form-check-label,
+.was-validated .form-check-input:invalid~.form-check-label,
+.was-validated :invalid~.form-check-label,
 .student-enroll-check .form-check-label,
 .tesda-app-form .form-check-label {
   color: #334155 !important;
@@ -1397,13 +1430,13 @@ body {
 }
 
 /* Preserve Bootstrap input-group flex sizing (e.g. password eye-toggle buttons) */
-.input-group > .form-control:not(.w-auto),
-.input-group > .form-select:not(.w-auto) {
+.input-group>.form-control:not(.w-auto),
+.input-group>.form-select:not(.w-auto) {
   width: 1%;
   flex: 1 1 auto;
 }
 
-.input-group > .form-control:not(:last-child) {
+.input-group>.form-control:not(:last-child) {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
@@ -1451,11 +1484,9 @@ body {
   flex: 1;
   min-width: 0;
   height: 14rem;
-  background-image: linear-gradient(
-    to top,
-    transparent calc(100% - 1px),
-    #e8ecf1 calc(100% - 1px)
-  );
+  background-image: linear-gradient(to top,
+      transparent calc(100% - 1px),
+      #e8ecf1 calc(100% - 1px));
   background-size: 100% 25%;
 }
 
@@ -1626,6 +1657,7 @@ body {
 }
 
 @media (max-width: 991.98px) {
+
   .registrar-main,
   .trainer-main,
   .cashier-main,
@@ -1638,6 +1670,7 @@ body {
 
 /* Mobile responsiveness safeguards (all portals & landing) */
 @media (max-width: 767.98px) {
+
   html,
   body {
     overflow-x: hidden;
@@ -1649,7 +1682,7 @@ body {
   }
 
   .card,
-  .row > [class*="col-"] {
+  .row>[class*="col-"] {
     min-width: 0;
   }
 
@@ -1662,7 +1695,8 @@ body {
   #vtiac-toast-container {
     left: 0.75rem !important;
     right: 0.75rem !important;
-    bottom: 0.75rem !important;
+    top: 0.75rem !important;
+    bottom: auto !important;
     max-width: none !important;
   }
 
@@ -1691,7 +1725,7 @@ body {
   box-shadow: 0 0 0 0.18rem rgba(10, 124, 61, 0.14);
 }
 
-.input-group:has(.bi-search) > .input-group-text {
+.input-group:has(.bi-search)>.input-group-text {
   background: transparent !important;
   border: 0 !important;
   color: #65676b !important;
@@ -1699,7 +1733,7 @@ body {
   padding-right: 0.4rem !important;
 }
 
-.input-group:has(.bi-search) > .form-control {
+.input-group:has(.bi-search)>.form-control {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -1707,7 +1741,7 @@ body {
   color: #1c1e21;
 }
 
-.input-group:has(.bi-search) > .form-control::placeholder,
+.input-group:has(.bi-search)>.form-control::placeholder,
 input[type="search"].form-control::placeholder,
 input.form-control[placeholder^="Search" i]::placeholder,
 .cashier-search-input::placeholder,
@@ -1737,12 +1771,12 @@ input.form-control[placeholder^="Search" i]:not(.cashier-search-input):not(.trai
   padding-left: 2.35rem !important;
 }
 
-.input-group:has(.bi-search) > input.form-control,
-.position-relative:has(> .bi-search) > input.form-control {
+.input-group:has(.bi-search)>input.form-control,
+.position-relative:has(> .bi-search)>input.form-control {
   background-image: none !important;
 }
 
-.input-group:has(.bi-search) > input.form-control {
+.input-group:has(.bi-search)>input.form-control {
   padding-left: 0.25rem !important;
 }
 
@@ -1755,9 +1789,9 @@ input.form-control[placeholder^="Search" i]:focus,
   box-shadow: 0 0 0 0.18rem rgba(10, 124, 61, 0.14) !important;
 }
 
-.position-relative:has(> .bi-search) > .bi-search,
-.cashier-search-wrap > .bi-search,
-.trainer-search-wrap > .bi-search {
+.position-relative:has(> .bi-search)>.bi-search,
+.cashier-search-wrap>.bi-search,
+.trainer-search-wrap>.bi-search {
   left: 0.9rem !important;
   margin-left: 0 !important;
   color: #65676b !important;
@@ -1765,9 +1799,9 @@ input.form-control[placeholder^="Search" i]:focus,
   z-index: 4;
 }
 
-.position-relative:has(> .bi-search) > .form-control,
-.cashier-search-wrap > .cashier-search-input,
-.trainer-search-wrap > .trainer-search-input {
+.position-relative:has(> .bi-search)>.form-control,
+.cashier-search-wrap>.cashier-search-input,
+.trainer-search-wrap>.trainer-search-input {
   padding-left: 2.35rem !important;
 }
 
@@ -1786,7 +1820,7 @@ input.form-control[placeholder^="Search" i]:focus,
   box-shadow: 0 0 0 0.18rem rgba(10, 124, 61, 0.14);
 }
 
-.input-group:has(.bi-search) > .input-group-text {
+.input-group:has(.bi-search)>.input-group-text {
   background: transparent !important;
   border: 0 !important;
   color: #65676b !important;
@@ -1794,7 +1828,7 @@ input.form-control[placeholder^="Search" i]:focus,
   padding-right: 0.4rem !important;
 }
 
-.input-group:has(.bi-search) > .form-control {
+.input-group:has(.bi-search)>.form-control {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -1802,7 +1836,7 @@ input.form-control[placeholder^="Search" i]:focus,
   color: #1c1e21;
 }
 
-.input-group:has(.bi-search) > .form-control::placeholder,
+.input-group:has(.bi-search)>.form-control::placeholder,
 input[type="search"].form-control::placeholder,
 .cashier-search-input::placeholder,
 .trainer-search-input::placeholder {
@@ -1828,9 +1862,9 @@ input[type="search"].form-control:focus,
   box-shadow: 0 0 0 0.18rem rgba(10, 124, 61, 0.14) !important;
 }
 
-.position-relative:has(> .bi-search) > .bi-search,
-.cashier-search-wrap > .bi-search,
-.trainer-search-wrap > .bi-search {
+.position-relative:has(> .bi-search)>.bi-search,
+.cashier-search-wrap>.bi-search,
+.trainer-search-wrap>.bi-search {
   left: 0.9rem !important;
   margin-left: 0 !important;
   color: #65676b !important;
@@ -1838,8 +1872,8 @@ input[type="search"].form-control:focus,
   z-index: 4;
 }
 
-.position-relative:has(> .bi-search) > .form-control,
-.cashier-search-wrap > .cashier-search-input,
-.trainer-search-wrap > .trainer-search-input {
+.position-relative:has(> .bi-search)>.form-control,
+.cashier-search-wrap>.cashier-search-input,
+.trainer-search-wrap>.trainer-search-input {
   padding-left: 2.35rem !important;
 }

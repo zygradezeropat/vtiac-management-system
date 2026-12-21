@@ -40,7 +40,7 @@ function showToast(message) {
 
   const toast = document.createElement("div");
   toast.id = "cashierToast";
-  toast.className = "position-fixed bottom-0 end-0 p-3";
+  toast.className = "position-fixed top-0 end-0 p-3";
   toast.style.zIndex = "1090";
   toast.innerHTML = `
     <div class="toast align-items-center text-white bg-dark border-0 show shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">

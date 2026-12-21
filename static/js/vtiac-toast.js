@@ -16,7 +16,7 @@
       container = document.createElement("div");
       container.id = "vtiac-toast-container";
       container.style.cssText =
-        "position:fixed;bottom:1.25rem;right:1.25rem;z-index:1095;display:flex;flex-direction:column;gap:0.5rem;max-width:380px;";
+        "position:fixed;top:1.25rem;right:1.25rem;z-index:1095;display:flex;flex-direction:column;gap:0.5rem;max-width:380px;";
       document.body.appendChild(container);
     }
     return container;
@@ -25,24 +25,27 @@
   function show(type, title, message) {
     const container = ensureContainer();
     const palette = {
-      success: { bg: "#ecfdf5", border: "#10b981", text: "#065f46", icon: "bi-check-circle-fill" },
-      warning: { bg: "#fffbeb", border: "#f59e0b", text: "#92400e", icon: "bi-exclamation-triangle-fill" },
-      error: { bg: "#fef2f2", border: "#ef4444", text: "#991b1b", icon: "bi-x-octagon-fill" },
-      danger: { bg: "#fef2f2", border: "#ef4444", text: "#991b1b", icon: "bi-x-octagon-fill" },
-      info: { bg: "#eff6ff", border: "#3b82f6", text: "#1e40af", icon: "bi-hourglass-split" },
+      success: { iconBg: "#0A7C3D", icon: "bi-check-lg" },
+      warning: { iconBg: "#d97706", icon: "bi-exclamation-lg" },
+      error: { iconBg: "#dc2626", icon: "bi-x-lg" },
+      danger: { iconBg: "#dc2626", icon: "bi-x-lg" },
+      info: { iconBg: "#2563eb", icon: "bi-info-lg" },
     };
     const style = palette[type] || palette.info;
 
     const toast = document.createElement("div");
     toast.setAttribute("role", "status");
-    toast.style.cssText = `background:${style.bg};border:1px solid ${style.border};color:${style.text};border-radius:0.75rem;padding:0.75rem 1rem;box-shadow:0 10px 25px rgba(0,0,0,0.12);display:flex;align-items:flex-start;gap:0.65rem;font-size:0.85rem;line-height:1.35;`;
+    toast.style.cssText =
+      "background:#ffffff;border:1px solid #e2e8f0;color:#0f172a;border-radius:0.875rem;padding:0.85rem 1rem;box-shadow:0 12px 30px rgba(15,23,42,0.14);display:flex;align-items:center;gap:0.75rem;font-size:0.85rem;line-height:1.35;min-width:280px;";
     toast.innerHTML = `
-      <i class="bi ${style.icon} mt-1" aria-hidden="true"></i>
+      <span style="width:24px;height:24px;border-radius:50%;background:${style.iconBg};color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.85rem;" aria-hidden="true">
+        <i class="bi ${style.icon}"></i>
+      </span>
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:700;">${escapeHtml(title)}</div>
-        <div style="word-break:break-word;">${escapeHtml(message)}</div>
+        <div style="font-weight:700;color:#0f172a;margin-bottom:0.1rem;">${escapeHtml(title)}</div>
+        <div style="color:#475569;word-break:break-word;">${escapeHtml(message)}</div>
       </div>
-      <button type="button" aria-label="Close" style="background:none;border:0;color:inherit;opacity:0.7;cursor:pointer;font-size:1rem;line-height:1;">&times;</button>
+      <button type="button" aria-label="Close" style="background:none;border:0;color:#64748b;cursor:pointer;font-size:1.15rem;line-height:1;padding:0 0.15rem;">&times;</button>
     `;
     toast.querySelector("button")?.addEventListener("click", () => toast.remove());
     container.appendChild(toast);

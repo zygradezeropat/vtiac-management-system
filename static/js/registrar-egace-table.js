@@ -433,12 +433,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showEgaceToast(type, title, message) {
+    if (window.VtiacToast) {
+      return window.VtiacToast.show(type, title, message);
+    }
     let container = document.getElementById("egace-toast-container");
     if (!container) {
       container = document.createElement("div");
       container.id = "egace-toast-container";
       container.style.cssText =
-        "position:fixed;bottom:1.25rem;right:1.25rem;z-index:1090;display:flex;flex-direction:column;gap:0.5rem;max-width:380px;";
+        "position:fixed;top:1.25rem;right:1.25rem;z-index:1090;display:flex;flex-direction:column;gap:0.5rem;max-width:380px;";
       document.body.appendChild(container);
     }
 

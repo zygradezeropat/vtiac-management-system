@@ -787,7 +787,7 @@ class AssessmentGradingManager {
 
     const toast = document.createElement("div");
     toast.id = "gradingSaveToast";
-    toast.className = "toast align-items-center text-white border-0 position-fixed bottom-0 end-0 m-4 shadow-lg";
+    toast.className = "toast align-items-center text-white border-0 position-fixed top-0 end-0 m-4 shadow-lg";
     toast.style.zIndex = "1090";
     toast.classList.add(isCompetent ? "bg-success" : "bg-warning-subtle", isCompetent ? "text-white" : "text-dark");
 
