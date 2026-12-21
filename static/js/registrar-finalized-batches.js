@@ -806,55 +806,61 @@ document.addEventListener(
         );
 
       statsEl.innerHTML = `
-
-        <div class="col-sm-3">
-          <div class="registrar-finalized-stat">
-            <span class="registrar-finalized-stat__value">
-              ${source.length}
-            </span>
-
-            <span class="registrar-finalized-stat__label">
-              Total batches
-            </span>
+        <div class="col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="text-xs text-uppercase fw-bold text-muted">Total Batches</span>
+              <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-collection-fill fs-5" aria-hidden="true"></i>
+              </div>
+            </div>
+            <div class="d-flex align-items-baseline gap-2">
+              <h2 class="h3 fw-bold text-dark mb-0">${source.length}</h2>
+            </div>
           </div>
         </div>
 
-        <div class="col-sm-3">
-          <div class="registrar-finalized-stat">
-            <span class="registrar-finalized-stat__value">
-              ${drafts.length}
-            </span>
-
-            <span class="registrar-finalized-stat__label">
-              Draft (editable)
-            </span>
+        <div class="col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="text-xs text-uppercase fw-bold text-muted">Draft (Editable)</span>
+              <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-pencil-square fs-5" aria-hidden="true"></i>
+              </div>
+            </div>
+            <div class="d-flex align-items-baseline gap-2">
+              <h2 class="h3 fw-bold text-dark mb-0">${drafts.length}</h2>
+            </div>
           </div>
         </div>
 
-        <div class="col-sm-3">
-          <div class="registrar-finalized-stat">
-            <span class="registrar-finalized-stat__value">
-              ${activeBatches.length}
-            </span>
-
-            <span class="registrar-finalized-stat__label">
-              Active (locked)
-            </span>
+        <div class="col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="text-xs text-uppercase fw-bold text-muted">Active (Locked)</span>
+              <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-play-circle-fill fs-5" aria-hidden="true"></i>
+              </div>
+            </div>
+            <div class="d-flex align-items-baseline gap-2">
+              <h2 class="h3 fw-bold text-dark mb-0">${activeBatches.length}</h2>
+            </div>
           </div>
         </div>
 
-        <div class="col-sm-3">
-          <div class="registrar-finalized-stat">
-            <span class="registrar-finalized-stat__value">
-              ${students}
-            </span>
-
-            <span class="registrar-finalized-stat__label">
-              ${activeCategoryTab === "assessment" ? "Candidates" : "Students"}
-            </span>
+        <div class="col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="text-xs text-uppercase fw-bold text-muted">${activeCategoryTab === "assessment" ? "Candidates" : "Students"}</span>
+              <div class="bg-info-subtle text-info rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-people-fill fs-5" aria-hidden="true"></i>
+              </div>
+            </div>
+            <div class="d-flex align-items-baseline gap-2">
+              <h2 class="h3 fw-bold text-dark mb-0">${students}</h2>
+            </div>
           </div>
         </div>
-
       `;
     }
 

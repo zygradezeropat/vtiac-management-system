@@ -91,32 +91,60 @@ function renderDashboard(stats) {
     if (todayLabel) todayLabel.textContent = "Payments processed today";
   }
 
+  const dailyTotalEl = document.getElementById("dailyTodayTotal");
+  const dailyLabelEl = document.getElementById("dailyTodayLabel");
+  if (dailyTotalEl) dailyTotalEl.textContent = formatPeso(stats.todayTotal || 0);
+  if (dailyLabelEl) dailyLabelEl.textContent = stats.isFiltered ? "Selected day" : "Today";
+
+  const dailyChartEl = document.getElementById("cashierDailyChart");
+  if (dailyChartEl) {
+    const days = stats.dailyCollections || [];
+    const maxVal = Math.max(...days.map((d) => Number(d.value) || 0), 1);
+    dailyChartEl.innerHTML = `
+      <div class="d-flex align-items-end justify-content-between gap-2 px-1" style="height: 118px; border-bottom: 1px solid #e2e8f0;">
+        ${days
+          .map((d) => {
+            const val = Number(d.value) || 0;
+            const pct = val > 0 ? Math.max(12, Math.round((val / maxVal) * 100)) : 8;
+            const bg = d.isToday ? "#0A7C3D" : "#b8dfd0";
+            return `
+              <div class="flex-fill d-flex flex-column align-items-center justify-content-end h-100">
+                <div
+                  title="${escapeHtml(d.label)} (${escapeHtml(d.date || "")}): ${escapeHtml(formatPeso(val))}"
+                  style="width: 100%; max-width: 34px; height: ${pct}%; background: ${bg}; border-radius: 6px 6px 2px 2px; transition: height 0.25s ease;"
+                ></div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+      <div class="d-flex align-items-center justify-content-between gap-2 px-1 pt-2">
+        ${days
+          .map(
+            (d) =>
+              `<div class="flex-fill text-center small text-muted" style="font-size: 0.75rem;">${escapeHtml(d.label)}</div>`
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
   if (!elRecent) return;
 
   const recent = stats.recentTransactions || [];
   if (!recent.length) {
-    elRecent.innerHTML = `<p class="text-muted small mb-0">${stats.isFiltered ? "No transactions found in this date range." : "No transactions yet. Click <strong>New Payment</strong> to process one."}</p>`;
+    elRecent.innerHTML = `<p class="text-muted small mb-0 py-2">${stats.isFiltered ? "No transactions found in this date range." : "No transactions yet. Click <strong>New Payment</strong> to process one."}</p>`;
     return;
   }
 
   elRecent.innerHTML = recent
-    .map((t) => {
-      const initials = (t.studentName || "?")
-        .split(" ")
-        .map((w) => w[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase();
-      const particular = t.particulars?.[0]?.description || "Payment";
+    .map((t, idx) => {
+      const borderClass = idx < recent.length - 1 ? "border-bottom" : "";
       return `
-        <div class="cashier-txn-item">
-          <div class="cashier-txn-avatar">${escapeHtml(initials)}</div>
-          <div class="cashier-txn-meta">
-            <p class="cashier-txn-name mb-0">${escapeHtml(t.studentName)}</p>
-            <p class="cashier-txn-particular mb-0">${escapeHtml(particular)}</p>
-            <p class="cashier-txn-ref mb-0">${escapeHtml(t.controlNumber)}</p>
-          </div>
-          <div class="cashier-txn-amount">${formatPeso(t.paidAmount)}</div>
+        <div class="d-flex align-items-center justify-content-between py-2 ${borderClass}" style="gap: 0.75rem;">
+          <span class="fw-semibold text-dark small text-truncate" style="flex: 1.2; min-width: 0;">${escapeHtml(t.studentName)}</span>
+          <span class="text-muted small text-center" style="flex: 0.7; font-variant-numeric: tabular-nums;">${escapeHtml(t.controlNumber)}</span>
+          <span class="fw-bold text-success small text-end" style="flex: 0.8; font-variant-numeric: tabular-nums;">${formatPeso(t.paidAmount)}</span>
         </div>
       `;
     })

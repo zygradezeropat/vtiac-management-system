@@ -206,7 +206,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
-  background: linear-gradient(135deg, #00a859, #059669);
+  background: linear-gradient(135deg, #0A7C3D, #059669);
   color: #fff;
   font-size: 0.75rem;
   font-weight: 700;
@@ -640,7 +640,7 @@
   flex-shrink: 0;
 }
 
-.registrar-chart-legend__swatch--green { background: #00a859; }
+.registrar-chart-legend__swatch--green { background: #0A7C3D; }
 .registrar-chart-legend__swatch--blue { background: #2d5bff; }
 .registrar-chart-legend__swatch--purple { background: #8b5cf6; }
 .registrar-chart-legend__swatch--orange { background: #f59e0b; }
@@ -653,7 +653,7 @@
   flex-shrink: 0;
 }
 
-.registrar-chart-legend__outline--green { border-color: #00a859; }
+.registrar-chart-legend__outline--green { border-color: #0A7C3D; }
 .registrar-chart-legend__outline--blue { border-color: #2d5bff; }
 .registrar-chart-legend__outline--orange { border-color: #f59e0b; }
 
@@ -831,7 +831,7 @@
   height: 100%;
   width: var(--pct, 0%);
   border-radius: 999px;
-  background: linear-gradient(90deg, #00a859, #34d399);
+  background: linear-gradient(90deg, #0A7C3D, #34d399);
 }
 
 .registrar-program-bars__fill--muted {
@@ -2878,7 +2878,7 @@
 
 .registrar-reports-course__bar {
   height: 100%;
-  background: linear-gradient(90deg, #00a859, #059669);
+  background: linear-gradient(90deg, #0A7C3D, #059669);
   border-radius: 999px;
   min-width: 0.25rem;
 }
@@ -3300,7 +3300,7 @@
 }
 .gdrive-sort-wrap:hover,
 .gdrive-sort-wrap:focus-within {
-  border-color: #00a859;
+  border-color: #0A7C3D;
   box-shadow: 0 0 0 2px rgba(0, 168, 89, 0.15);
 }
 .gdrive-sort-select {
@@ -3337,7 +3337,7 @@
 }
 .gdrive-sort-btn:hover {
   background-color: #f1f5f9;
-  color: #00a859;
+  color: #0A7C3D;
 }
 .th-sortable {
   cursor: pointer !important;
@@ -3346,7 +3346,7 @@
 }
 .th-sortable:hover {
   background-color: rgba(0, 168, 89, 0.05) !important;
-  color: #00a859 !important;
+  color: #0A7C3D !important;
 }
 .th-sortable i {
   font-size: 0.75rem;
@@ -3929,5 +3929,48 @@
     font-size: 4.2pt !important;
     line-height: 1 !important;
     color: #333333 !important;
+  }
+}
+
+/* Mobile responsiveness fixes for Registrar portal */
+@media (max-width: 991.98px) {
+  .registrar-layout,
+  .registrar-main,
+  .registrar-content {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .registrar-page-header {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+  }
+
+  .registrar-batch-tabs,
+  .registrar-tabs,
+  .registrar-status-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    padding-bottom: 0.25rem;
+  }
+
+  .registrar-batch-tab,
+  .registrar-status-tab {
+    flex-shrink: 0;
+  }
+
+  .registrar-doc-req-filters {
+    flex-wrap: wrap !important;
+    width: 100%;
+  }
+
+  .registrar-doc-req-filters input[type="search"],
+  .registrar-doc-req-filters select {
+    width: 100% !important;
+    min-width: 0 !important;
   }
 }

@@ -2,17 +2,17 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 :root {
-  --vtiac-primary: #00a859;
-  --vtiac-primary-hover: #008f4c;
-  --vtiac-footer: #081c3a;
+  --vtiac-primary: #0A7C3D;
+  --vtiac-primary-hover: #075931;
+  --vtiac-footer: #032A16;
   --vtiac-sidebar-bg: #f4f5f7;
   --vtiac-registrar-bg: #f6f7f9;
   --vtiac-gray-900: #111827;
   --vtiac-gray-600: #4b5563;
-  --bs-primary: #00a859;
-  --bs-primary-rgb: 0, 168, 89;
-  --bs-link-color: #00a859;
-  --bs-link-hover-color: #008f4c;
+  --bs-primary: #0A7C3D;
+  --bs-primary-rgb: 10, 124, 61;
+  --bs-link-color: #0A7C3D;
+  --bs-link-hover-color: #075931;
   --bs-body-font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -40,7 +40,7 @@ body {
 }
 
 .file-preview-btn:hover {
-  background: linear-gradient(145deg, #00a859 0%, #047857 100%);
+  background: linear-gradient(145deg, #0A7C3D 0%, #047857 100%);
   color: #fff;
   box-shadow: 0 4px 14px rgba(0, 168, 89, 0.28);
   transform: translateY(-1px);
@@ -52,7 +52,7 @@ body {
 }
 
 .file-preview-btn:focus-visible {
-  outline: 2px solid #00a859;
+  outline: 2px solid #0A7C3D;
   outline-offset: 2px;
 }
 
@@ -262,12 +262,23 @@ body {
 .lms-hero-bg {
   position: relative;
   overflow: hidden;
+  background-color: #073C20;
+}
+
+.lms-hero-bg::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
   background-image:
     linear-gradient(135deg, rgba(6, 58, 39, 0.28) 0%, rgba(15, 61, 46, 0.22) 50%, rgba(4, 47, 32, 0.36) 100%),
     url("../img/valiant-bldg.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  filter: blur(4px);
+  transform: scale(1.03);
+  z-index: 0;
+  pointer-events: none;
 }
 
 .lms-hero-corner-top {
@@ -621,7 +632,7 @@ body {
   height: 3.5rem;
 }
 
-.vtiac-stat-icon.green { background-color: #00a859; }
+.vtiac-stat-icon.green { background-color: #0A7C3D; }
 .vtiac-stat-icon.blue { background-color: #2d5bff; }
 .vtiac-stat-icon.violet { background-color: #8a2be2; }
 
@@ -717,7 +728,7 @@ body {
 }
 
 .cta-gradient {
-  background: linear-gradient(to right, #00a859, #0089a8, #0d6efd);
+  background: linear-gradient(to right, #0A7C3D, #0089a8, #0d6efd);
   border-radius: clamp(1rem, 3vw, 2rem);
   padding: clamp(1.5rem, 5vw, 2.5rem);
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
@@ -1490,7 +1501,7 @@ body {
 .registrar-chart__bar--current,
 .registrar-chart__bar.is-hovered,
 .registrar-chart__bar:focus-visible {
-  background: #00a859;
+  background: #0A7C3D;
   box-shadow: 0 4px 12px rgba(0, 168, 89, 0.35);
 }
 
@@ -1510,7 +1521,7 @@ body {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: #00a859;
+  background: #0A7C3D;
   margin-right: 0.35rem;
   vertical-align: middle;
 }
@@ -1610,7 +1621,7 @@ body {
 .form-select:focus,
 .student-enroll-input:focus,
 .admin-form-input:focus {
-  border-color: #00a859;
+  border-color: #0A7C3D;
   box-shadow: 0 0 0 0.2rem rgba(0, 168, 89, 0.15);
 }
 
@@ -1624,3 +1635,211 @@ body {
   }
 }
 
+
+/* Mobile responsiveness safeguards (all portals & landing) */
+@media (max-width: 767.98px) {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  .min-vh-100 {
+    min-height: 100dvh !important;
+  }
+
+  .card,
+  .row > [class*="col-"] {
+    min-width: 0;
+  }
+
+  .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #vtiac-toast-container {
+    left: 0.75rem !important;
+    right: 0.75rem !important;
+    bottom: 0.75rem !important;
+    max-width: none !important;
+  }
+
+  .lms-login-card {
+    border-radius: 1.25rem !important;
+  }
+
+  .lms-hero-copyright {
+    font-size: 0.7rem;
+    padding: 0.4rem 0.5rem 0.55rem;
+  }
+}
+
+/* Unified Facebook-style pill search bar across all portals */
+.input-group:has(.bi-search) {
+  background-color: #f0f2f5;
+  border: 1px solid transparent;
+  border-radius: 9999px !important;
+  overflow: hidden;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-group:has(.bi-search):focus-within {
+  background-color: #ffffff;
+  border-color: #0A7C3D;
+  box-shadow: 0 0 0 0.18rem rgba(10, 124, 61, 0.14);
+}
+
+.input-group:has(.bi-search) > .input-group-text {
+  background: transparent !important;
+  border: 0 !important;
+  color: #65676b !important;
+  padding-left: 0.95rem !important;
+  padding-right: 0.4rem !important;
+}
+
+.input-group:has(.bi-search) > .form-control {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0.25rem !important;
+  color: #1c1e21;
+}
+
+.input-group:has(.bi-search) > .form-control::placeholder,
+input[type="search"].form-control::placeholder,
+input.form-control[placeholder^="Search" i]::placeholder,
+.cashier-search-input::placeholder,
+.trainer-search-input::placeholder {
+  color: #65676b !important;
+  opacity: 1;
+}
+
+input[type="search"].form-control,
+input.form-control[placeholder^="Search" i],
+.cashier-search-input,
+.trainer-search-input {
+  background-color: #f0f2f5 !important;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  color: #1c1e21;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Add magnifying glass icon to standalone search inputs that don't already have an icon wrapper */
+input[type="search"].form-control:not(.cashier-search-input):not(.trainer-search-input),
+input.form-control[placeholder^="Search" i]:not(.cashier-search-input):not(.trainer-search-input) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2365676b' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0.9rem center;
+  background-size: 14px 14px;
+  padding-left: 2.35rem !important;
+}
+
+.input-group:has(.bi-search) > input.form-control,
+.position-relative:has(> .bi-search) > input.form-control {
+  background-image: none !important;
+}
+
+.input-group:has(.bi-search) > input.form-control {
+  padding-left: 0.25rem !important;
+}
+
+input[type="search"].form-control:focus,
+input.form-control[placeholder^="Search" i]:focus,
+.cashier-search-input:focus,
+.trainer-search-input:focus {
+  background-color: #ffffff !important;
+  border-color: #0A7C3D !important;
+  box-shadow: 0 0 0 0.18rem rgba(10, 124, 61, 0.14) !important;
+}
+
+.position-relative:has(> .bi-search) > .bi-search,
+.cashier-search-wrap > .bi-search,
+.trainer-search-wrap > .bi-search {
+  left: 0.9rem !important;
+  margin-left: 0 !important;
+  color: #65676b !important;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.position-relative:has(> .bi-search) > .form-control,
+.cashier-search-wrap > .cashier-search-input,
+.trainer-search-wrap > .trainer-search-input {
+  padding-left: 2.35rem !important;
+}
+
+/* Unified Facebook-style pill search bar across all portals */
+.input-group:has(.bi-search) {
+  background-color: #f0f2f5;
+  border: 1px solid transparent;
+  border-radius: 9999px !important;
+  overflow: hidden;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-group:has(.bi-search):focus-within {
+  background-color: #ffffff;
+  border-color: #0A7C3D;
+  box-shadow: 0 0 0 0.18rem rgba(10, 124, 61, 0.14);
+}
+
+.input-group:has(.bi-search) > .input-group-text {
+  background: transparent !important;
+  border: 0 !important;
+  color: #65676b !important;
+  padding-left: 0.95rem !important;
+  padding-right: 0.4rem !important;
+}
+
+.input-group:has(.bi-search) > .form-control {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0.25rem !important;
+  color: #1c1e21;
+}
+
+.input-group:has(.bi-search) > .form-control::placeholder,
+input[type="search"].form-control::placeholder,
+.cashier-search-input::placeholder,
+.trainer-search-input::placeholder {
+  color: #65676b !important;
+  opacity: 1;
+}
+
+input[type="search"].form-control,
+.cashier-search-input,
+.trainer-search-input {
+  background-color: #f0f2f5 !important;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  color: #1c1e21;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="search"].form-control:focus,
+.cashier-search-input:focus,
+.trainer-search-input:focus {
+  background-color: #ffffff !important;
+  border-color: #0A7C3D !important;
+  box-shadow: 0 0 0 0.18rem rgba(10, 124, 61, 0.14) !important;
+}
+
+.position-relative:has(> .bi-search) > .bi-search,
+.cashier-search-wrap > .bi-search,
+.trainer-search-wrap > .bi-search {
+  left: 0.9rem !important;
+  margin-left: 0 !important;
+  color: #65676b !important;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.position-relative:has(> .bi-search) > .form-control,
+.cashier-search-wrap > .cashier-search-input,
+.trainer-search-wrap > .trainer-search-input {
+  padding-left: 2.35rem !important;
+}

@@ -17,9 +17,9 @@ body:has(.student-layout) {
   --student-surface: #ffffff;
   --student-border: #e8ecf1;
   --student-muted: #64748b;
-  --student-text: #0f3d2e;
-  --student-primary: #00a859;
-  --student-primary-soft: rgba(0, 168, 89, 0.12);
+  --student-text: #073C20;
+  --student-primary: #0A7C3D;
+  --student-primary-soft: rgba(10, 124, 61, 0.12);
   --student-highlight: #e8f5ef;
   background: #f1f5f3;
   font-family: "Inter", "Poppins", system-ui, sans-serif;
@@ -2581,3 +2581,57 @@ body:has(.student-layout) {
 }
 
 
+
+/* Mobile responsiveness fixes for Student & Candidate portals */
+@media (max-width: 991.98px) {
+  html,
+  body.student-portal-body,
+  html:has(.student-layout),
+  body:has(.student-layout) {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .student-layout,
+  .student-layout > .d-flex.flex-column {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+    min-width: 0 !important;
+  }
+
+  .student-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+  }
+
+  .student-main {
+    height: auto !important;
+    overflow: visible !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .student-main [style*="min-width:"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .student-documents-toolbar,
+  .student-filter-bar {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
+
+  .student-documents-toolbar > *,
+  .student-filter-bar > * {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+}

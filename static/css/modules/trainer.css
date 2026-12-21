@@ -5,9 +5,9 @@
   --trainer-surface: #ffffff;
   --trainer-border: #e8ecf1;
   --trainer-muted: #64748b;
-  --trainer-text: #0f3d2e;
-  --trainer-primary: #00a859;
-  --trainer-primary-soft: rgba(0, 168, 89, 0.12);
+  --trainer-text: #073C20;
+  --trainer-primary: #0A7C3D;
+  --trainer-primary-soft: rgba(10, 124, 61, 0.12);
   --trainer-highlight: #e8f5ef;
   --trainer-emerald-50: #ecfdf5;
   --trainer-emerald-100: #d1fae5;
@@ -2710,4 +2710,32 @@ a.trainer-stat-card {
   font-size: 0.75rem;
   margin-left: 0.35rem;
   transition: transform 0.2s ease, color 0.15s ease;
+}
+
+/* Mobile responsiveness fixes for Trainer portal */
+@media (max-width: 991.98px) {
+  .trainer-layout,
+  .trainer-main,
+  .trainer-content {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .trainer-page-header {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+  }
+
+  .trainer-main [style*="min-width:"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .trainer-tabs,
+  .trainer-toolbar {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
 }

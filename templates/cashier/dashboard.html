@@ -177,15 +177,30 @@
   </div>
 </div>
 
-<article class="cashier-panel">
-  <div class="cashier-panel__head">
-    <h2 class="cashier-panel__title">Recent Transactions</h2>
-    <a href="{% url 'cashier_module' module='history' %}" class="cashier-btn-ghost btn btn-sm">View All</a>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <article class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
+        <h2 class="h6 fw-bold text-dark mb-0">Recent Transactions</h2>
+        <a href="{% url 'cashier_module' module='history' %}" class="small fw-semibold text-success text-decoration-none">View all &rarr;</a>
+      </div>
+      <div id="recentTransactions"></div>
+    </article>
   </div>
-  <div class="cashier-panel__body">
-    <div class="cashier-txn-list" id="recentTransactions"></div>
+  <div class="col-lg-6">
+    <article class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100 d-flex flex-column">
+      <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+        <h2 class="h6 fw-bold text-dark mb-0">Daily Collections</h2>
+        <span class="small fw-semibold text-success">Last 7 days</span>
+      </div>
+      <div class="d-flex align-items-baseline gap-2 mb-3">
+        <span class="h3 fw-bold text-dark mb-0" id="dailyTodayTotal">₱0.00</span>
+        <span class="small text-muted" id="dailyTodayLabel">Today</span>
+      </div>
+      <div id="cashierDailyChart" class="mt-auto" aria-label="Daily collections last 7 days"></div>
+    </article>
   </div>
-</article>
+</div>
 
 {% include "components/shared/dashboard_calendar.html" with calendar_role="cashier" %}
 

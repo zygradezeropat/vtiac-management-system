@@ -6,7 +6,7 @@
   --cashier-border: #e8ecf1;
   --cashier-muted: #64748b;
   --cashier-text: #0f3d2e;
-  --cashier-primary: #00a859;
+  --cashier-primary: #0A7C3D;
   --cashier-primary-soft: rgba(0, 168, 89, 0.12);
   --cashier-highlight: #e8f5ef;
   --cashier-emerald-50: #ecfdf5;
@@ -2445,7 +2445,7 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0.75rem;
-  background: #00a859;
+  background: #0A7C3D;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -2510,8 +2510,8 @@
 }
 
 .cashier-aging-card.is-active {
-  ring: 2px solid #00a859;
-  border-color: #00a859;
+  ring: 2px solid #0A7C3D;
+  border-color: #0A7C3D;
   background: #f0fdf4;
 }
 
@@ -2674,7 +2674,7 @@
 
 .cashier-aging-bracket-btn.is-active {
   background: #f8fafc;
-  border-color: #00a859;
+  border-color: #0A7C3D;
   box-shadow: 0 0 0 2px rgba(0, 168, 89, 0.25);
 }
 
@@ -2746,8 +2746,8 @@
 }
 
 .cashier-status-pill.is-active {
-  background: #00a859;
-  border-color: #00a859;
+  background: #0A7C3D;
+  border-color: #0A7C3D;
   color: #ffffff;
   box-shadow: 0 2px 8px rgba(0, 168, 89, 0.3);
 }
@@ -2822,7 +2822,7 @@
 
 .cashier-filter-input:focus,
 .cashier-filter-select:focus {
-  border-color: #00a859;
+  border-color: #0A7C3D;
   box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.15);
   outline: none;
 }
@@ -3026,7 +3026,7 @@
 
 /* Action button in table */
 .cashier-btn-pay {
-  background: #00a859;
+  background: #0A7C3D;
   color: #ffffff;
   border: none;
   font-weight: 600;
@@ -3042,7 +3042,7 @@
 }
 
 .cashier-btn-pay:hover {
-  background: #008f4c;
+  background: #075931;
   color: #ffffff;
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 168, 89, 0.25);
@@ -3109,7 +3109,7 @@
 }
 .gdrive-sort-wrap:hover,
 .gdrive-sort-wrap:focus-within {
-  border-color: #00a859;
+  border-color: #0A7C3D;
   box-shadow: 0 0 0 2px rgba(0, 168, 89, 0.15);
 }
 .gdrive-sort-select {
@@ -3146,7 +3146,7 @@
 }
 .gdrive-sort-btn:hover {
   background-color: #f1f5f9;
-  color: #00a859;
+  color: #0A7C3D;
 }
 .th-sortable {
   cursor: pointer !important;
@@ -3155,7 +3155,7 @@
 }
 .th-sortable:hover {
   background-color: rgba(0, 168, 89, 0.05) !important;
-  color: #00a859 !important;
+  color: #0A7C3D !important;
 }
 .th-sortable i {
   font-size: 0.75rem;
@@ -3163,3 +3163,41 @@
   transition: transform 0.2s ease, color 0.15s ease;
 }
 
+
+/* Mobile responsiveness fixes for Cashier portal */
+@media (max-width: 991.98px) {
+  .cashier-layout,
+  .cashier-main,
+  .cashier-content {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .cashier-page-header {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+  }
+
+  .cashier-aging-grid,
+  .cashier-aging-brackets {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cashier-category-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.25rem;
+  }
+
+  .cashier-category-tab {
+    flex-shrink: 0;
+  }
+
+  .cashier-main [style*="min-width:"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}

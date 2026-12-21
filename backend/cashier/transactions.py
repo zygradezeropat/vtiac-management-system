@@ -211,6 +211,24 @@ def dashboard_stats(start_date: str | None = None, end_date: str | None = None) 
         for m in range(1, 13)
     ]
 
+    end_day = parsed_end if parsed_end else now.date()
+    last_7_days = [end_day - timedelta(days=i) for i in range(6, -1, -1)]
+    daily_totals = {d: 0.0 for d in last_7_days}
+    for p in base_qs:
+        d = timezone.localtime(p.created_at).date()
+        if d in daily_totals:
+            daily_totals[d] += float(p.paid_amount or 0)
+    daily_collections = [
+        {
+            "label": d.strftime("%a"),
+            "date": d.isoformat(),
+            "value": round(daily_totals[d], 2),
+            "isToday": d == end_day,
+        }
+        for d in last_7_days
+    ]
+    today_total = round(daily_totals[end_day], 2)
+
     paid_full = sum(1 for s in students_rows if (s.get("totalPaid") or 0) > 0 and (s.get("totalRemaining") or 0) <= 0)
     paid_partial = sum(1 for s in students_rows if (s.get("totalPaid") or 0) > 0 and (s.get("totalRemaining") or 0) > 0)
     unpaid_zero = sum(1 for s in students_rows if (s.get("totalPaid") or 0) <= 0 and (s.get("totalRemaining") or 0) > 0)
@@ -240,6 +258,8 @@ def dashboard_stats(start_date: str | None = None, end_date: str | None = None) 
         "recentTransactions": [serialize_payment(p) for p in payments[:5]],
         "transactionCount": len(payments),
         "monthlyCollections": monthly_collections,
+        "dailyCollections": daily_collections,
+        "todayTotal": today_total,
         "currentMonthIndex": now.month - 1 if now.year == target_year else 0,
         "pieAccounts": [s for s in pie_accounts if s["value"] > 0],
         "fullPayments": {

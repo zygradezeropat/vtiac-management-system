@@ -6,7 +6,7 @@
   --admin-border: #e8ecf1;
   --admin-muted: #64748b;
   --admin-text: #0f3d2e;
-  --admin-primary: #00a859;
+  --admin-primary: #0A7C3D;
   --admin-primary-soft: rgba(0, 168, 89, 0.12);
   --admin-highlight: #e8f5ef;
   --admin-emerald-100: #d1fae5;
@@ -1121,7 +1121,7 @@
 }
 .gdrive-sort-wrap:hover,
 .gdrive-sort-wrap:focus-within {
-  border-color: #00a859;
+  border-color: #0A7C3D;
   box-shadow: 0 0 0 2px rgba(0, 168, 89, 0.15);
 }
 .gdrive-sort-select {
@@ -1158,7 +1158,7 @@
 }
 .gdrive-sort-btn:hover {
   background-color: #f1f5f9;
-  color: #00a859;
+  color: #0A7C3D;
 }
 .th-sortable {
   cursor: pointer !important;
@@ -1167,10 +1167,44 @@
 }
 .th-sortable:hover {
   background-color: rgba(0, 168, 89, 0.05) !important;
-  color: #00a859 !important;
+  color: #0A7C3D !important;
 }
 .th-sortable i {
   font-size: 0.75rem;
   margin-left: 0.35rem;
   transition: transform 0.2s ease, color 0.15s ease;
+}
+
+/* Mobile responsiveness fixes for Admin portal */
+@media (max-width: 991.98px) {
+  .admin-layout,
+  .admin-main,
+  .admin-content {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .admin-page-header {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+  }
+
+  .admin-panel,
+  .admin-panel__body {
+    max-width: 100% !important;
+    overflow-x: hidden;
+  }
+
+  .admin-main [style*="min-width:"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .admin-tabs,
+  .admin-filter-row {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
 }
